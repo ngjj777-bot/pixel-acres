@@ -5830,7 +5830,7 @@ currentQuest = function () {
 // ==================== V5.2: user-confirmed roster (26), 兵营/校场 split, troop levels, info cards ====================
 (function () {
   // --- roster ---
-  const REMOVE = { mo_dao: 'chang_qiang', chang_mao: 'chang_qiang', chang_ge: 'chang_qiang', chang_jian: 'chang_qiang', shuang_qiang: 'chang_qiang', duanping_qi: 'qiang_qi', dadao_qi: 'jian_qi' }; // 斩马刀→长剑, 段平骑→枪骑, 大刀骑→剑骑
+  const REMOVE = { duanping_qi: 'qiang_qi', dadao_qi: 'jian_qi' }; // 斩马刀→长剑, 段平骑→枪骑, 大刀骑→剑骑
   // 陌刀兵 is a spear unit in the confirmed list: reuse mo_dao id renamed
 
   if (TROOPS.mo_dao) Object.assign(TROOPS.mo_dao, { name: '陌刀兵', skillName: '陌刀斩', skillDesc: '造成150%伤害（技能为推测）', maxRage: 6 });
@@ -7163,8 +7163,8 @@ currentQuest = function () {
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  const REMOVED_SPEARS = Object.keys(TROOPS).filter(id => TROOPS[id].fam === 'spear' && id !== 'chang_qiang');
-  const REMOVED_SET = new Set(REMOVED_SPEARS.concat(['chang_mao','chang_ge','mo_dao','chang_jian','shuang_qiang']));
+  const REMOVED_SPEARS = [];
+  const REMOVED_SET = new Set(); // v5.11：恢复全部枪兵
   REMOVED_SET.forEach(id => { delete TROOPS[id]; });
   for (let i = TROOP_LIST.length - 1; i >= 0; i--) if (REMOVED_SET.has(TROOP_LIST[i].id)) TROOP_LIST.splice(i, 1);
   (function fixAI() {
@@ -7267,14 +7267,14 @@ currentQuest = function () {
   function famOf(id) { return TROOPS[id] ? TROOPS[id].fam : ''; }
   function isArcherFam(f) { return f === 'archer' || f === 'crossbow'; }
   function slotAllows(i, id) {
-    if (!TROOPS[id] || id === 'toushiji' || id === 'chang_qiang') return false;
+    if (!TROOPS[id] || id === 'toushiji') return false;
     const f = famOf(id);
-    if (i === 0) return f === 'shield' || f === 'spear';
+    if (i === 0) return f === 'shield' || id === 'chang_qiang';
     if (i === 1) return isArcherFam(f) || f === 'siege';
     return true;
   }
   function slotRuleText(i) {
-    if (i === 0) return '只能选盾兵或枪兵';
+    if (i === 0) return '只能选盾兵，枪兵仅限长枪兵';
     if (i === 1) return '只能选弓兵或器械';
     return '任意兵种';
   }
@@ -7918,7 +7918,7 @@ currentQuest = function () {
     if (extraSiege) {
       h += '<div class="v56-slot ' + (pickTroop === 'toushiji' ? 'on' : '') + '" style="flex-direction:column;height:58px" onclick="v56PickTroop(\'toushiji\')"><span data-troop="toushiji"></span><span style="font-size:10px;font-weight:800;white-space:nowrap">投石车</span></div>';
     }
-    h += '</div><div class="v56-mini">第1格：盾兵或枪兵　第2格：弓兵或器械　第3–5格：任意兵种' + (extraSiege ? '　第6格：投石车（攻城略地）' : '') + '</div>';
+    h += '</div><div class="v56-mini">第1格：盾兵或长枪兵　第2格：弓兵或器械　第3–5格：任意兵种' + (extraSiege ? '　第6格：投石车（攻城略地）' : '') + '</div>';
 
     if (slotPick != null && !G.v56.slots[slotPick]) {
       const i = slotPick;
@@ -7936,7 +7936,7 @@ currentQuest = function () {
         TROOP_LIST.filter(t => cat && cat[2].includes(t.fam) && slotAllows(i, t.id) && !used.includes(t.id)).forEach(t => {
           h += '<div class="v56-pick" style="flex:none" data-troop="' + t.id + '" onclick="v56ChooseSlot(' + i + ',' + "'" + t.id + "'" + ')"><span>' + esc(t.name) + '</span></div>';
         });
-        if (slotCat510 === 'spear') h += '<div class="v56-mini">长枪兵是初始兵种，无需占格，随时可以招募。</div>';
+        if (slotCat510 === 'spear' && i === 0) h += '<div class="v56-mini">第1格的枪兵只能选长枪兵；其他枪兵可放入第3–5格。</div>';
         h += '</div>';
       }
       h += '<div class="v56-rowbtns"><button class="v56-btn" onclick="v56CloseSlotPicker()">取消</button></div>';
@@ -9317,6 +9317,211 @@ currentQuest = function () {
     const ft = document.querySelector('#v53-footer span');
     if (ft) ft.textContent = 'v5.11';
   });
+})();
+</script>
+<script id="v511-roster">
+(function () {
+  'use strict';
+  TROOPS.dao_qi.name = '大刀骑兵';
+  TROOPS.mo_dao.name = '陌刀兵';
+
+  const order = ['chang_qiang','chang_mao','chang_ge','mo_dao','chang_jian','shuang_qiang',
+    'jian_dun','zhong_dun','qiang_dun','chui_dun','jian_dun_b','fu_dun',
+    'chang_gong','lian_nu','du_gong','shou_ren','qiang_nu','huo_gong',
+    'jian_qi','qiang_qi','dao_qi','zhong_qi','gong_qi','fu_qi',
+    'toushiji','junuche'];
+  TROOP_LIST.splice(0, TROOP_LIST.length, ...order.map(id => TROOPS[id]).filter(Boolean));
+  order.forEach(id => {
+    const t = TROOPS[id], b = window.TROOP_BASE_511[t.name];
+    t.hp = b.hp[0]; t.atk = b.atk[0];
+    const s = v52Stat(id, 1);
+    t.range = s.range; t.move = s.move;
+  });
+
+  // 原创 16×16 像素兵种：每兵种有独立头盔配色和武器
+  const ART = {
+    chang_qiang: ['#d9a441','spear','#a84432'],
+    chang_mao:   ['#6f9f63','javelin','#3f6f42'],
+    chang_ge:    ['#b77a43','halberd','#6d4c32'],
+    mo_dao:      ['#4b4f5a','glaive','#333640'],
+    chang_jian:  ['#e0e4e8','sword','#8c5a9e'],
+    shuang_qiang:['#d66b45','dual','#9c3d32'],
+    jian_dun:    ['#9b7b52','blade','#6b8f4e'],
+    zhong_dun:   ['#7d8790','blade','#4b5563'],
+    qiang_dun:   ['#c9a45c','spear','#3d7c78'],
+    chui_dun:    ['#a86b4c','hammer','#8a4b3c'],
+    jian_dun_b:  ['#d7dde2','sword','#4c6fa8'],
+    fu_dun:      ['#8b5a3c','axe','#9b5b32'],
+    chang_gong:  ['#b6a06a','bow','#6d7f3d'],
+    lian_nu:     ['#8c6b48','crossbow','#7b5b8e'],
+    du_gong:     ['#6f4f8f','bow','#4f6b32'],
+    shou_ren:    ['#527a3a','bow','#7a5a38'],
+    qiang_nu:    ['#59636d','crossbow','#3f4650'],
+    huo_gong:    ['#c94f32','bow','#a43b2c'],
+    jian_qi:     ['#d8d0bd','sword','#3d6e9c'],
+    qiang_qi:    ['#c28b3e','spear','#a34b36'],
+    dao_qi:      ['#3f424a','glaive','#633c52'],
+    zhong_qi:    ['#8d98a3','spear','#59636e'],
+    gong_qi:     ['#6f9b72','bow','#4e7d5b'],
+    fu_qi:       ['#a65d3f','axe','#7d4934']
+  };
+  const cache = {};
+  const prevSprite = getTroopSprite;
+  getTroopSprite = function (id, factionColor) {
+    const t = TROOPS[id];
+    if (!t || !window.TROOP_BASE_511[t.name]) return prevSprite(id, factionColor);
+    const fc = factionColor || '#4ade80';
+    const key = id + '|' + fc;
+    if (cache[key]) return cache[key];
+    const g = Array.from({ length: 16 }, () => Array(16).fill(null));
+    const P = (x, y, c, w, h) => {
+      for (let j = 0; j < (h || 1); j++) for (let i = 0; i < (w || 1); i++) {
+        const X = x + i, Y = y + j;
+        if (X >= 0 && X < 16 && Y >= 0 && Y < 16) g[Y][X] = c;
+      }
+    };
+    const metal = '#f1f3f0', shade = '#a7b0b5', wood = '#a56b38', darkWood = '#694321';
+    const skin = '#f3cda3', gold = '#f2c84b';
+
+    function weapon(kind, x, top, bottom) {
+      if (kind === 'spear') {
+        P(x, top + 2, wood, 1, bottom - top - 1);
+        P(x, top, metal, 1, 2); P(x - 1, top + 1, shade); P(x + 1, top + 1, shade);
+        P(x, top + 3, '#cf4b38');
+      } else if (kind === 'javelin') {
+        P(x, top + 3, wood, 1, bottom - top - 4);
+        P(x, top, metal, 1, 3); P(x + 1, top + 1, metal, 1, 2); P(x - 1, top + 2, shade);
+      } else if (kind === 'halberd') {
+        P(x, top + 1, wood, 1, bottom - top);
+        P(x, top, metal, 1, 2);
+        P(x - 2, top + 1, metal, 3, 1); P(x - 2, top + 2, shade, 1, 2); P(x + 1, top + 3, metal, 1, 2);
+      } else if (kind === 'glaive') {
+        P(x, top + 6, wood, 1, bottom - top - 5);
+        P(x, top + 1, metal, 2, 5); P(x + 1, top, metal); P(x + 2, top + 1, shade, 1, 3);
+      } else if (kind === 'sword') {
+        P(x, top + 1, metal, 1, 6); P(x + 1, top + 2, shade, 1, 4);
+        P(x - 1, top + 7, gold, 3, 1); P(x, top + 8, wood, 1, 2);
+      } else if (kind === 'blade') {
+        P(x, top + 1, metal, 1, 5); P(x + 1, top, metal, 1, 3);
+        P(x - 1, top + 6, gold, 3, 1); P(x, top + 7, wood, 1, 2);
+      } else if (kind === 'hammer') {
+        P(x, top + 3, wood, 1, 6); P(x - 2, top + 1, '#6b7280', 4, 3); P(x - 2, top + 1, metal, 1, 3);
+      } else if (kind === 'axe') {
+        P(x, top + 1, wood, 1, 8); P(x - 2, top + 1, metal, 2, 4); P(x + 1, top + 2, shade, 1, 2);
+      } else if (kind === 'bow') {
+        const tip = id === 'du_gong' ? '#a3e635' : id === 'huo_gong' ? '#fb923c' : metal;
+        P(x - 1, top + 1, wood); P(x, top + 2, wood, 1, 5); P(x - 1, top + 7, wood);
+        P(x - 2, top, wood); P(x - 2, top + 8, wood);
+        P(x - 2, top + 1, '#eee5c8', 1, 7);
+        P(x - 3, top + 4, darkWood, 4, 1); P(x + 1, top + 4, tip);
+        if (id === 'huo_gong') P(x + 1, top + 3, '#fde047');
+      } else if (kind === 'crossbow') {
+        P(x - 3, top + 4, id === 'qiang_nu' ? '#535b63' : wood, 5, 2);
+        P(x, top + 1, id === 'qiang_nu' ? shade : darkWood, 1, 7);
+        P(x + 1, top + 3, metal, 1, 1);
+        if (id === 'lian_nu') { P(x - 2, top + 2, gold, 2, 2); }
+      }
+    }
+
+    if (t.fam === 'siege') {
+      P(1, 10, darkWood, 14, 2); P(2, 9, wood, 12, 1);
+      P(3, 12, '#3b2b20', 3, 3); P(10, 12, '#3b2b20', 3, 3);
+      P(4, 13, '#b58a55'); P(11, 13, '#b58a55');
+      P(6, 10, fc, 4, 1);
+      if (id === 'toushiji') {
+        P(4, 8, wood); P(5, 6, wood, 1, 3); P(6, 4, wood, 1, 3);
+        P(9, 6, darkWood, 1, 3); P(8, 4, darkWood, 1, 2);
+        P(3, 6, wood, 2, 1); P(5, 5, wood, 2, 1); P(7, 4, wood, 2, 1); P(9, 3, wood, 2, 1); P(11, 2, wood, 2, 1);
+        P(11, 1, '#57534e', 4, 2); P(12, 0, '#a8a29e', 2, 1);
+        P(2, 7, '#57534e', 3, 2);
+      } else {
+        P(7, 6, darkWood, 2, 3);
+        P(2, 5, wood, 11, 2);
+        P(11, 1, darkWood, 1, 8); P(10, 1, wood); P(10, 8, wood);
+        P(8, 2, '#eee5c8', 1, 6);
+        P(5, 4, metal, 9, 1); P(14, 4, gold);
+        P(3, 7, fc, 2, 2);
+      }
+    } else {
+      const art = ART[id];
+      const helm = art[0], kind = art[1], cloth = art[2];
+      let oy = 0;
+      if (t.fam === 'cavalry') {
+        const horse = id === 'jian_qi' ? '#e8e0cc' : id === 'dao_qi' ? '#51443f' : id === 'zhong_qi' ? '#777d83' : id === 'gong_qi' ? '#c79a62' : id === 'fu_qi' ? '#805238' : '#a66d3d';
+        const mane = id === 'jian_qi' ? '#9b8d78' : '#3c2b22';
+        P(1, 8, mane, 1, 3);
+        P(2, 9, horse, 9, 3); P(3, 12, horse, 1, 3); P(5, 12, horse, 1, 2);
+        P(8, 12, horse, 1, 2); P(10, 12, horse, 1, 3);
+        P(10, 7, horse, 2, 4); P(11, 6, horse, 2, 3); P(12, 7, horse, 2, 2);
+        P(11, 5, horse); P(10, 6, mane, 1, 4); P(12, 7, '#211a16');
+        P(4, 9, id === 'zhong_qi' ? shade : fc, 5, 2);
+        if (id === 'zhong_qi') P(2, 10, '#aeb6ba', 9, 1);
+        P(5, 1, helm, 4, 2); P(5, 3, skin, 4, 2); P(8, 3, '#2b211a');
+        P(4, 5, cloth, 5, 3); P(5, 5, fc, 1, 2); P(6, 8, darkWood, 2, 2);
+        weapon(kind, 13, 0, 10);
+      } else {
+        // 头部与头盔
+        P(5, 2, helm, 5, 2); P(4, 4, helm, 7, 1);
+        P(5, 5, skin, 5, 3); P(8, 6, '#2b211a');
+        if (id === 'chang_qiang' || id === 'jian_dun_b') P(7, 1, '#c83f32', 2, 1);
+        if (id === 'shou_ren') P(4, 1, '#d94d3d', 1, 3);
+        if (id === 'chang_ge' || id === 'chu...') P(3, 4, gold, 9, 1);
+        if (id === 'zhong_dun' || id === 'mo_dao') { P(4, 5, helm, 1, 3); P(10, 5, helm, 1, 2); }
+        if (id === 'chang_gong' || id === 'shou_ren') P(6, 1, helm, 3, 1);
+        // 身体
+        P(4, 8, cloth, 7, 4); P(7, 8, fc, 2, 3);
+        P(4, 11, darkWood, 7, 1);
+        P(3, 8, cloth, 1, 3); P(11, 8, skin, 1, 2);
+        P(5, 12, '#4a4038', 2, 3); P(8, 12, '#4a4038', 2, 3);
+        P(4, 15 - 1, '#302821', 3, 1); P(8, 14, '#302821', 3, 1);
+        if (id === 'zhong_dun') { P(3, 8, shieldColor(), 1, 1); P(4, 8, '#9aa3aa', 7, 1); }
+        if (kind === 'dual') {
+          weapon('spear', 1, 1, 14);
+          weapon('spear', 13, 1, 14);
+        } else weapon(kind, 13, kind === 'spear' || kind === 'javelin' || kind === 'halberd' || kind === 'glaive' ? 1 : 3, 14);
+        if (t.fam === 'shield') {
+          if (id === 'zhong_dun') {
+            P(1, 6, '#d1d5d8', 5, 9); P(2, 7, fc, 3, 7); P(3, 9, gold, 1, 2);
+          } else if (id === 'fu_dun' || id === 'jian_dun') {
+            P(2, 8, '#e5c58b', 3, 1); P(1, 9, '#e5c58b', 5, 3); P(2, 9, fc, 3, 3); P(2, 12, '#e5c58b', 3, 1); P(3, 10, gold);
+          } else {
+            const rim = id === 'qiang_dun' ? '#d6a85b' : id === 'chui_dun' ? '#9c6644' : '#dce3e6';
+            P(1, 8, rim, 5, 4); P(2, 12, rim, 3, 1); P(3, 13, rim);
+            P(2, 9, fc, 3, 3);
+          }
+        }
+        if (t.fam === 'archer' && kind === 'bow') { P(2, 6, darkWood, 1, 5); P(2, 5, '#eee5c8'); P(3, 6, '#eee5c8'); }
+      }
+    }
+    function shieldColor() { return fc; }
+
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const x = c.getContext('2d');
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+      if (g[j][i]) { x.fillStyle = g[j][i]; x.fillRect(i, j, 1, 1); }
+      else if ((j > 0 && g[j - 1][i]) || (j < 15 && g[j + 1][i]) || (i > 0 && g[j][i - 1]) || (i < 15 && g[j][i + 1])) {
+        x.fillStyle = 'rgba(45,32,22,.65)'; x.fillRect(i, j, 1, 1);
+      }
+    }
+    cache[key] = c;
+    return c;
+  };
+
+  function fillTroops(st) {
+    if (!st) return;
+    st.troops = st.troops || {};
+    st.troopLv = st.troopLv || {};
+    order.forEach(id => {
+      if (st.troops[id] == null) st.troops[id] = 0;
+      if (!st.troopLv[id]) st.troopLv[id] = 1;
+    });
+  }
+  const oldLoad = loadGame;
+  loadGame = function () { const st = oldLoad.apply(this, arguments); fillTroops(st); return st; };
+  const oldCreate = createNewSeasonState;
+  createNewSeasonState = function () { const st = oldCreate.apply(this, arguments); fillTroops(st); return st; };
+  fillTroops(typeof G !== 'undefined' ? G : null);
 })();
 </script>
 </body>
