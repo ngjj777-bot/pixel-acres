@@ -636,6 +636,20 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 #v59-tabs { position:relative; padding-right:34px; }
 .v59-tabclose { position:absolute; right:4px; top:2px; width:26px; height:26px; border-radius:50%; border:2px solid #8a6a3e; background:#fff6e0; color:#5a3d12; font-weight:900; }
 </style>
+<style id="v510-style">
+.v510-default { display:flex; align-items:center; gap:8px; margin:2px 0 8px; padding:4px 8px; border:2px solid #d7c7a6; border-radius:10px; background:#fff8e8; cursor:pointer; color:#4a3520; }
+.v510-default.on { border-color:#6fbf4a; box-shadow:0 0 0 2px #b7e08a; }
+.v510-default canvas { image-rendering:pixelated; width:32px; height:32px; }
+.v510-tag { background:#c58a2e; color:#fff; border-radius:5px; padding:1px 5px; font-size:11px; font-weight:900; }
+.v510-cats { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+.v510-cat { border:2px solid #c9a86a; background:#fff8e6; color:#5a3d12; border-radius:8px; padding:6px 12px; font-weight:900; font-size:13px; }
+.v510-cat.on { border-color:#6fbf4a; background:#eef8dc; }
+#v510-confirm { position:absolute; inset:0; z-index:120; background:rgba(20,24,14,.5); display:flex; align-items:center; justify-content:center; }
+.v510-dialog { width:280px; background:#fbf1d8; border:3px solid #8a6a3e; border-radius:14px; padding:16px; text-align:center; color:#4a3520; font-size:14px; line-height:1.5; box-sizing:border-box; }
+.v510-actions { display:flex; gap:10px; margin-top:14px; }
+.v510-actions button { flex:1; border:2px solid #8a6a3e; border-radius:9px; background:#fff6e0; color:#5a3d12; padding:7px 0; font-weight:900; }
+.v510-actions .ok { background:linear-gradient(#ffe08a,#f0c14e); }
+</style>
 </head>
 <body>
 <div id="v53-intro" role="region" aria-label="像素田园领主开场">
@@ -648,7 +662,7 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 <div id="v53-center" aria-label="正在加载"></div>
 <div id="v53-loading" hidden></div>
 <button id="v53-music" class="v53-music-hint" type="button">🔊 点击开启音乐</button>
-<footer id="v53-footer"><span>v5.8</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
+<footer id="v53-footer"><span>v5.10</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
 <div id="v53-dialog" hidden><div id="v53-dialog-box" role="dialog" aria-modal="true" aria-labelledby="v53-dialog-title"><h2 id="v53-dialog-title"></h2><div id="v53-dialog-body"></div><button type="button" id="v53-dialog-close">知道了</button></div></div>
 </div>
 <script>
@@ -7173,31 +7187,11 @@ currentQuest = function () {
         return id;
       });
       v.legacy = [...new Set((v.legacy || []).filter(id => TROOPS[id]))];
-      const bl = (st.buildings && st.buildings.barracks) || 0;
-      if (!v.slots.includes('chang_qiang')) {
-        if (!v.slots[0]) v.slots[0] = 'chang_qiang';
-        else {
-          const old = v.slots[0];
-          const other = [2, 3, 4].find(i => bl >= [1, 2, 5, 8, 12][i] && !v.slots[i]);
-          if (other != null) {
-            v.slots[other] = old;
-            v.slots[0] = 'chang_qiang';
-          } else {
-            const anyEmpty = [2, 3, 4].find(i => bl >= [1, 2, 5, 8, 12][i] && !v.slots[i]);
-            if (anyEmpty != null) v.slots[anyEmpty] = 'chang_qiang';
-          }
-        }
-      }
-      // 旧档中已解锁的其他兵种尽量放入空格，保证仍可招募
-      const legacy = (v.legacy || []).slice().sort((a,b) => ((st.troops && st.troops[b]) || 0) - ((st.troops && st.troops[a]) || 0));
-      for (const id of legacy) {
-        if (id === 'chang_qiang' || id === 'toushiji' || v.slots.includes(id)) continue;
-        const owned = ((st.troops && st.troops[id]) || 0) > 0 || (st.formations || []).some(f => ['front','back'].some(p => f[p] && f[p].id === id && f[p].count > 0));
-        if (!owned) continue;
-        for (let i = 0; i < 5; i++) {
-          if (!v.slots[i] && bl >= [1, 2, 5, 8, 12][i] && slotAllows(i, id)) { v.slots[i] = id; break; }
-        }
-      }
+    }
+    if (!v.slots510) {
+      v.slots510 = 1;
+      // v5.8/v5.9 自动放入的长枪兵改为默认兵种，不再占格；玩家自己选的兵种保留
+      v.slots = (v.slots || [null, null, null, null, null]).map(id => (!id || id === 'chang_qiang' || !TROOPS[id]) ? null : id);
     }
     if (!Array.isArray(v.reserve)) v.reserve = [];
     if (!v.v57) {
@@ -7225,7 +7219,7 @@ currentQuest = function () {
   function famOf(id) { return TROOPS[id] ? TROOPS[id].fam : ''; }
   function isArcherFam(f) { return f === 'archer' || f === 'crossbow'; }
   function slotAllows(i, id) {
-    if (!TROOPS[id] || id === 'toushiji') return false;
+    if (!TROOPS[id] || id === 'toushiji' || id === 'chang_qiang') return false;
     const f = famOf(id);
     if (i === 0) return f === 'shield' || f === 'spear';
     if (i === 1) return isArcherFam(f) || f === 'siege';
@@ -7293,6 +7287,7 @@ currentQuest = function () {
     if ((G.buildings.barracks || 0) < 1) return false;
     ensure(G);
     const v = G.v56;
+    if (id === 'chang_qiang') return true;
     if (id === 'toushiji') return siegeOn() || (v.legacy || []).includes(id);
     return (v.slots || []).some((x, i) => x === id && (G.buildings.barracks || 0) >= SLOT_LV[i]);
   }
@@ -7810,13 +7805,21 @@ currentQuest = function () {
   }
 
   let slotPick = null;
+  let slotCat510 = null;
+  const CATS510 = [
+    ['shield', '盾兵', ['shield']],
+    ['spear', '枪兵', ['spear']],
+    ['archer', '弓兵', ['archer', 'crossbow']],
+    ['cavalry', '骑兵', ['cavalry']],
+    ['siege', '器械', ['siege']]
+  ];
 
   function recruitPage() {
     if (bLv('barracks') <= 0) return '<div class="v56-desc">请先建造兵营。</div>';
     ensure(G);
     const forms = G.formations || [];
     if (pickForm >= forms.length) pickForm = 0;
-    const visible = G.v56.slots.filter((id, i) => id && TROOPS[id] && bLv('barracks') >= SLOT_LV[i]);
+    const visible = ['chang_qiang'].concat(G.v56.slots.filter((id, i) => id && id !== 'chang_qiang' && TROOPS[id] && bLv('barracks') >= SLOT_LV[i]));
     if (siegeOn() || (G.v56.legacy || []).includes('toushiji')) visible.push('toushiji');
     for (const id of G.v56.legacy || []) {
       // 旧档剩余兵种：仍可通过已有兵种格招募；没有空格时保留可招募能力
@@ -7848,6 +7851,8 @@ currentQuest = function () {
 
     const bl = bLv('barracks');
 
+    h += '<div class="v510-default ' + (pickTroop === 'chang_qiang' ? 'on' : '') + '" id="v510-default" onclick="v56PickDefault510()">';
+    h += '<span class="v510-tag">初始</span><span data-troop="chang_qiang"></span><b>长枪兵</b><span class="v56-mini">默认兵种，随时可招募</span></div>';
     h += '<div class="v56-label">兵种解锁格</div><div class="v56-scroll v56-unlocks">';
     let selectedSlot = -1;
     for (let i = 0; i < 5; i++) {
@@ -7867,18 +7872,26 @@ currentQuest = function () {
     }
     h += '</div><div class="v56-mini">第1格：盾兵或枪兵　第2格：弓兵或器械　第3–5格：任意兵种' + (extraSiege ? '　第6格：投石车（攻城略地）' : '') + '</div>';
 
-    if (slotPick != null) {
+    if (slotPick != null && !G.v56.slots[slotPick]) {
       const i = slotPick;
-      h += '<div class="v56-label">第' + (i + 1) + '格 · ' + slotRuleText(i) + '</div><div class="v56-scroll v56-slot-options">';
-      const used = G.v56.slots.filter((x, k) => x && k !== i);
-      TROOP_LIST.filter(t => slotAllows(i, t.id) && !used.includes(t.id)).forEach(t => {
-        h += '<div class="v56-pick" style="flex:none" data-troop="' + t.id + '" onclick="v56ChooseSlot(' + i + ',\'' + t.id + '\')"><span>' + esc(t.name) + '</span></div>';
+      h += '<div class="v56-label">第' + (i + 1) + '格 · ' + slotRuleText(i) + '</div>';
+      const cats = CATS510.filter(c => c[2].some(f => TROOP_LIST.some(t => t.fam === f && t.id !== 'toushiji' && (slotAllows(i, t.id) || (t.id === 'chang_qiang' && (i === 0 || i >= 2))))));
+      h += '<div class="v510-cats">';
+      cats.forEach(c => {
+        h += '<button class="v510-cat ' + (slotCat510 === c[0] ? 'on' : '') + '" data-cat="' + c[0] + '" onclick="v510Cat(' + "'" + c[0] + "'" + ')">' + c[1] + '</button>';
       });
-      h += '</div><div class="v56-rowbtns">';
-      if (G.v56.slots[i]) h += '<button class="v56-btn" onclick="v56ClearSlot(' + i + ')">清空此格</button>';
-      h += '<button class="v56-btn" onclick="v56CloseSlotPicker()">取消</button></div>';
-    } else if (selectedSlot >= 0) {
-      h += '<div class="v56-mini" style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span>当前招募：<b>' + esc(TROOPS[pickTroop].name) + '</b></span><button class="v56-mini-btn" onclick="v56ChangeSlot(' + selectedSlot + ')">更换此格兵种</button></div>';
+      h += '</div>';
+      if (slotCat510) {
+        const cat = CATS510.find(c => c[0] === slotCat510);
+        h += '<div class="v56-scroll v56-slot-options" style="flex-wrap:wrap">';
+        const used = G.v56.slots.filter(Boolean);
+        TROOP_LIST.filter(t => cat && cat[2].includes(t.fam) && slotAllows(i, t.id) && !used.includes(t.id)).forEach(t => {
+          h += '<div class="v56-pick" style="flex:none" data-troop="' + t.id + '" onclick="v56ChooseSlot(' + i + ',' + "'" + t.id + "'" + ')"><span>' + esc(t.name) + '</span></div>';
+        });
+        if (slotCat510 === 'spear') h += '<div class="v56-mini">长枪兵是初始兵种，无需占格，随时可以招募。</div>';
+        h += '</div>';
+      }
+      h += '<div class="v56-rowbtns"><button class="v56-btn" onclick="v56CloseSlotPicker()">取消</button></div>';
     } else {
       h += '<div class="v56-mini">当前招募：<b>' + (pickTroop && TROOPS[pickTroop] ? esc(TROOPS[pickTroop].name) : '请选择兵种') + '</b></div>';
     }
@@ -8121,7 +8134,9 @@ currentQuest = function () {
 
   window.v56SlotTap = function (i) {
     ensure(G);
+    if (!Number.isInteger(i) || i < 0 || i > 4) return;
     if (bLv('barracks') < SLOT_LV[i]) return showToast('兵营 Lv.' + SLOT_LV[i] + ' 解锁此格（' + slotRuleText(i) + '）');
+    slotCat510 = null;
     if (G.v56.slots[i]) {
       pickTroop = G.v56.slots[i];
       slotPick = null;
@@ -8130,26 +8145,50 @@ currentQuest = function () {
     }
     render();
   };
-  window.v56ChangeSlot = function (i) {
-    if (bLv('barracks') < SLOT_LV[i]) return;
-    slotPick = i;
+  window.v56PickDefault510 = function () { window.v56PickTroop('chang_qiang'); };
+  window.v510Cat = function (c) {
+    if (slotPick == null || G.v56.slots[slotPick]) return;
+    slotCat510 = c;
     render();
   };
-  window.v56CloseSlotPicker = function () { slotPick = null; render(); };
+  window.v56CloseSlotPicker = function () { slotPick = null; slotCat510 = null; render(); };
+  let pendingSlot510 = null;
+  function validSlot510(i, id) {
+    if (!Number.isInteger(i) || i < 0 || i > 4) return '无效的格子';
+    if (bLv('barracks') < SLOT_LV[i]) return '此格尚未解锁';
+    if (G.v56.slots[i]) return '此格已选定兵种，不能更换';
+    if (!slotAllows(i, id)) return slotRuleText(i);
+    if (G.v56.slots.includes(id)) return '该兵种已在其他格';
+    return '';
+  }
+  function closeConfirm510() {
+    pendingSlot510 = null;
+    const d = document.getElementById('v510-confirm');
+    if (d) d.remove();
+  }
   window.v56ChooseSlot = function (i, id) {
     ensure(G);
-    if (bLv('barracks') < SLOT_LV[i]) return showToast('此格尚未解锁');
-    if (!slotAllows(i, id)) return showToast(slotRuleText(i));
-    if (G.v56.slots.some((x, k) => x === id && k !== i)) return showToast('该兵种已在其他格');
-    G.v56.slots[i] = id;
-    pickTroop = id;
-    slotPick = null;
-    saveGame(); render();
+    const err = validSlot510(i, id);
+    if (err) return showToast(err);
+    closeConfirm510();
+    pendingSlot510 = { i: i, id: id, game: G };
+    const d = document.createElement('div');
+    d.id = 'v510-confirm';
+    d.innerHTML = '<div class="v510-dialog" role="dialog" aria-modal="true"><div style="font-weight:900;margin-bottom:8px">第' + (i + 1) + '格：' + esc(TROOPS[id].name) + '</div><div>选定后此格永远不能更换，确定？</div><div class="v510-actions"><button id="v510-cancel" onclick="v510CancelSlot()">取消</button><button id="v510-ok" class="ok" onclick="v510ConfirmSlot()">确定</button></div></div>';
+    (document.getElementById('app') || document.body).appendChild(d);
   };
-  window.v56ClearSlot = function (i) {
+  window.v510CancelSlot = function () { closeConfirm510(); };
+  window.v510ConfirmSlot = function () {
+    const p = pendingSlot510;
+    closeConfirm510();
+    if (!p || p.game !== G) return;
     ensure(G);
-    G.v56.slots[i] = null;
+    const err = validSlot510(p.i, p.id);
+    if (err) return showToast(err);
+    G.v56.slots[p.i] = p.id;
+    pickTroop = p.id;
     slotPick = null;
+    slotCat510 = null;
     saveGame(); render();
   };
 
@@ -8437,7 +8476,8 @@ currentQuest = function () {
     st.v56.legacyPortraits = 0;
     st.v56.reserve = [];
     st.v56.slotVer = 1;
-    st.v56.slots = ['chang_qiang', null, null, null, null];
+    st.v56.slots = [null, null, null, null, null];
+    st.v56.slots510 = 1;
     st.v56.spear58 = 1;
     st.v56.legacy = [];
     st.v56.equipped = [];
@@ -9111,7 +9151,7 @@ currentQuest = function () {
     if (G) ensure59(G);
     hudLayout();
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.9';
+    if (ft) ft.textContent = 'v5.10';
   });
   setTimeout(function () { if (G) ensure59(G); hudLayout(); }, 0);
 })();
