@@ -662,7 +662,7 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 <div id="v53-center" aria-label="正在加载"></div>
 <div id="v53-loading" hidden></div>
 <button id="v53-music" class="v53-music-hint" type="button">🔊 点击开启音乐</button>
-<footer id="v53-footer"><span>v5.12</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
+<footer id="v53-footer"><span>v5.13</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
 <div id="v53-dialog" hidden><div id="v53-dialog-box" role="dialog" aria-modal="true" aria-labelledby="v53-dialog-title"><h2 id="v53-dialog-title"></h2><div id="v53-dialog-body"></div><button type="button" id="v53-dialog-close">知道了</button></div></div>
 </div>
 <script>
@@ -1212,7 +1212,7 @@ function defaultMeta() {
     totalWins: 0,
     bestLands: 1,
     talents: { m_res: 0, m_atk: 0, m_hp: 0, m_land: 0 },
-    unlockedHeroes: ['guanyu', 'yangyouji']
+    unlockedHeroes: []
   };
 }
 
@@ -1245,8 +1245,8 @@ function createNewSeasonState(meta = null, mode = 'protect') {
     },
     wounded: {},
     formations: [
-      { id: 1, name: '主力一队', heroId: 'guanyu', front: { id: 'jian_dun', count: 8 }, back: { id: 'huo_gong', count: 6 } },
-      { id: 2, name: '先锋二队', heroId: 'yangyouji', front: { id: 'chang_qiang', count: 4 }, back: { id: 'qiang_qi', count: 3 } },
+      { id: 1, name: '主力一队', heroId: null, front: { id: 'jian_dun', count: 8 }, back: { id: 'huo_gong', count: 6 } },
+      { id: 2, name: '先锋二队', heroId: null, front: { id: 'chang_qiang', count: 4 }, back: { id: 'qiang_qi', count: 3 } },
       { id: 3, name: '预备三队', heroId: null, front: { id: 'jian_dun', count: 0 }, back: { id: 'huo_gong', count: 0 } }
     ],
     heroes: {},
@@ -1267,8 +1267,8 @@ function createNewSeasonState(meta = null, mode = 'protect') {
 
   // Init heroes
   HEROES.forEach(h => {
-    const unlocked = M.unlockedHeroes.includes(h.id) || h.costBooks === 0;
-    state.heroes[h.id] = { unlocked, lv: 1, xp: 0, star: 1, equip: h.id === 'guanyu' ? 'liuxingchui' : null, taolueIdx: 0 };
+    const unlocked = M.unlockedHeroes.includes(h.id);
+    state.heroes[h.id] = { unlocked, lv: 1, xp: 0, star: 1, equip: null, taolueIdx: 0 };
   });
 
   generateMap(state);
@@ -2240,7 +2240,8 @@ function initMapCanvas() {
       const ty = Math.floor((pt.y - rect.top - cam.y) / cam.tileSize);
       if (tx >= 0 && tx < MAP_W && ty >= 0 && ty < MAP_H) {
         selectedTile = { x: tx, y: ty };
-        openTileDrawer(tx, ty);
+        if (window.v513SelectTile) window.v513SelectTile(tx, ty);
+        else openTileDrawer(tx, ty);
       }
     }
   };
@@ -3506,7 +3507,7 @@ function v2DrawCity(ctx, t, nowMs) {
   const tagY = oy - 16;
   const lab = v2Label(ctx, name, cx + 6, tagY, { size: 11 });
   if (t.owner === 'player') {
-    const hid = (G.formations[0] && G.formations[0].heroId) || 'guanyu';
+    const hid = (G.formations[0] && G.formations[0].heroId) || '__player513';
     const hs = 18;
     ctx.fillStyle = '#f6e7bf'; ctx.fillRect(lab.x - hs - 1, tagY - 2, hs + 2, hs + 2);
     ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 1; ctx.strokeRect(lab.x - hs - 0.5, tagY - 1.5, hs + 1, hs + 1);
@@ -3928,7 +3929,7 @@ function updateHud() {
   const wounded = Object.values(G.wounded).reduce((a, b) => a + b, 0);
   document.getElementById('h2-dot-city').style.display = wounded > 0 ? 'block' : 'none';
 
-  const hid = (G.formations[0] && G.formations[0].heroId) || 'guanyu';
+  const hid = (G.formations[0] && G.formations[0].heroId) || '__player513';
   document.querySelectorAll('canvas[data-hero]').forEach(c => {
     if (c.dataset.hid === hid) return;
     c.dataset.hid = hid;
@@ -7038,7 +7039,8 @@ currentQuest = function () {
     const px = cam.x + r.ax * S, py = cam.y + r.ay * S;
     const pal = Object.assign({}, CITY_PAL);
     if (b.owner !== 'player') pal.R = fac.color;
-    const spr = v2spr('castle_' + b.owner + '_1', CASTLE, pal, 1);
+    const spr0 = v2spr('castle_' + b.owner + '_1', CASTLE, pal, 1);
+    const spr = b.owner==='player'&&window.v513CitySprite?window.v513CitySprite(spr0):spr0;
 
     ctx.save();
     ctx.beginPath();
@@ -7072,7 +7074,7 @@ currentQuest = function () {
     if (hid) {
       ctx.fillStyle = '#f6e7bf';
       ctx.fillRect(gx, gy, portrait, labelH);
-      ctx.drawImage(getHeroSprite(hid), gx + .5, gy + .5, portrait - 1, labelH - 1);
+      ctx.drawImage(window.v513AvatarCanvas?window.v513AvatarCanvas():getHeroSprite(hid), gx + .5, gy + .5, portrait - 1, labelH - 1);
       ctx.strokeStyle = '#6b4a2a';
       ctx.lineWidth = 1;
       ctx.strokeRect(gx + .5, gy + .5, portrait - 1, labelH - 1);
@@ -7119,7 +7121,8 @@ currentQuest = function () {
       const a = v3Anchor(r);
       if (a.building === 'hq') { v3DrawCity(ctx, r, nowMs); continue; }
       if (a.building && SMALL_BLD[a.building]) {
-        fit(SMALL_BLD[a.building](), x, y, S * .65);
+        const bs=SMALL_BLD[a.building]();
+        fit(a.owner==='player'&&window.v513BuildingSprite?window.v513BuildingSprite(bs,a.building):bs, x, y, S * .65);
         continue;
       }
       if (!a.owner && a.type === 'ruin') { fit(SMALL_BLD.ruin(), x, y, S * .65); continue; }
@@ -8836,7 +8839,7 @@ currentQuest = function () {
     if (!us.length) h += '<span class="v59-st">（无士兵）</span>';
     us.forEach(u => { h += unitHtml(u); });
     const suffix = ' · ' + a.units.length + (a.renameIdx != null ? '/' + getFormationCap() : '') + '人';
-    h += '</div><div class="v59-st"' + (a.renameIdx != null && window.v512 && window.v512.busy(a.renameIdx) ? ' data-m512-status="' + a.renameIdx + '" data-suffix="' + esc(suffix) + '"' : '') + '>' + esc(a.status) + suffix + '</div>';
+    h += '</div><div class="v513-strow"><div class="v59-st"' + (a.renameIdx != null && window.v512 && window.v512.busy(a.renameIdx) ? ' data-m512-status="' + a.renameIdx + '" data-suffix="' + esc(suffix) + '"' : '') + '>' + esc(a.status) + suffix + '</div>' + (window.v513ChestButton ? window.v513ChestButton(a.renameIdx) : '') + '</div>';
     if (a.renameIdx != null && window.v512 && !window.v512.busy(a.renameIdx) && a.units.length) {
       const pos = window.v512.loc(a.renameIdx);
       h += '<div class="m512-cardbtns"><button onclick="v512ChooseMove(' + a.renameIdx + ')">调动</button>';
@@ -8951,7 +8954,7 @@ currentQuest = function () {
     let h = '<div class="v59-row"><span class="t">拥有军队(' + owned + '/' + armyLimit59() + ')</span><span class="v59-icons"><button class="v59-ib">🎽</button><button class="v59-ib" onclick="v59Refresh()">🔄</button></span></div>';
     let any = false;
     G.formations.forEach((f, i) => {
-      if (formCount(f) <= 0 && !marchOf(i)) return;
+      if (formCount(f) <= 0 && !marchOf(i) && !(window.v513HasChests && window.v513HasChests(i))) return;
       any = true;
       const info = playerArmyInfo(i);
       h += armyCard({ name: f.name, renameIdx: i, units: unitsOfFormation(f), status: info.status, loc: info.loc, locName: info.locName }, { loc: true });
@@ -9256,7 +9259,7 @@ currentQuest = function () {
     if (G) ensure59(G);
     hudLayout();
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.12';
+    if (ft) ft.textContent = 'v5.13';
   });
   setTimeout(function () { if (G) ensure59(G); hudLayout(); }, 0);
 })();
@@ -9372,7 +9375,7 @@ currentQuest = function () {
   window.addEventListener('DOMContentLoaded', function () {
     if (G) migrate511(G);
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.12';
+    if (ft) ft.textContent = 'v5.13';
   });
 })();
 </script>
@@ -10105,7 +10108,7 @@ currentQuest = function () {
   window.addEventListener('DOMContentLoaded', function () {
     if (G) migrate(G);
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.12';
+    if (ft) ft.textContent = 'v5.13';
   });
 })();
 </script>
@@ -10534,6 +10537,7 @@ currentQuest = function () {
      // 极端情况下避免士兵丢失
      if(!report)console.warn('战斗未生成战报');
    }
+   if(report&&report.win&&window.v513Award)window.v513Award(list,t,report);
    saveGame();renderAll();refreshLists();
  }
  window.v512FinishBattle=finishBattle;
@@ -10684,6 +10688,1566 @@ currentQuest = function () {
  window.v512={loc,locName,speed,status,busy,defenderSquads,groupCount,timeText,HOUR};
 
  // 旧存档守军保留原有数量，显示时自动分成独立军队
+})();
+</script>
+<style id="v513-style">
+#v513-map{position:fixed;inset:0;pointer-events:none;z-index:13;display:none;overflow:hidden}
+#v513-map .p{position:absolute;pointer-events:auto;box-sizing:border-box;background:#fff8e8;color:#493524;border:2px solid #654b36;border-radius:6px;box-shadow:0 3px 0 rgba(74,51,32,.65);font-weight:800}
+#v513-map button,#v513-modal button,.c513{font-family:inherit;cursor:pointer}
+#v513-map svg,#v513-modal svg,.c513 svg{display:inline-block;vertical-align:middle;flex:none;image-rendering:pixelated}
+#v513-name{min-width:126px;max-width:180px;padding:5px 8px 3px;text-align:center;font-size:15px}
+#v513-name .sub{display:flex;align-items:center;justify-content:space-around;gap:5px;color:#896747;font-size:13px;line-height:22px;white-space:nowrap}
+#v513-name .sub button{border:0;background:none;padding:0;color:#79583a;width:22px;height:22px;line-height:20px;font-size:15px}
+#v513-map #v513-play{width:34px;height:34px;padding:0;background:#e8c983;display:flex;align-items:center;justify-content:center;border-radius:7px}
+#v513-bracket{position:absolute;pointer-events:none;box-sizing:border-box}
+#v513-bracket i{position:absolute;width:9px;height:9px;border:3px solid #fff6df;filter:drop-shadow(1px 1px 0 #513a28);box-sizing:border-box}
+#v513-bracket i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+#v513-bracket i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#v513-bracket i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+#v513-bracket i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#v513-info{width:126px;padding:5px 6px;font-size:13px}
+#v513-info .line{display:flex;align-items:center;gap:3px;min-height:27px;white-space:nowrap;border:0;background:transparent;width:100%;padding:0;color:#654b30;font-size:13px;font-weight:800;text-align:left}
+#v513-info .split{width:100%;display:flex;justify-content:space-between;align-items:center;border-bottom:2px dotted #d7c39d;padding-bottom:3px;margin-bottom:3px}
+#v513-info .muted{color:#9b805d;font-size:11px}
+#v513-info .end{margin-left:auto;display:flex;align-items:center}
+#v513-info .help{margin-left:auto;border:0;background:none;color:#5d4632;font-size:18px;font-weight:900;padding:0 2px}
+#v513-actions{width:96px;display:flex;flex-direction:column;gap:7px;position:absolute}
+#v513-map #v513-actions .p{position:relative;width:96px;height:37px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;border-radius:7px}
+#v513-map #v513-actions .p:active{transform:translateY(1px)}
+.v513-strow{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:23px}
+.c513{margin-left:auto;border:0;border-bottom:1px solid #72b34b;background:transparent;color:#4eaa2e!important;font-weight:900;font-size:13px;padding:1px 0;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.c513 svg{width:20px;height:20px}
+#v513-modal{position:fixed;inset:0;z-index:210;background:rgba(20,18,12,.55);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.v513-box{position:relative;width:100%;max-width:370px;max-height:75vh;overflow-y:auto;box-sizing:border-box;background:#f6e6c4;color:#5b422b;border:3px solid #c09050;border-radius:9px;padding:10px;box-shadow:0 5px 18px rgba(0,0,0,.35)}
+.v513-head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:15px;margin-bottom:8px}
+.v513-x{border:0;background:none;color:#6b4b2c;font-size:20px}
+.c513-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:3px solid #fff5de}
+.c513-row svg.big{width:40px;height:40px}
+.c513-main{flex:1;min-width:0}
+.c513-title{font-weight:900;font-size:16px}
+.c513-loot{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:13px;color:#8a6b43;font-weight:700;margin-top:2px}
+.v513-box .yellow{border:2px solid #79603e;border-radius:7px;background:linear-gradient(#ffe58a,#f4c954);color:#55432e;font-size:15px;font-weight:900;padding:8px 0;min-width:78px;box-shadow:0 2px 0 #79603e}
+.v513-all{display:block;width:65%;margin:14px auto 4px;height:40px}
+.v513-note{font-size:12px;color:#806444;line-height:1.6}
+.v513-box table{width:100%;border-collapse:collapse;text-align:center;font-size:13px;margin:8px 0}
+.v513-box th,.v513-box td{padding:6px 2px;border-bottom:1px solid #dfca9f}
+.v513-box tr.current{background:#ffe99c;font-weight:900}
+.v513-actions2{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.v513-actions2 button{padding:7px 18px;border:2px solid #79603e;border-radius:7px;background:#fff5da;color:#55432e;font-weight:800}
+.v513-actions2 .danger{background:#b95740;color:white}
+</style>
+<script id="v513-script">
+(function(){
+ 'use strict';
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const level=l=>clamp(Math.floor(Number(l)||1),1,5);
+ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ const ODDS=[null,[80,17,3,0],[55,32,11,2],[30,40,24,6],[12,35,38,15],[5,20,45,30]];
+ const TIERS=[
+  {name:'木箱',l:'#d9a66b',m:'#ad7140',d:'#78502f',b:'#e4c08a'},
+  {name:'白银宝箱',l:'#f2f3ec',m:'#b8c5c8',d:'#788b94',b:'#ffffff'},
+  {name:'黄金宝箱',l:'#ffe47a',m:'#edb52f',d:'#b77920',b:'#fff2b0'},
+  {name:'钻石宝箱',l:'#b8f4f5',m:'#45c5d6',d:'#337fac',b:'#e7d3ff'}
+ ];
+ function pixels(rows,pal,cls){
+   let p='';
+   rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])p+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02" fill="'+pal[c]+'"/>';}));
+   return '<svg class="'+(cls||'')+'" viewBox="0 0 '+rows[0].length+' '+rows.length+'" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">'+p+'</svg>';
+ }
+ const chestRows=[
+ "................",
+ "...oooooooooo...",
+ "..ollllblllllo..",
+ ".olmmmmbmmlmmmo.",
+ ".olbmmmbmmmbmdo.",
+ ".olbmmmbmmmbmdo.",
+ ".ooooookkkooooo.",
+ ".odbbbbkykbbbdo.",
+ ".olbmmmkykmmbdo.",
+ ".olbmmmmmmmmbdo.",
+ ".olbmmmmmmmmbdo.",
+ ".odbbbbbbbbbbdo.",
+ ".oddddddddddddo.",
+ "..oooooooooooo..",
+ "................",
+ "................"
+ ];
+ const iconCache={};
+ function chestIcon(t,cls){
+   t=clamp(Number(t)||0,0,3);
+   const key=t+(cls||'');
+   if(!iconCache[key]){const c=TIERS[t];iconCache[key]=pixels(chestRows,{o:'#493426',l:c.l,m:c.m,d:c.d,b:c.b,k:'#493426',y:t===3?'#ffffff':'#ffe58b'},cls);}
+   return iconCache[key];
+ }
+ const I={
+ heart:pixels(["..........",".rr....rr.","rrrr..rrrr","rwrrrrrrrr","rrrrrrrrrr",".rrrrrrrr.","..rrrrrr..","...rrrr...","....rr....",".........."],{r:'#dd5148',w:'#ffc2a5'}),
+ enter:pixels(["..........","....go....","...ggo....","..ggggooo.","oggggggggo",".ggggggoo.","..gggo....","...ggo....","....go....",".........."],{g:'#65bd45',o:'#355d2c'}),
+ sword:pixels(["..........",".o......o.","owo....owo",".owo..owo.","..owowo...","...owo....",".o.owo.o..",".oo...oo..","oo.o.o.oo.","o........o"],{o:'#4c3928',w:'#b5a16e'}),
+ play:pixels(["........","..g.....","..gg....","..ggg...","..gggg..","..ggg...","..gg....","..g....."],{g:'#3d9d43'}),
+ food:pixels(["...y......","..yyy.y...",".y.yyy...","..yyyyy...","...yyy.y..","..yyyyy...","...zyy....","....z.....","....z.....","...z......"],{}).replace('','') ,
+ score:pixels(["..........","..yyyyyy..",".y......y.",".y.y..y.y.",".y..yy..y.",".y.y..y.y.","..y....y..","...yyyy...","....yy....",".........."],{y:'#d49b25'})
+ };
+ I.food=pixels(["......y...","....yyy...","...yy.y...","..yy.yy...","...yyyy...","..yyyy....","...yy.y...","..zzy.....","..z.......",".z........"],{y:'#e5b83d',z:'#9b6c2d'});
+ I.wood=pixels(["..........","..oooooo..",".oyyoooobo",".oybyooobo",".oyyyooobo",".oybyooobo","..oooooooo","..........","..........",".........."],{o:'#75502e',y:'#e3bb7b',b:'#a87542'});
+ I.stone=pixels(["..........","...oooo...","..ollllo..",".ollllmmo.",".ollmmmmo.","olllmmmmdo","ommmmmmddo",".oooooooo.","..........",".........."],{o:'#655b4c',l:'#e0d8c5',m:'#b7afa0',d:'#8e877a'});
+ I.iron=pixels(["..........","..........","...oooo...","..obbbbo..",".obbllbbo.","obbbbbbbbo","oooooooooo","..........","..........",".........."],{o:'#504b48',b:'#8d8178',l:'#c2b5a7'});
+ I.books=pixels(["..........","..oooooo..",".obbbbbbo.",".obyyybo..",".obbbbbo..",".obyyybo..",".obbbbbo..",".oyyyyyo..","..ooooo...",".........."].map(r=>(r+'..........').slice(0,10)),{o:'#65482f',b:'#a66d3e',y:'#f2dfa8'});
+
+ const RN={tokens:'兵符',food:'粮',wood:'木',stone:'石',iron:'矿石',books:'训练书',gold:'金币'};
+ function ensure(st){
+   st=st||G;
+   if(!Array.isArray(st.chests513))st.chests513=[];
+   if(!st.chestSeq513)st.chestSeq513=1;
+   return st.chests513;
+ }
+ function roll(lv){
+   const odds=ODDS[level(lv)],r=Math.random()*100;
+   let n=0;
+   for(let i=0;i<4;i++){n+=odds[i];if(r<n)return i;}
+   return 3;
+ }
+ function generate(lv){
+   lv=level(lv);
+   const tier=roll(lv),loot={};
+   const range=[[40,90],[160,250],[340,560],[650,900]][tier];
+   const keys=['food','wood','stone'].sort(()=>Math.random()-.5);
+   const count=tier===0?rnd(1,2):(Math.random()<.5?2:3);
+   keys.slice(0,count).forEach(k=>loot[k]=Math.round(rnd(range[0],range[1])*(1+(lv-1)*.03)));
+   if(Math.random()<[.12,.3,.55,.85][tier])loot.books=rnd(1,2)+tier;
+   if(Math.random()<[.15,.35,.55,.8][tier])loot.iron=rnd(10,25)*(tier+1);
+   if(tier>=2&&Math.random()<.45)loot.gold=rnd(10,30)*(tier-1);
+   loot.tokens=[5,8,12,20][tier];return {tier,lv,loot};
+ }
+ function caps(){return {food:v56.foodCap(),wood:v56.woodCap(),stone:v56.woodCap()};}
+ function effective(c){
+   if(c.left)return Object.assign({},c.left);
+   const out={},bonus=Number(getPolicyVal('lootPct'))||0;
+   Object.entries(c.loot||{}).forEach(([k,v])=>{out[k]=['food','wood','stone','iron'].includes(k)?Math.round(v*(1+bonus)):v;});
+   return out;
+ }
+ function lootHtml(c){
+   return Object.entries(effective(c)).map(([k,v])=>'<span title="'+E(RN[k]||k)+'">'+(RN[k]||E(k))+' '+v+'</span>').join('');
+ }
+ function refresh(){
+   if(window.v59Refresh){
+     const m=document.getElementById('v59-mask');
+     if(m&&m.classList.contains('open')){
+       const body=document.getElementById('v59-body'),top=body?body.scrollTop:0;
+       window.v59Refresh();
+       const b=document.getElementById('v59-body');if(b)b.scrollTop=top;
+     }
+   }
+ }
+ window.v513Award=function(list,t,report){
+   if(!report||!report.win||t.owner!=='player')return;
+   const chests=ensure(),seen=new Set();
+   list.forEach(m=>{
+     const i=m.formIdx!=null?m.formIdx:G.formations.findIndex(f=>f.name===m.formName);
+     if(i<0||!G.formations[i]||seen.has(i))return;
+     seen.add(i);
+     const c=generate(t.lv);c.id=G.chestSeq513++;c.army=i;
+     chests.push(c);
+   });
+   report.chests=seen.size;
+   if(window.v513CollectionReward)window.v513CollectionReward(t.lv);
+   if(window.v513HeroReward)window.v513HeroReward();
+   showToast('成功攻占'+TILE_TYPES[t.type].name+' 宝箱+'+seen.size);
+ };
+ window.v513ChestButton=function(i){
+   if(i==null||!G)return '';
+   const cs=ensure().filter(c=>c.army===i);
+   if(!cs.length)return '';
+   const best=Math.max(...cs.map(c=>c.tier));
+   return '<button class="c513" data-army="'+i+'" onclick="event.stopPropagation();v513OpenChests('+i+')">'+chestIcon(best)+'获得宝箱x'+cs.length+'</button>';
+ };
+ window.v513HasChests=function(i){return !!G&&ensure().some(c=>c.army===i);};
+
+ function closeModal(){const m=document.getElementById('v513-modal');if(m)m.remove();}
+ function modal(html){
+   closeModal();
+   const m=document.createElement('div');m.id='v513-modal';
+   m.innerHTML='<div class="v513-box" role="dialog" aria-modal="true">'+html+'</div>';
+   m.addEventListener('click',e=>{if(e.target===m)closeModal();});
+   document.body.appendChild(m);return m;
+ }
+ window.v513CloseModal=closeModal;
+ let claimArmy=0;
+ window.v513OpenChests=function(i){
+   claimArmy=i;
+   const cs=ensure().filter(c=>c.army===i);
+   if(!cs.length){closeModal();return;}
+   const old=document.querySelector('#v513-modal .v513-box'),top=old?old.scrollTop:0;
+   const f=G.formations[i],bonus=Number(getPolicyVal('lootPct'))||0;
+   const m=modal('<div class="v513-head"><span>'+E(f?f.name:'军队')+' · 宝箱</span><button class="v513-x" aria-label="关闭" onclick="v513CloseModal()">✕</button></div>'+
+   (bonus?'<div class="v513-note">超级赏金：基础资源 +'+Math.round(bonus*100)+'%</div>':'')+
+   cs.map(c=>'<div class="c513-row" data-chest="'+c.id+'">'+chestIcon(c.tier,'big')+'<div class="c513-main"><div class="c513-title">'+TIERS[c.tier].name+'</div><div class="c513-loot">'+lootHtml(c)+'</div>'+(c.left?'<div class="v513-note">剩余未领取资源</div>':'')+'</div><button class="yellow c513-claim" onclick="v513Claim('+c.id+')">领取</button></div>').join('')+
+   '<button class="yellow v513-all" id="v513-claim-all" onclick="v513ClaimAll()">领取所有</button>');
+   m.querySelector('.v513-box').scrollTop=top;
+ };
+ function claim(list){
+   const all=ensure(),cp=caps(),got={},leftTotal={};
+   list.forEach(c=>{
+     if(!all.includes(c))return;
+     const rewards=effective(c),left={};
+     Object.entries(rewards).forEach(([k,v])=>{
+       let add=v;
+       if(cp[k]!=null)add=Math.min(v,Math.max(0,cp[k]-(G.res[k]||0)));
+       if(k==='gold')G.gold=(G.gold||0)+add;
+       else if(k==='tokens')window.v513AddTokens(add);
+       else G.res[k]=(G.res[k]||0)+add;
+       got[k]=(got[k]||0)+add;
+       if(v-add>0){left[k]=v-add;leftTotal[k]=(leftTotal[k]||0)+v-add;}
+     });
+     if(Object.keys(left).length)c.left=left;
+     else all.splice(all.indexOf(c),1);
+   });
+   const txt=o=>Object.entries(o).filter(([,v])=>v>0).map(([k,v])=>(RN[k]||k)+v).join(' ');
+   let msg='';
+   if(txt(got))msg='已领取 '+txt(got);
+   if(txt(leftTotal))msg+=(msg?'；':'')+'仓库已满，剩余资源保留在宝箱中';
+   saveGame();renderAll();refresh();
+   window.v513OpenChests(claimArmy);
+   if(msg)showToast(msg);
+ }
+ window.v513Claim=function(id){claim(ensure().filter(c=>c.id===id));};
+ window.v513ClaimAll=function(){claim(ensure().filter(c=>c.army===claimArmy));};
+
+ function anchor(x,y){const r=v3RegionAt(x,y);return r?v3Anchor(r):G.map[y][x];}
+ function isHQ(t){
+   const r=v3RegionAt(t.x,t.y),b=r?v3BuildingCell(r):t;
+   return (t.x===G.hqPos.x&&t.y===G.hqPos.y)||!!(b&&b.building==='hq')||t.building==='hq';
+ }
+ let sel=null,sig='',drawerMode=null,transition=false;
+ const root=document.createElement('div');root.id='v513-map';document.body.appendChild(root);
+ function clear(){sel=null;sig='';root.style.display='none';root.innerHTML='';}
+
+ const oldClose=closeDrawer;
+ closeDrawer=function(){drawerMode=null;clear();return oldClose.apply(this,arguments);};
+ const oldOpen=openTileDrawer;
+ openTileDrawer=function(x,y){
+   const t=anchor(x,y);
+   if(drawerMode&&(drawerMode.x!==t.x||drawerMode.y!==t.y))drawerMode=null;
+   clear();
+   const out=oldOpen.apply(this,arguments);
+   if(drawerMode){
+     const d=document.getElementById('tile-drawer');
+     const panel=d.querySelector('#m512-panel');
+     if(drawerMode.mode==='move'&&panel){
+       [...d.children].forEach(ch=>{if(!ch.classList.contains('drawer-head')&&ch!==panel)ch.style.display='none';});
+     }else if(drawerMode.mode==='enter'&&panel){
+       panel.style.display='none';
+     }
+   }
+   return out;
+ };
+ const oldSwitch=switchTab;
+ switchTab=function(tab){if(tab!=='map')clear();return oldSwitch.apply(this,arguments);};
+
+ window.v513SelectTile=function(x,y){
+   transition=true;
+   try{closeDrawer();}finally{transition=false;}
+   sel={x,y,state:G};selectedTile={x,y};sig='';
+   // 靠近屏幕边缘时平移地图，给互动按钮留出空间
+   const c=document.getElementById('map-canvas'),w=c.clientWidth,h=c.clientHeight,S=cam.tileSize;
+   const cx=cam.x+(x+.5)*S,cy=cam.y+(y+.5)*S;
+   const nx=clamp(cx,Math.min(166,w/2),Math.max(w-132,w/2));
+   const ny=clamp(cy,290,Math.max(290,h-180));
+   cam.x+=Math.round(nx-cx);cam.y+=Math.round(ny-cy);
+   update();
+ };
+ window.v513Clear=function(){clear();selectedTile=null;};
+
+ function preview(t){
+   const td=TILE_TYPES[t.type];
+   let g=[];
+   if(t.owner==='player'){
+     G.formations.forEach((f,i)=>{
+       if(v512.busy(i))return;
+       const p=v512.loc(i);
+       if(p.x===t.x&&p.y===t.y)['front','back'].forEach(k=>{if(f[k]&&f[k].count>0)g.push({id:f[k].id,count:f[k].count});});
+     });
+   }else if(td.passable)g=(t.garrison&&t.garrison.length)?t.garrison:[];
+   const units=g.length?buildCombatants(JSON.parse(JSON.stringify(g)),t.owner==='player'?'L':'R',null,t.owner==='player'):[];
+   return {count:g.reduce((n,u)=>n+(u.count||0),0),hp:Math.round(units.reduce((n,u)=>n+(u.hp||0),0))};
+ }
+
+ function production(t){
+   const y=TILE_TYPES[t.type].yield||{};
+   let mult=getSeason().prodMult*(1+getPolicyVal('prodPct')+((G.techs&&G.techs.t_eco_prod)||0)*.12);
+   mult*=1+((G.buildings&&G.buildings.market)||0)*.01;
+   const out={};
+   Object.entries(y).forEach(([k,v])=>out[k]=v*(1+(level(t.lv)-1)*.35)*mult*90/60);
+   const r=v3RegionAt(t.x,t.y),b=r?v3BuildingCell(r):t;
+   if(b&&b.building&&TILE_BUILDINGS[b.building])Object.entries(TILE_BUILDINGS[b.building].yieldAdd).forEach(([k,v])=>out[k]=(out[k]||0)+v*(b.bldLv||1)*mult*90/60);
+   const arr=Object.entries(out).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+   return arr;
+ }
+ function fmt(n){return Number(n.toFixed(1));}
+ const POINTS=[0,1,4,6,8,10];
+
+ window.v513Help=function(kind){
+   if(!sel)return;
+   const t=anchor(sel.x,sel.y),lv=level(t.lv);
+   let h='';
+   if(kind==='chest'){
+     h='<div class="v513-head"><span>宝箱掉落概率</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="v513-note">攻占土地后，每支参战军队获得1个宝箱。到「所有军队」中点击获得宝箱即可领取。</div><table><tr><th>土地</th><th>木箱</th><th>银箱</th><th>金箱</th><th>钻箱</th></tr>';
+     for(let l=1;l<=5;l++)h+='<tr class="'+(l===lv?'current':'')+'"><td>'+l+'级</td>'+ODDS[l].map(v=>'<td>'+v+'%</td>').join('')+'</tr>';
+     h+='</table>';
+   }else{
+     h='<div class="v513-head"><span>土地积分</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="v513-note">占领土地可获得领土积分，可在「领土」中查看。'+ 
+     (lv===1?'1级土地超过50块后，第51至100块每块+1积分，最多150积分。':lv+'级土地前'+[0,100,40,30,20,10][lv]+'块每块+'+POINTS[lv]+'积分，最多'+[0,150,240,270,240,150][lv]+'积分。')+'</div>';
+   }
+   modal(h);
+ };
+
+ window.v513Action=function(a){
+   if(!sel)return;
+   const x=sel.x,y=sel.y,t=anchor(x,y),td=TILE_TYPES[t.type];
+   if(a==='focus'){
+     const c=document.getElementById('map-canvas');
+     cam.x=Math.round(c.clientWidth/2-(x+.5)*cam.tileSize);
+     cam.y=Math.round(c.clientHeight/2-(y+.5)*cam.tileSize);
+     update();return;
+   }
+   if(a==='attack'){
+     if(t.owner==='player'||!td.passable)return;
+     drawerMode=null;selectedTile={x,y};openTileDrawer(x,y);selectedTile={x,y};
+     const d=document.getElementById('tile-drawer'),p=d.querySelector('#m512-panel');if(p)d.scrollTop=Math.max(0,p.offsetTop-d.offsetTop-45);
+     return;
+   }
+   if(a==='enter'){
+     if(t.owner==='player'){
+       if(isHQ(t)){closeDrawer();switchTab('city');return;}
+       drawerMode={x:t.x,y:t.y,mode:'enter'};
+       openTileDrawer(x,y);selectedTile={x,y};return;
+     }
+     window.v59OpenRegion(t.x,t.y);
+     if(td.passable){
+       const foot=document.getElementById('v59-foot');
+       if(foot){
+         const b=document.createElement('button');b.textContent='攻占';b.id='v513-region-attack';
+         b.onclick=()=>{v59Close();sel={x,y,state:G};window.v513Action('attack');};
+         foot.appendChild(b);
+       }
+     }
+     return;
+   }
+   if(t.owner!=='player')return;
+   if(a==='move'){
+     drawerMode={x:t.x,y:t.y,mode:'move'};openTileDrawer(x,y);selectedTile={x,y};return;
+   }
+   if(a==='guard'){window.v59OpenRegion(t.x,t.y);return;}
+   if(a==='abandon'){
+     if(isHQ(t))return showToast('不能放弃主城');
+     modal('<div class="v513-head"><span>放弃'+E(td.name)+' ('+t.x+','+t.y+')？</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="v513-note">放弃后，此地的建筑会被移除，驻守军队将返回主城。</div><div class="v513-actions2"><button onclick="v513CloseModal()">取消</button><button class="danger" id="v513-abandon-confirm">确认放弃</button></div>');
+     document.getElementById('v513-abandon-confirm').onclick=()=>{
+       closeModal();
+       G.formations.forEach((f,i)=>{
+         const p=v512.loc(i);
+         if(!v512.busy(i)&&f.station&&p.x===t.x&&p.y===t.y){
+           if(!window.v512Move(i,G.hqPos.x,G.hqPos.y))f.station=null;
+         }
+       });
+       abandonTile(t.x,t.y);clear();saveGame();renderAll();refresh();
+     };
+   }
+ };
+
+ function update(){
+   if(!sel)return;
+   if(!G||sel.state!==G||currentTab!=='map'||document.getElementById('tile-drawer').classList.contains('open')){clear();return;}
+   const c=document.getElementById('map-canvas');if(!c)return;
+   const rect=c.getBoundingClientRect(),S=cam.tileSize;
+   const x=rect.left+cam.x+sel.x*S,y=rect.top+cam.y+sel.y*S;
+   const t=anchor(sel.x,sel.y),td=TILE_TYPES[t.type],lv=level(t.lv);
+   if(x+S<rect.left||y+S<rect.top||x>rect.right||y>rect.bottom){root.style.display='none';return;}
+   const own=t.owner==='player';
+   const incoming=G.marches.some(m=>m.owner==='player'&&m.kind!=='move'&&m.tx===t.x&&m.ty===t.y);
+   const avatar=window.v513Avatar?window.v513Avatar():'';
+   const key=JSON.stringify([sel.x,sel.y,t.type,t.lv,t.owner,t.building,t.bldLv,t.garrison,incoming,avatar,G.seasonIdx,G.buildings.market,own?G.formations.map((f,i)=>[f.front,f.back,f.station,!!v512.busy(i)]):0]);
+   if(key!==sig){
+     sig=key;
+     const p=preview(t),prod=production(t);
+     const owner=t.owner?(FACTIONS.find(f=>f.id===t.owner)||{}).name:'无主';
+     const tier=lv===5?2:lv===4?2:lv>=2?1:0;
+     let actions='';
+     const btn=(a,label,icon)=>'<button class="p" data-action="'+a+'" onclick="v513Action('+String.fromCharCode(39)+a+String.fromCharCode(39)+')">'+ (icon||'')+label+'</button>';
+     if(td.passable){
+       actions+=btn('enter','进入',I.enter);
+       if(own){
+         actions+=btn('move','调兵','')+btn('guard','驻守','');
+         if(!isHQ(t))actions+=btn('abandon','放弃','');
+       }else actions+=btn('attack',incoming?'增援':'攻占',I.sword);
+     }
+     const name=isHQ(t)?'主城':lv+'级'+td.name;
+     root.innerHTML='<div id="v513-bracket"><i></i><i></i><i></i><i></i></div>'+
+      '<div class="p" id="v513-name"><b>'+E(name)+'</b><div class="sub"><span title="'+E(owner)+'">'+(avatar||I.score)+'</span><span>('+sel.x+','+sel.y+')</span><button aria-label="取消选择" title="取消选择" onclick="v513Clear()">✕</button></div></div>'+
+      '<button class="p" id="v513-play" title="定位此地" aria-label="定位此地" onclick="v513Action('+String.fromCharCode(39)+'focus'+String.fromCharCode(39)+')">'+I.play+'</button>'+
+      '<div class="p" id="v513-info"><div class="split" title="守军总生命 / 士兵数量"><span class="line" style="width:auto">'+I.heart+p.hp+'</span><span class="muted">'+(own?'驻守':'普通')+p.count+'</span></div>'+
+      '<div class="line" title="'+E(prod.map(([k,v])=>RN[k]+'+'+fmt(v)+'/游戏小时').join('，')||'无产出')+'">'+(prod.length?(I[prod[0][0]]||I.food)+'+'+fmt(prod[0][1])+'/小时':'无产出')+'</div>'+
+      (td.passable?'<button class="line" id="v513-drop" title="查看宝箱掉落概率" onclick="v513Help('+String.fromCharCode(39)+'chest'+String.fromCharCode(39)+')">'+chestIcon(0)+'每队+1<span class="end">'+chestIcon(tier)+'</span></button>':'')+
+      '<div class="line">'+I.score+'+'+(td.passable?POINTS[lv]:0)+'积分<button class="help" id="v513-score-help" aria-label="积分说明" onclick="v513Help('+String.fromCharCode(39)+'score'+String.fromCharCode(39)+')">?</button></div></div>'+
+      '<div id="v513-actions">'+actions+'</div>';
+   }
+   root.style.display='block';
+   const q=id=>document.getElementById(id);
+   const set=(id,l,tp)=>{const e=q(id);e.style.left=Math.round(l)+'px';e.style.top=Math.round(tp)+'px';};
+   const br=q('v513-bracket');set('v513-bracket',x-2,y-2);br.style.width=(S+4)+'px';br.style.height=(S+4)+'px';
+   const name=q('v513-name'),info=q('v513-info'),acts=q('v513-actions');
+   const nw=name.offsetWidth,nh=name.offsetHeight,iw=info.offsetWidth,ih=info.offsetHeight,ah=acts.offsetHeight;
+   const L=rect.left+6,R=rect.right-6,T=rect.top+145,B=rect.bottom-115;
+   const nl=clamp(x+S/2-nw/2,L,R-nw-42);
+   set('v513-name',nl,clamp(y-nh-8,T,B-nh));
+   set('v513-play',nl+nw+8,clamp(y-nh-10,T,B-nh)+Math.max(0,nh-34));
+   let il=x-iw-9,al=x+S+10;
+   if(il<L)il=L;
+   if(al+96>R)al=R-96;
+   let it=clamp(y-4,T,B-ih),at=clamp(y-4,T,B-ah);
+   // 小屏幕或边缘位置避免卡片互相覆盖
+   if(il+iw>al-4){
+     it=clamp(y+S+8,T,B-ih);
+     al=clamp(il+iw+8,L,R-96);
+     at=it;
+   }
+   set('v513-info',il,it);set('v513-actions',al,at);
+ }
+ const oldMap=drawMap;
+ drawMap=function(){
+   const out=oldMap.apply(this,arguments);
+   update();
+   return out;
+ };
+ // 地图边缘外点击会取消选择
+ document.getElementById('map-canvas').addEventListener('mouseup',e=>{
+   if(dragState.moved)return;
+   const c=e.currentTarget,r=c.getBoundingClientRect();
+   const x=Math.floor((e.clientX-r.left-cam.x)/cam.tileSize),y=Math.floor((e.clientY-r.top-cam.y)/cam.tileSize);
+   if(x<0||y<0||x>=MAP_W||y>=MAP_H)window.v513Clear();
+ });
+
+ const oldLoad=loadGame;
+ loadGame=function(){const st=oldLoad.apply(this,arguments);if(st)ensure(st);return st;};
+ const oldSave=saveGame;
+ saveGame=function(){if(G)ensure(G);return oldSave.apply(this,arguments);};
+ window.v513={ensure,generate,roll,ODDS,TIERS,chestIcon,pixels,effective,modal,closeModal,preview,production};
+ function version(){const ft=document.querySelector('#v53-footer span');if(ft)ft.textContent='v5.13';}
+ version();
+ window.addEventListener('DOMContentLoaded',version);
+})();
+</script>
+<style id="v513-coll-style">
+#coll513{position:fixed;inset:0;z-index:180;background:rgba(22,24,16,.55);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+#coll513 *{box-sizing:border-box}
+.coll-wrap{width:min(100%,400px);height:min(650px,82vh);display:flex;flex-direction:column;color:#5b422b}
+.coll-tabs{display:flex;gap:3px;padding-left:5px;align-items:flex-end}
+.coll-tabs button{flex:1;border:2px solid #8b603c;border-bottom:0;background:#bd9064;color:#fff8e6;border-radius:12px 12px 0 0;padding:10px 3px;font-weight:900;font-size:16px}
+.coll-tabs button.on{background:#fbf1d8;color:#5b422b;padding-top:12px}
+.coll-body{flex:1;min-height:0;background:#fbf1d8;border:3px solid #8b603c;border-radius:4px 10px 12px 12px;padding:10px;display:flex;flex-direction:column;position:relative}
+.coll-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:9px;border-bottom:2px dotted #dfccab}
+.coll-tools select{max-width:51%;background:#fff9eb;border:2px solid #aa7b4d;border-radius:7px;color:#71522f;font-size:12px;font-weight:800;padding:5px 3px}
+.coll-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;align-content:start;padding:10px 2px;min-height:0}
+.coll-grid.heroes{grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 4px}
+.coll-card{position:relative;border:1px solid #eadcbb;background:#f0e4c5;border-radius:6px;padding:4px;min-width:0;color:#806443;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit}
+.coll-card .label{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-bottom:4px}
+.coll-card img{width:100%;height:60px;object-fit:contain;image-rendering:pixelated;background:#f8efd8;display:block}
+.coll-card.locked img{filter:grayscale(1);opacity:.38}
+.coll-card.equipped{outline:2px solid #6ca94a;outline-offset:-1px}
+.coll-card.social{aspect-ratio:1;justify-content:center;padding:5px}
+.coll-card.social img{height:46px;background:transparent}
+.coll-card.social .label{font-size:10px;margin:2px 0 0}
+.coll-card .mini{font-size:10px;margin-top:3px;color:#806443;white-space:nowrap}
+.coll-card.hero{height:151px;padding:0;background:#fff4d9;border:3px solid #8b5b35;border-bottom:6px solid #8b5b35;border-radius:2px}
+.coll-card.hero img{height:100%;width:100%;object-fit:cover;object-position:center bottom}
+.coll-card .banner{position:absolute;top:6px;left:14%;right:14%;background:#dc604c;color:#fff;border-radius:3px;font-size:13px;font-weight:900;padding:1px 2px;z-index:1}
+.coll-card .gem{position:absolute;right:-5px;top:9px;width:15px;height:15px;border-radius:50%;border:2px solid #795331;z-index:2}
+.coll-card .badge{position:absolute;bottom:8px;left:23%;right:23%;background:linear-gradient(90deg,transparent,rgba(74,59,42,.85) 20%,rgba(74,59,42,.85) 80%,transparent);color:white;font-size:12px;font-weight:900;text-align:center}
+.coll-foot{display:flex;justify-content:center;gap:8px;padding-top:9px;border-top:2px dotted #dfccab}
+.coll-foot button,.coll-detail button{border:2px solid #795b39;border-radius:8px;background:linear-gradient(#ffe58e,#f0c653);color:#604523;font-weight:900;padding:8px 15px;font-size:14px}
+.coll-foot button:first-child{background:linear-gradient(#f8d8b4,#edbd8c)}
+.coll-detail{flex:1;overflow-y:auto;padding:12px 2px;text-align:center}
+.coll-detail h3{margin:3px 0 10px;font-size:18px}
+.coll-detail>img{width:112px;height:112px;object-fit:contain;image-rendering:pixelated}
+.skin-options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.skin-options .coll-card{padding:8px}
+.skin-options img{height:72px}
+.coll-detail button:disabled{opacity:.5}
+.coll-note{font-size:12px;line-height:1.5;color:#806443;margin:6px 0}
+#v513-name .sub img{width:20px;height:20px;image-rendering:pixelated;display:block}
+#h513-drum-entry{position:relative}
+</style>
+<script id="v513-coll-script">
+(function(){
+ 'use strict';
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const Q=String.fromCharCode(39);
+ const arg=s=>E(Q+String(s)+Q);
+ function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return c;}
+ function painter(w,h){const c=cv(w,h),x=c.getContext('2d');const R=(a,b,ww,hh,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(ww),Math.round(hh));};return {c,x,R};}
+ function img(c,alt){return '<img alt="'+E(alt||'')+'" src="'+c.toDataURL()+'">';}
+ const cache=new Map();
+ const SKINS=[
+  {id:'base',name:'原色',cost:0,color:null},
+  {id:'bamboo',name:'青竹',cost:40,color:[62,166,137],accent:'#d5f5ac'},
+  {id:'dawn',name:'赤霞',cost:70,color:[211,83,65],accent:'#ffe08a'},
+  {id:'night',name:'星夜',cost:120,color:[112,91,190],accent:'#b9f1ff'}
+ ];
+ const CITY=[
+  {id:'base',name:'原色主城',cost:0},
+  {id:'jade',name:'青瓦山城',cost:80,color:[51,139,127]},
+  {id:'gold',name:'金阙主城',cost:150,color:[221,164,52]},
+  {id:'snow',name:'雪松主城',cost:180,color:[161,190,216]}
+ ];
+ const BUILD=[
+  {id:'base',name:'原色',cost:0},
+  {id:'jade',name:'青瓦',cost:45,color:[57,151,130]},
+  {id:'red',name:'朱漆',cost:65,color:[190,76,57]},
+  {id:'gold',name:'鎏金',cost:100,color:[226,180,63]}
+ ];
+ const AV=[
+  ['a0','竹笠农夫',0],['a1','山间小狐',0],['a2','白团兔',0],['a3','圆耳熊猫',0],
+  ['a4','青衣书生',0],['a5','桃花少女',40],['a6','赤鬃虎',60],['a7','稻田青蛙',0],
+  ['a8','玄甲守将',60],['a9','月白仙鹤',80],['a10','竹林松鼠',50],['a11','云纹小龙',100]
+ ];
+ const EM=[
+  ['e0','开心',0],['e1','眨眼',0],['e2','惊讶',0],['e3','得意',30],
+  ['e4','生气',30],['e5','困倦',0],['e6','喜欢',40],['e7','加油',50]
+ ];
+ const PL=[
+  ['p0','小松树',0],['p1','青竹',0],['p2','桃花',40],['p3','向日葵',0],
+  ['p4','红梅',60],['p5','荷花',70],['p6','蘑菇',30],['p7','银杏',80]
+ ];
+
+ function keyTroop(id,s){return 't:'+id+':'+s;}
+ function ensure(st){
+  st=st||G;if(!st)return null;
+  if(!st.coll513){
+   st.coll513={owned:{},seq:1,troops:{},city:'base',buildings:{},avatar:'a0',plant:null};
+   const c=st.coll513;
+   const own=k=>{c.owned[k]=c.seq++;};
+   Object.keys(TROOPS).forEach(id=>own(keyTroop(id,'base')));
+   ['chang_qiang','jian_dun','chang_gong'].forEach(id=>own(keyTroop(id,'bamboo')));
+   own('city:hq:base');CITY.slice(1,2).forEach(v=>{});
+   Object.keys(TILE_BUILDINGS).forEach(b=>own('b:'+b+':base'));
+   [AV,EM,PL].forEach(list=>list.forEach(a=>{if(!a[2])own('s:'+a[0]);}));
+  }
+  return st.coll513;
+ }
+ function own(k){const c=ensure();if(!c.owned[k])c.owned[k]=c.seq++;}
+ function hex(c){return c.startsWith('#')&&c.length===7?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):null;}
+
+ // 源画布只能作为原始素材；同一源画布和皮肤复用结果
+ const tintCache=new Map();
+ let sourceIds=new WeakMap(),sourceSeq=0;
+ function tint(src,color,accent,kind){
+  if(!src||!color)return src;
+  if(!sourceIds.has(src))sourceIds.set(src,++sourceSeq);
+  const key=sourceIds.get(src)+'|'+color.join(',')+'|'+kind;
+  if(tintCache.has(key))return tintCache.get(key);
+  const c=cv(src.width,src.height),x=c.getContext('2d');x.drawImage(src,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  const keep=[[243,205,163],[247,207,165],[63,127,208],[74,222,128]].map(a=>a.join(','));
+  for(let y=0;y<c.height;y++)for(let xx=0;xx<c.width;xx++){
+   const i=(y*c.width+xx)*4;if(p[i+3]<20)continue;
+   const r=p[i],g=p[i+1],b=p[i+2],lum=(r*.3+g*.59+b*.11)/255;
+   if(kind==='troop'){
+    if(keep.includes([r,g,b].join(',')))continue;
+    if(y<2||y>12)continue;
+    if(r>225&&g>225&&b>215)continue;
+   }else if(lum<.22)continue;
+   if(lum<.16)continue;
+   const f=.45+lum*.95;
+   p[i]=Math.min(255,color[0]*f);p[i+1]=Math.min(255,color[1]*f);p[i+2]=Math.min(255,color[2]*f);
+  }
+  x.putImageData(d,0,0);
+  if(kind==='troop'&&accent){
+   const sx=c.width/16,sy=c.height/16;
+   x.fillStyle=accent;
+   x.fillRect(6*sx,1*sy,3*sx,1*sy);
+   x.fillRect(5*sx,11*sy,5*sx,1*sy);
+   if(accent==='#b9f1ff'){x.fillRect(2*sx,2*sy,sx,3*sy);x.fillRect(1*sx,3*sy,3*sx,sy);}
+   if(accent==='#d5f5ac'){x.fillRect(3*sx,3*sy,sx,2*sy);x.fillRect(4*sx,2*sy,sx,1*sy);}
+   if(accent==='#ffe08a'){x.fillRect(9*sx,0,sx,3*sy);x.fillRect(10*sx,0,sx,1*sy);}
+  }
+  if(kind!=='troop'){
+   x.fillStyle=accent||'rgba(255,244,200,.95)';
+   const y=Math.max(1,Math.floor(c.height*.14));
+   for(let xx=3;xx<c.width-3;xx+=5)x.fillRect(xx,y,2,1);
+  }
+  tintCache.set(key,c);return c;
+ }
+ const baseTroop=getTroopSprite;
+ function troopSkin(id,skin,fc){
+   const src=baseTroop(id,fc||'#3f7fd0');
+   const def=SKINS.find(s=>s.id===skin)||SKINS[0];
+   return def.id==='base'?src:tint(src,def.color,def.accent,'troop');
+ }
+ getTroopSprite=function(id,fc){
+   if(typeof G==='undefined'||!G||!G.coll513)return baseTroop.apply(this,arguments);
+   const s=G.coll513.troops[id];
+   const color=fc||'#4ade80';
+   if(!s||s==='base'||(color!=='#3f7fd0'&&color!=='#4ade80'))return baseTroop.apply(this,arguments);
+   return troopSkin(id,s,color);
+ };
+ function cityArt(src,id){
+   const d=CITY.find(v=>v.id===id)||CITY[0];
+   if(d.id==='base')return src;
+   return tint(src,d.color,d.id==='snow'?'#ffffff':'#fff0a8','city');
+ }
+ function buildingArt(src,b,id){
+   const d=BUILD.find(v=>v.id===id)||BUILD[0];
+   return tint(src,d.color,'#fff3c4','building');
+ }
+ window.v513CitySprite=function(src){return G&&G.coll513?cityArt(src,G.coll513.city):src;};
+ window.v513BuildingSprite=function(src,b){return G&&G.coll513?buildingArt(src,b,G.coll513.buildings[b]||'base'):src;};
+
+ // 原创 32×48 英雄画像
+ const HART={
+ guanyu:{face:'#b96d50',hair:'#24211d',robe:'#367c4c',trim:'#d5b45e',style:1},
+ yangyouji:{face:'#efc695',hair:'#503727',robe:'#b97836',trim:'#f0d39b',style:2},
+ zhangfei:{face:'#b9825e',hair:'#262421',robe:'#46505d',trim:'#b9a27b',style:3},
+ sunshangxiang:{face:'#f4d0ad',hair:'#392a30',robe:'#bb5970',trim:'#f4d8b0',style:4},
+ zhaoyun:{face:'#f0cba3',hair:'#302c2b',robe:'#7793ad',trim:'#edf0df',style:5},
+ peixingyan:{face:'#e5b78d',hair:'#292722',robe:'#397f7c',trim:'#d8c28e',style:3},
+ zhugeliang:{face:'#f1d4b0',hair:'#373632',robe:'#d8d0b5',trim:'#6d8792',style:6},
+ lvbu:{face:'#e8b68d',hair:'#302323',robe:'#9d403b',trim:'#e8bd57',style:7},
+ xuchu:{face:'#dba875',hair:'#3b2b22',robe:'#a68b38',trim:'#e5d19a',style:3},
+ machao:{face:'#f0cba2',hair:'#332b25',robe:'#5d8c62',trim:'#e4dfc4',style:5},
+ dianwei:{face:'#c9956e',hair:'#292522',robe:'#655c51',trim:'#bf9c65',style:2},
+ huangzhong:{face:'#e8c39d',hair:'#d8d4c5',robe:'#805d70',trim:'#e1c38a',style:6}
+ };
+ const portraitCache={};
+ function portrait(id){
+   if(portraitCache[id])return portraitCache[id];
+   const h=HEROES.find(v=>v.id===id)||HEROES[0],a=HART[h.id],idx=HEROES.indexOf(h);
+   const {c,x,R}=painter(32,48),o='#372c26';
+   const bgs=['#d8e1c4','#e5d8b7','#cddcda','#e4d1c7','#d2dce5','#dce0bd'];
+   R(0,0,32,48,bgs[idx%bgs.length]);
+   R(22,8,5,5,'#f5e9c9');R(21,9,7,3,'#f5e9c9');
+   for(let i=0;i<16;i++){const yy=30-Math.abs(i-7);R(i,yy,1,48-yy,'rgba(85,112,91,.22)');}
+   for(let i=12;i<32;i++){const yy=29-Math.floor(Math.abs(i-23)*.25);R(i,yy,1,48-yy,'rgba(85,112,91,.18)');}
+   R(0,40,32,8,'rgba(105,91,62,.18)');
+   // 武器置于人物身后
+   if(['spear','cavalry','halberd'].includes(h.fam)){
+     R(27,3,1,43,o);R(28,5,1,41,'#8a603b');
+     R(26,4,3,7,'#e6e4d5');R(27,1,1,4,'#e6e4d5');R(25,5,2,5,'#a9b5ae');R(26,11,4,2,'#a84835');
+   }else if(['archer','crossbow'].includes(h.fam)){
+     R(27,15,1,2,o);R(28,17,1,4,o);R(29,21,1,10,'#76502e');R(28,31,1,4,o);R(27,35,1,2,o);R(26,17,1,18,'#f7efd9');
+   }else{
+     R(3,20,5,15,o);R(2,22,7,10,a.trim);R(3,22,5,11,a.robe);R(5,25,1,4,a.trim);
+   }
+   // 披风与身体
+   R(9,25,14,3,o);R(6,28,20,17,o);R(4,32,24,14,a.robe);R(6,28,20,17,a.robe);
+   R(4,34,3,12,'rgba(40,35,30,.25)');R(25,32,3,14,'rgba(40,35,30,.25)');
+   R(10,45,4,3,o);R(19,45,4,3,o);
+   R(7,46,7,2,o);R(19,46,7,2,o);
+   // 头发
+   R(10,10,12,2,o);R(8,13,16,13,o);R(9,12,14,13,a.hair);
+   if(a.style===4){R(6,15,4,17,a.hair);R(23,15,4,17,a.hair);R(5,11,5,5,a.hair);R(23,11,5,5,a.hair);}
+   R(10,14,12,11,a.face);R(11,25,10,2,a.face);R(13,27,6,3,a.face);
+   R(8,19,2,4,a.face);R(22,19,2,4,a.face);
+   R(9,12,14,3,a.hair);R(9,15,3,4,a.hair);R(20,15,3,3,a.hair);
+   R(11,18,3,1,o);R(18,18,3,1,o);R(12,20,1,2,o);R(19,20,1,2,o);
+   R(15,20,1,3,'rgba(115,70,45,.35)');R(14,24,4,1,'#754c3a');
+   if(['guanyu','zhangfei','zhugeliang','huangzhong','dianwei'].includes(h.id)){
+     R(11,24,10,2,a.hair);R(12,26,8,3,a.hair);R(14,29,4,3,a.hair);
+     if(h.id==='guanyu')R(15,32,2,3,a.hair);
+   }
+   // 各式冠帽
+   if(a.style===1){R(9,10,14,4,a.robe);R(11,7,9,4,a.robe);R(24,12,5,2,a.robe);R(27,14,2,5,a.robe);}
+   if(a.style===2){R(14,5,4,5,a.hair);R(8,12,16,2,a.trim);R(24,13,5,1,a.robe);R(26,15,4,1,a.robe);}
+   if(a.style===3){R(9,9,14,5,a.robe);R(11,7,10,3,a.robe);R(7,14,18,2,a.trim);R(15,5,2,4,a.trim);}
+   if(a.style===4){R(14,8,4,4,a.hair);R(11,10,10,1,a.trim);R(23,10,2,2,'#e59a9b');R(25,11,1,4,a.trim);R(11,22,2,1,'#de9b87');R(20,22,2,1,'#de9b87');}
+   if(a.style===5){R(10,8,12,5,a.trim);R(8,13,16,2,a.robe);R(15,3,2,5,'#e9e5d2');R(17,3,3,2,'#e9e5d2');R(8,15,2,7,a.trim);R(22,15,2,7,a.trim);}
+   if(a.style===6){R(12,5,8,3,a.trim);R(10,8,12,6,a.trim);R(9,13,14,1,'#78634c');}
+   if(a.style===7){R(10,9,12,5,a.trim);R(7,3,1,5,a.trim);R(8,7,3,3,a.trim);R(24,3,1,5,a.trim);R(21,7,3,3,a.trim);R(15,5,2,5,'#c94e3d');}
+   // 交领、护肩与腰带
+   R(10,29,2,2,a.trim);R(12,31,2,2,a.trim);R(14,33,2,2,a.trim);
+   R(20,29,2,2,a.trim);R(18,31,2,2,a.trim);R(16,33,2,2,a.trim);
+   R(5,29,5,4,a.trim);R(22,29,5,4,a.trim);
+   R(7,38,18,2,o);R(15,38,3,2,a.trim);
+   R(15,40,2,6,a.trim);R(3,36,3,4,a.face);R(26,35,3,4,a.face);
+   if(h.id==='zhugeliang'){R(24,27,5,7,'#faf4df');R(25,26,3,9,'#faf4df');R(26,34,1,4,'#795333');}
+   portraitCache[id]=c;return c;
+ }
+ function headOf(c){
+   const k='head'+c.width;
+   return c;
+ }
+ const heads={};
+ function heroHead(id){
+   if(heads[id])return heads[id];
+   const c=cv(16,16),x=c.getContext('2d');x.drawImage(portrait(id),5,4,22,24,0,0,16,16);
+   return heads[id]=c;
+ }
+
+ const socialCache={};
+ function social(id){
+  if(socialCache[id])return socialCache[id];
+  const {c,R}=painter(16,16),o='#44362b';
+  const n=Number(id.slice(1));
+  if(id[0]==='a'){
+   const bg=['#b8d4a0','#d9c79e','#c7dfdf','#d6dfb5','#c4d3df','#e4c8c5','#dfc89b','#b8d9b0','#c4c6cf','#c6d5e4','#dccbaa','#b9d5cf'][n];
+   R(1,0,14,16,bg);R(0,1,16,14,bg);
+   if([1,2,3,6,7,9,10,11].includes(n)){
+    const cols={1:'#c9793d',2:'#f4efdf',3:'#eee9d8',6:'#dca347',7:'#77aa50',9:'#f5f1e4',10:'#a76f42',11:'#4f9c8d'};
+    const col=cols[n];
+    if(n===2){R(4,1,3,6,o);R(9,1,3,6,o);R(5,2,1,5,col);R(9,2,1,5,col);}
+    else if(n===9||n===11){R(7,1,2,4,n===9?'#c65443':'#e5c66b');R(3,3,2,4,'#e5c66b');R(11,3,2,4,'#e5c66b');}
+    else{R(2,3,4,4,o);R(10,3,4,4,o);R(3,4,2,2,n===3?o:col);R(11,4,2,2,n===3?o:col);}
+    R(3,5,10,9,o);R(2,7,12,5,o);R(3,6,10,7,col);R(4,5,8,9,col);
+    R(4,8,2,2,o);R(10,8,2,2,o);
+    if(n===3){R(3,7,4,3,o);R(9,7,4,3,o);R(5,8,1,1,'#fff');R(10,8,1,1,'#fff');}
+    if(n===6){R(7,5,2,3,o);R(2,9,3,1,o);R(11,9,3,1,o);R(13,11,2,1,o);}
+    R(5,10,6,3,n===7?'#c5d98c':'#f4e4c2');
+    R(7,10,2,1,o);if(n===9)R(7,10,5,1,'#d5a33d');
+    if(n===10){R(13,6,2,7,col);R(14,8,1,6,'#79502f');}
+   }else{
+    const hair=n===8?'#555b63':n===5?'#49302c':'#3c3027';
+    R(3,12,10,4,n===5?'#b96578':n===4?'#527f86':n===8?'#59616f':'#9b8050');
+    if(n===5){R(2,4,12,11,hair);}
+    R(4,3,8,10,'#f0cda4');R(3,3,10,3,hair);R(5,8,1,1,o);R(10,8,1,1,o);R(7,11,2,1,'#a66e50');
+    if(n===0){R(6,1,4,2,'#d8b96f');R(4,3,8,2,'#d8b96f');R(1,5,14,2,'#b9954c');}
+    if(n===4){R(5,1,6,3,hair);R(7,0,2,2,'#d5b767');R(4,3,8,1,'#527f86');}
+    if(n===5){R(11,2,3,3,'#e58d9b');R(12,3,1,1,'#ffe3a0');R(4,10,2,1,'#df9c8c');R(10,10,2,1,'#df9c8c');}
+    if(n===8){R(3,2,10,4,'#555b63');R(2,5,12,2,'#858a8b');R(7,0,2,2,'#bd5140');R(3,6,1,6,'#555b63');R(12,6,1,6,'#555b63');}
+   }
+  }else if(id[0]==='e'){
+   R(4,1,8,14,o);R(2,3,12,10,o);R(1,5,14,6,o);
+   const col=n===4?'#e58c64':n===6?'#efb5a5':n===5?'#c6c5d8':'#f1d16d';
+   R(4,2,8,12,col);R(2,4,12,8,col);
+   if(n===0||n===3){R(4,5,2,2,o);R(10,5,2,2,o);}
+   if(n===1){R(4,5,2,2,o);R(9,6,3,1,o);}
+   if(n===2){R(4,4,2,3,o);R(10,4,2,3,o);R(6,9,4,4,o);R(7,10,2,2,'#fff1cf');}
+   if(n===4){R(3,4,2,1,o);R(5,5,2,1,o);R(11,4,2,1,o);R(9,5,2,1,o);R(5,10,6,1,o);R(4,11,1,1,o);R(11,11,1,1,o);}
+   if(n===5){R(3,6,4,1,o);R(9,6,4,1,o);R(7,10,2,2,o);R(12,0,4,1,o);R(14,1,1,1,o);R(13,2,1,1,o);R(12,3,4,1,o);}
+   if(n===6){R(3,5,1,2,o);R(6,5,1,2,o);R(4,4,2,4,'#bd4b48');R(9,5,1,2,o);R(12,5,1,2,o);R(10,4,2,4,'#bd4b48');}
+   if(n===7){R(4,5,2,1,o);R(5,6,1,1,o);R(10,5,2,1,o);R(10,6,1,1,o);}
+   if([0,1,6,7].includes(n)){R(4,9,1,2,o);R(11,9,1,2,o);R(5,11,6,1,o);}
+   if(n===3){R(5,10,6,1,o);R(11,9,1,1,o);R(3,8,2,1,'#dc9660');}
+  }else{
+   R(4,14,8,1,'rgba(60,60,35,.3)');
+   if(n===0){R(7,10,2,5,'#795432');for(let i=0;i<4;i++)R(6-i,2+i*2,4+i*2,3,i%2?'#3e7950':'#4f9160');R(3,10,10,2,'#376e49');}
+   if(n===1){R(4,3,2,12,'#527f3c');R(9,1,2,14,'#6d9d48');R(12,6,1,9,'#527f3c');R(2,4,3,2,'#83ae50');R(6,7,3,2,'#83ae50');R(11,2,3,2,'#83ae50');R(1,8,3,1,'#83ae50');R(11,9,4,2,'#83ae50');R(4,10,2,1,'#365f32');R(9,5,2,1,'#365f32');}
+   if(n===2||n===4||n===7){
+    const cols=n===2?['#e9a9b4','#f5cbd0','#c98292']:n===4?['#be554d','#df7767','#963f3d']:['#e4ba45','#f5d76b','#bc9234'];
+    R(7,7,2,8,'#795432');R(5,6,2,3,'#795432');R(9,5,2,4,'#795432');
+    R(3,3,10,6,cols[0]);R(5,1,6,10,cols[0]);R(1,5,14,3,cols[0]);R(4,2,4,3,cols[1]);R(9,4,3,2,cols[1]);R(2,7,4,2,cols[2]);R(10,8,4,1,cols[2]);
+   }
+   if(n===3){R(7,7,2,8,'#527f3c');R(3,10,4,2,'#6d9d48');R(9,11,4,2,'#6d9d48');R(5,1,6,9,'#efc444');R(3,3,10,5,'#efc444');R(4,2,8,7,'#f5d45d');R(6,3,4,4,'#795432');}
+   if(n===5){R(1,12,14,2,'#81b5ac');R(2,11,12,2,'#5b9860');R(7,12,2,1,'#81b5ac');R(6,3,3,7,'#efb4bd');R(3,5,3,5,'#e69aa9');R(10,5,3,5,'#e69aa9');R(4,9,8,2,'#f4cbd0');R(7,7,2,2,'#f1d36a');}
+   if(n===6){R(6,7,4,7,'#f1e4bf');R(3,3,10,2,'#bd6044');R(1,5,14,3,'#bd6044');R(4,5,2,1,'#fff0cb');R(10,4,2,2,'#fff0cb');R(12,10,2,4,'#f1e4bf');R(11,9,4,2,'#c88e4e');}
+  }
+  return socialCache[id]=c;
+ }
+
+ function avatarCanvas(){return social((G&&G.coll513&&G.coll513.avatar)||'a0');}
+ window.v513AvatarCanvas=avatarCanvas;
+ const avatarImgs={};
+ window.v513Avatar=function(){const id=(ensure().avatar)||'a0';if(!avatarImgs[id])avatarImgs[id]=img(social(id),'头像');return avatarImgs[id];};
+
+ let emote=null;
+ const oldMap=drawMap;
+ drawMap=function(now){
+  const out=oldMap.apply(this,arguments);
+  if(!G||!G.coll513)return out;
+  const c=document.getElementById('map-canvas');if(!c)return out;
+  const x=c.getContext('2d'),S=cam.tileSize;
+  const px=cam.x+G.hqPos.x*S,py=cam.y+G.hqPos.y*S;
+  if(G.coll513.plant)x.drawImage(social(G.coll513.plant),px+S-15,py+S-15,15,15);
+  if(emote&&Date.now()<emote.until){
+   x.fillStyle='#fff8e6';x.fillRect(px+S/2-17,py-36,34,32);
+   x.strokeStyle='#795b39';x.lineWidth=2;x.strokeRect(px+S/2-17,py-36,34,32);
+   x.drawImage(social(emote.id),px+S/2-13,py-33,26,26);
+  }
+  return out;
+ };
+
+ let tab='heroes',skinCat='soldiers',socialCat='avatar',detail=null;
+ const sorts={heroes:'quality',skins:'time',social:'time'};
+ const filters={heroes:'all',skins:'all',social:'all'};
+ let root=null;
+
+ function heroOwned(id){return !!(G.heroes[id]&&G.heroes[id].unlocked);}
+ function items(){
+  const c=ensure();let list=[];
+  const add=(key,name,group,id,skins)=>list.push({key,name,group,id,skins});
+  if(tab==='skins'){
+   if(skinCat==='soldiers')Object.keys(TROOPS).forEach(id=>add('t:'+id,TROOPS[id].name,'troop',id,SKINS));
+   if(skinCat==='city')add('city:hq','主城','city','hq',CITY);
+   if(skinCat==='building')Object.keys(TILE_BUILDINGS).forEach(id=>add('b:'+id,TILE_BUILDINGS[id].name,'building',id,BUILD));
+  }else if(tab==='social'){
+   const a=socialCat==='avatar'?AV:socialCat==='emote'?EM:PL;
+   a.forEach(v=>list.push({key:'s:'+v[0],name:v[1],group:'social',id:v[0],cost:v[2]}));
+  }
+  return list;
+ }
+ function itemOwned(it){
+   const c=ensure();
+   return it.skins?it.skins.some(s=>s.id!=='base'&&c.owned[it.key+':'+s.id]):!!c.owned[it.key];
+ }
+ function equipped(it){
+   const c=ensure();
+   if(it.group==='troop')return c.troops[it.id]||'base';
+   if(it.group==='city')return c.city||'base';
+   if(it.group==='building')return c.buildings[it.id]||'base';
+   if(it.id[0]==='a')return c.avatar===it.id;
+   if(it.id[0]==='p')return c.plant===it.id;
+   return false;
+ }
+ function art(it,skin){
+   skin=skin||(it.skins?equipped(it):null);
+   if(it.group==='troop')return troopSkin(it.id,skin,'#3f7fd0');
+   if(it.group==='city')return cityArt(v2spr('castle_player_1',CASTLE,CITY_PAL,1),skin);
+   if(it.group==='building')return buildingArt(SMALL_BLD[it.id](),it.id,skin);
+   return social(it.id);
+ }
+ function call(fn,...args){return fn+'('+args.map(a=>typeof a==='number'?String(a):arg(a)).join(',')+')';}
+
+ function render(){
+  if(!root)return;
+  const c=ensure(),oldGrid=root.querySelector('.coll-grid'),scroll=oldGrid?oldGrid.scrollTop:0;
+  let body='';
+  if(detail){
+   const it=items().find(v=>v.key===detail);
+   if(!it){detail=null;return render();}
+   body='<div class="coll-detail"><div style="text-align:left"><button onclick="coll513Detail(null)">← 返回列表</button></div><h3>'+E(it.name)+'</h3><div class="skin-options">';
+   it.skins.forEach(s=>{
+    const has=!!c.owned[it.key+':'+s.id],eq=equipped(it)===s.id;
+    body+='<div class="coll-card '+(has?'':'')+' '+(eq?'equipped':'')+'"><div class="label">'+E(s.name)+'</div><img style="'+(has?'':'filter:grayscale(1);opacity:.4')+'" src="'+art(it,s.id).toDataURL()+'" alt="'+E(s.name)+'"><div style="height:6px"></div><button data-equip="'+E(it.key+':'+s.id)+'" '+(eq?'disabled':'')+' onclick="'+call('coll513Equip',it.key,s.id)+'">'+(eq?'使用中':has?'装备':'解锁 '+s.cost+'金币')+'</button></div>';
+   });
+   body+='</div><div class="coll-note">当前金币 '+Math.floor(G.gold||0)+'。攻占土地也有机会获得新皮肤。</div></div>';
+  }else if(tab==='heroes'){
+   let hs=HEROES.map((h,i)=>({h,i}));
+   const count=hs.filter(v=>heroOwned(v.h.id)).length;
+   const f=filters.heroes;
+   hs=hs.filter(({h})=>f==='all'||(f==='owned'?heroOwned(h.id):f==='locked'?!heroOwned(h.id):h.role===f));
+   hs.sort((a,b)=>{
+    const A=G.heroes[a.h.id],B=G.heroes[b.h.id];
+    if(sorts.heroes==='name')return a.h.name.localeCompare(b.h.name,'zh-CN');
+    if(sorts.heroes==='fragments')return ((B.frags513||0)-(A.frags513||0))||a.i-b.i;
+    if(sorts.heroes==='time')return ((B.got513||0)-(A.got513||0))||a.i-b.i;
+    return (Number(B.unlocked)-Number(A.unlocked))||((B.rank513||0)-(A.rank513||0))||a.i-b.i;
+   });
+   body=tools(count,HEROES.length)+'<div class="coll-grid heroes">';
+   hs.forEach(({h})=>{
+    const s=G.heroes[h.id],ownH=!!s.unlocked;
+    const q=window.v513Hero?window.v513Hero.rankInfo(s):{name:'七品',color:'#b9b4a5'};
+    body+='<button class="coll-card hero '+(ownH?'':'locked')+'" data-hero-card="'+h.id+'" onclick="'+call('v513HeroDetail',h.id,'collection')+'"><span class="banner">'+E(h.name)+'</span><span class="gem" title="'+q.name+'" style="background:'+q.color+'"></span>'+img(portrait(h.id),h.name)+'<span class="badge">'+(ownH?'★ '+(s.star||1)+' · '+(s.portraits513||1):(s.frags513||0)+'/10')+'</span></button>';
+   });
+   if(!hs.length)body+='<div class="coll-note" style="grid-column:1/-1">暂无符合条件的英雄</div>';
+   body+='</div><div class="coll-foot"><button id="coll-exchange" onclick="v513Exchange()">置换</button><button id="coll-draw" onclick="v513OpenDrum('+arg('collection')+')">点将</button></div>';
+  }else{
+   let list=items();
+   let total=list.length,count=list.filter(itemOwned).length;
+   if(tab==='skins'){
+    total=list.reduce((n,it)=>n+it.skins.length,0);
+    count=list.reduce((n,it)=>n+it.skins.filter(s=>c.owned[it.key+':'+s.id]).length,0);
+   }
+   const f=filters[tab];
+   list=list.filter(it=>f==='all'||(f==='owned'?itemOwned(it):f==='locked'?!itemOwned(it):true));
+   const order=new Map(items().map((it,i)=>[it.key,i]));
+   const time=it=>it.skins?Math.max(0,...it.skins.map(s=>s.id==='base'?0:(c.owned[it.key+':'+s.id]||0))):Math.max(0,c.owned[it.key]||0);
+   list.sort((a,b)=>{
+    const s=sorts[tab];
+    if(s==='name')return a.name.localeCompare(b.name,'zh-CN');
+    if(s==='owned')return Number(itemOwned(b))-Number(itemOwned(a))||order.get(a.key)-order.get(b.key);
+    return time(b)-time(a)||order.get(a.key)-order.get(b.key);
+   });
+   body=tools(count,total)+'<div class="coll-grid">';
+   list.forEach(it=>{
+    const has=itemOwned(it);
+    let skin=null;
+    if(it.skins){
+      skin=equipped(it);
+      if(skin==='base'){const first=it.skins.find(s=>s.id!=='base'&&c.owned[it.key+':'+s.id]);skin=first?first.id:'bamboo';if(!it.skins.some(s=>s.id===skin))skin=it.skins[1].id;}
+    }
+    const eq=it.skins?(equipped(it)!=='base'):equipped(it);
+    body+='<button class="coll-card '+(tab==='social'?'social ':'')+(has?'':'locked ')+(eq?'equipped':'')+'" data-coll="'+E(it.key)+'" onclick="'+(it.skins?call('coll513Detail',it.key):call('coll513Social',it.id))+'">';
+    if(tab==='skins')body+='<span class="label">'+E(it.name)+'</span>'+img(art(it,skin),it.name)+'<span class="mini">'+(has?'皮肤 '+it.skins.filter(s=>c.owned[it.key+':'+s.id]).length+'/'+it.skins.length:'未获得皮肤')+'</span>';
+    else body+=img(art(it),it.name)+'<span class="label">'+(has?E(it.name):E(it.name))+'</span>';
+    body+='</button>';
+   });
+   body+='</div><div class="coll-foot">';
+   const cats=tab==='skins'?[['soldiers','士兵'],['city','主城'],['building','建筑']]:[['avatar','头像'],['emote','表情'],['plant','植物']];
+   cats.forEach(([id,n])=>body+='<button data-cat="'+id+'" style="'+(((tab==='skins'?skinCat:socialCat)===id)?'background:#a9cf7c':'')+'" onclick="'+call('coll513Cat',id)+'">'+n+'</button>');
+   body+='</div>';
+  }
+  root.innerHTML='<div class="coll-wrap" role="dialog" aria-modal="true" aria-label="收藏"><div class="coll-tabs">'+[['heroes','英雄画像'],['skins','皮肤'],['social','社交']].map(([id,n])=>'<button data-tab="'+id+'" class="'+(tab===id?'on':'')+'" onclick="'+call('coll513Tab',id)+'">'+n+'</button>').join('')+'<button aria-label="关闭收藏" style="flex:0 0 36px;padding-left:0;padding-right:0" onclick="coll513Close()">✕</button></div><div class="coll-body">'+body+'</div></div>';
+  const g=root.querySelector('.coll-grid');if(g&&oldGrid)g.scrollTop=scroll;
+ }
+ function tools(n,total){
+   const opts=tab==='heroes'?[['quality','按画像品阶排序'],['fragments','按残卷数量排序'],['time','按获取时间排序'],['name','按名称排序']]:[['time','按获取时间排序'],['name','按名称排序'],['owned','按已拥有排序']];
+   const fs=[['all','所有'],['owned','已拥有'],['locked','未拥有']];
+   if(tab==='heroes')['进攻','防御','远程','辅助'].forEach(r=>fs.push([r,r]));
+   return '<div class="coll-tools"><select id="coll-sort" aria-label="排序" onchange="coll513Sort(this.value)">'+opts.map(([id,t])=>'<option value="'+id+'" '+(sorts[tab]===id?'selected':'')+'>'+t+'</option>').join('')+'</select><select id="coll-filter" aria-label="筛选" onchange="coll513Filter(this.value)">'+fs.map(([id,t])=>'<option value="'+E(id)+'" '+(filters[tab]===id?'selected':'')+'>'+t+' ('+n+'/'+total+')</option>').join('')+'</select></div>';
+ }
+ function resetRender(){if(root){const g=root.querySelector('.coll-grid');if(g)g.remove();}render();}
+ window.v513OpenCollection=function(t){
+   if(!G)return;
+   ensure();
+   if(!root){root=document.createElement('div');root.id='coll513';root.addEventListener('click',e=>{if(e.target===root)window.coll513Close();});document.body.appendChild(root);}
+   if(typeof t==='string'&&['heroes','skins','social'].includes(t))tab=t;
+   detail=null;render();
+ };
+ window.coll513Close=function(){if(root)root.remove();root=null;detail=null;};
+ window.coll513Tab=function(t){tab=t;detail=null;resetRender();};
+ window.coll513Cat=function(t){if(tab==='skins')skinCat=t;else socialCat=t;detail=null;resetRender();};
+ window.coll513Sort=function(v){sorts[tab]=v;resetRender();};
+ window.coll513Filter=function(v){filters[tab]=v;resetRender();};
+ window.coll513Detail=function(k){detail=k;resetRender();};
+ window.coll513Equip=function(k,skin){
+   const it=items().find(v=>v.key===k);if(!it||!it.skins)return;
+   const s=it.skins.find(v=>v.id===skin);if(!s)return;
+   const c=ensure(),id=k+':'+skin;
+   if(!c.owned[id]){
+    if((G.gold||0)<s.cost)return showToast('金币不足，需要 '+s.cost+' 金币');
+    G.gold-=s.cost;own(id);
+   }
+   if(it.group==='troop')c.troops[it.id]=skin;
+   if(it.group==='city')c.city=skin;
+   if(it.group==='building')c.buildings[it.id]=skin;
+   saveGame();renderAll();render();showToast('已装备'+it.name+'·'+s.name);
+ };
+ window.coll513Social=function(id){
+   const it=items().find(v=>v.id===id);if(!it)return;
+   const c=ensure();
+   if(!c.owned[it.key]){
+    v513.modal('<div class="v513-head"><span>'+E(it.name)+'</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div style="text-align:center"><img style="width:80px;height:80px;image-rendering:pixelated" src="'+social(id).toDataURL()+'"></div><div class="v513-note">使用 '+it.cost+' 金币解锁？当前金币 '+Math.floor(G.gold||0)+'。</div><div class="v513-actions2"><button onclick="v513CloseModal()">取消</button><button id="coll-buy" class="danger">确认解锁</button></div>');
+    document.getElementById('coll-buy').onclick=()=>{
+      if((G.gold||0)<it.cost)return showToast('金币不足');
+      G.gold-=it.cost;own(it.key);v513.closeModal();window.coll513Social(id);
+    };
+    return;
+   }
+   if(id[0]==='a'){c.avatar=id;showToast('头像已更换为'+it.name);}
+   if(id[0]==='e'){emote={id,until:Date.now()+6000};showToast('表情已发送到主城');}
+   if(id[0]==='p'){c.plant=c.plant===id?null:id;showToast(c.plant?'已在主城旁放置'+it.name:'已移除主城旁的植物');}
+   saveGame();renderAll();render();
+ };
+
+ // 右侧第三枚卷轴按钮：收藏
+ document.addEventListener('click',e=>{
+   const b=e.target.closest&&e.target.closest('#h2-rail .rail-btn');
+   if(b&&b.dataset.ic==='scrollq'){
+     e.preventDefault();e.stopImmediatePropagation();
+     window.v513OpenCollection();
+   }
+ },true);
+ function bind(){
+   const b=document.querySelector('#h2-rail [data-ic="scrollq"]');
+   if(b){b.setAttribute('onclick','v513OpenCollection()');b.title='收藏';b.setAttribute('aria-label','收藏');}
+ }
+ bind();window.addEventListener('DOMContentLoaded',bind);
+
+ window.v513CollectionReward=function(lv){
+   const c=ensure();
+   const wins=(G.stats&&G.stats.wins)||0;
+   if(wins>0&&wins%2===0){
+     const locked=[];
+     Object.keys(TROOPS).forEach(id=>{if(!c.owned[keyTroop(id,'bamboo')])locked.push([keyTroop(id,'bamboo'),TROOPS[id].name+'·青竹']);});
+     if(lv>=3)Object.keys(TROOPS).forEach(id=>{if(!c.owned[keyTroop(id,'dawn')])locked.push([keyTroop(id,'dawn'),TROOPS[id].name+'·赤霞']);});
+     if(locked.length){const v=locked[Math.floor(Math.random()*locked.length)];own(v[0]);G.coll513.lastReward=v[1];}
+   }
+ };
+ const oldLoad=loadGame;
+ loadGame=function(){const st=oldLoad.apply(this,arguments);if(st)ensure(st);return st;};
+ const oldSave=saveGame;
+ saveGame=function(){if(G)ensure(G);return oldSave.apply(this,arguments);};
+ window.v513Collection={ensure,portrait,heroHead,social,img,painter,cv,E,arg,call,render};
+})();
+</script>
+
+<style id="v513-hero-style">
+#h513{position:fixed;inset:0;z-index:190;background-color:#579b91;background-image:linear-gradient(30deg,rgba(255,255,255,.07) 12%,transparent 12.5%,transparent 87%,rgba(255,255,255,.07) 87.5%),linear-gradient(150deg,rgba(20,60,50,.08) 12%,transparent 12.5%,transparent 87%,rgba(20,60,50,.08) 87.5%);background-size:36px 36px;color:#fff5d9;overflow:hidden;font-weight:800}
+#h513 *{box-sizing:border-box}
+#h513 button,#h513 select{font-family:inherit;cursor:pointer}
+.h-top{height:57px;display:flex;align-items:center;gap:9px;padding:12px 12px 5px;border-top:5px solid #397b72}
+.h-pill{flex:1;min-width:0;height:32px;display:flex;align-items:center;gap:7px;background:#f7eed6;color:#57432c;border:2px solid #796344;border-radius:8px;padding:2px 8px;font-size:16px}
+.h-pill img{width:25px;height:25px;image-rendering:pixelated}
+.h-pill button{margin-left:auto;border:1px solid #5e7535;background:#b1d96e;border-radius:5px;color:#3d5425;font-size:18px;width:25px;height:25px;padding:0;line-height:20px}
+.h-drum{position:absolute;inset:57px 0 0;display:flex;flex-direction:column;align-items:center;padding:8px 12px 10px}
+.h-title{font-size:29px;letter-spacing:10px;background:#467f75;padding:2px 25px 3px;margin:4px 0 10px;text-shadow:1px 2px #315f56}
+.h-small{border:0;background:rgba(39,91,82,.65);border-radius:8px;color:#fff5d9;padding:5px 12px;font-size:14px;font-weight:800}
+.h-rates{display:flex;align-items:center;gap:7px}
+.h-rates b{display:inline-block;background:#f3d36d;color:#78532a;border:2px solid #8b6836;border-radius:5px;width:25px;text-align:center;font-size:17px}
+.h-stage{position:relative;width:100%;flex:1;min-height:180px;display:flex;align-items:center;justify-content:center}
+.h-stage img{max-width:100%;width:390px;height:100%;object-fit:contain;image-rendering:pixelated;cursor:pointer}
+.h-progress{position:absolute;right:2px;top:0;text-align:center;background:rgba(35,85,76,.45);border-radius:9px;padding:4px 8px;color:#ffe58a;font-size:13px;z-index:2;border:0}
+.h-progress img{display:block;width:35px;height:35px;margin:auto;image-rendering:pixelated}
+#h513.beating .h-stage img{animation:h513beat .22s ease-in-out 4}
+@keyframes h513beat{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.035,.96) rotate(-1.5deg)}65%{transform:scale(.98,1.02) rotate(1.5deg)}}
+.h-pity{text-align:center;background:rgba(35,85,76,.65);padding:5px 13px;border-radius:7px;font-size:14px;margin-bottom:12px}
+.h-free{border:0;border-radius:12px;padding:7px 14px;background:rgba(35,85,76,.65);color:#fff5d9;font-size:13px;margin-bottom:17px}
+.h-free.ready{background:#f4d777;color:#5b4327}
+.h-draws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.h-draws button{border:2px solid #806139;border-radius:8px;background:linear-gradient(#ffe68c,#f0c552);box-shadow:0 3px 0 #806139;color:#59452c;font-size:15px;font-weight:900;padding:7px 2px;line-height:1.5}
+.h-draws button img{width:17px;height:17px;vertical-align:middle;image-rendering:pixelated}
+.h-draws .gold{background:linear-gradient(#cce59a,#9fc66b);border-color:#526d35;box-shadow:0 3px 0 #526d35}
+.h-draws button:disabled{filter:saturate(.5);opacity:.75}
+.h-skip{display:flex;align-items:center;gap:7px;margin:22px 0 14px;font-size:14px}
+.h-skip input{width:18px;height:18px;accent-color:#f3d36d}
+.h-bottom{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:auto;min-height:52px;flex:none}
+#h513 .h-back{width:53px;height:49px;border:3px solid #775638;border-radius:12px;background:#fff6df;display:flex;align-items:center;justify-content:center;padding:0;flex:none;z-index:3}
+#h513 .h-back img{width:34px;height:34px;image-rendering:pixelated}
+.h-reveal{position:absolute;z-index:5;left:18px;right:18px;top:56px;background:rgba(20,30,25,.91);border-radius:9px;padding:8px 10px;text-align:center;color:#ffe16c;font-size:16px;pointer-events:none}
+.h-detail{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 6px 10px}
+.h-name{text-align:center;font-size:23px;margin:4px auto 5px;background:#477f75;padding:3px 20px;flex:none}
+.h-rank{text-align:center;align-self:center;flex:none;font-size:16px;background:#3e6157;color:#fff5d9!important;padding:1px 14px;border-radius:6px}
+.h-portrait{position:relative;flex:1;min-height:170px;display:flex;align-items:center;justify-content:center}
+.h-portrait>.main{width:auto;height:94%;max-width:78%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 0 rgba(35,70,60,.3))}
+.h-portrait .lockedimg{filter:grayscale(.65) drop-shadow(0 5px 0 rgba(35,70,60,.3))}
+.h-arrow{position:absolute;top:45%;width:38px;height:52px;border:0;background:transparent;padding:0;color:#ffe18b}
+.h-arrow img{width:32px;height:36px;image-rendering:pixelated}
+.h-arrow.left{left:2px}.h-arrow.right{right:2px;transform:scaleX(-1)}
+.h-quality{display:flex;gap:2px;height:21px;border:2px solid #fff3d4;border-radius:10px;overflow:hidden;margin:0 14px 5px;flex:none}
+.h-quality span{min-width:0;display:block}
+.h-rate-label{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;font-size:10px;margin-bottom:7px;flex:none}
+.h-rate-label i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px;border:1px solid #fff3d4}
+.h-card{background:#fbf0d5;color:#725638;border:3px solid #9b754b;border-radius:6px;padding:8px 10px;flex:none;max-height:43%;overflow:auto}
+.h-skilltop{display:flex;align-items:center;gap:9px;border-bottom:1px dotted #d8c39d;padding-bottom:5px}
+.h-skillicon{width:43px;height:43px;background:#e8c88b;border:2px solid #9b754b;border-radius:5px;padding:3px;image-rendering:pixelated}
+.h-skillname{font-size:17px;color:#55412c}
+.h-form{font-size:12px;margin-top:2px}
+.h-stats{display:flex;gap:18px;margin:6px 0 3px;font-size:13px;color:#665039}
+.h-stats span b{font-weight:500;color:#a08b6c}
+.h-effect{font-size:12px;line-height:1.45}
+.h-taotop{display:flex;justify-content:space-between;align-items:center;margin:8px 0 5px;font-size:14px}
+.h-taotop button{border:0;background:none;color:#8c704d;text-decoration:underline;font-weight:800}
+.h-slots{display:flex;gap:8px}
+.h-slots button{width:44px;height:44px;border:2px solid #d8c6a4;border-radius:8px;background:#f0e2c2;color:#b5a17e;font-size:12px;padding:2px}
+.h-slots button.open{background:#ffe6a0;border-color:#ae8849;color:#70502c;font-weight:900}
+.h-redraw-note{text-align:center;font-size:12px;margin:7px 0 5px;flex:none}
+.h-detail .h-bottom{margin-top:0;padding:0 3px}
+.h-upgrade,.h-redraw{border:2px solid #795b39;border-radius:9px;background:linear-gradient(#ffe68c,#efc24c);color:#59452c;font-weight:900;box-shadow:0 3px 0 #795b39}
+.h-redraw{width:46%;height:49px;font-size:17px;line-height:1.15}
+.h-redraw small{display:block;font-size:13px}
+.h-upgrade{width:53px;height:49px;font-size:14px;padding:2px}
+#h513 button:disabled{cursor:default}
+.h-redraw:disabled,.h-upgrade:disabled{opacity:.65}
+.h-result{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0}
+.h-result.one{grid-template-columns:1fr;justify-items:center}
+.h-result button{border:2px solid #c0a373;background:#fff8e6;border-radius:6px;padding:4px 1px;color:#5d452c;font-size:11px;font-weight:800;min-width:0}
+.h-result.one button{width:130px;font-size:15px}
+.h-result img{display:block;width:100%;height:65px;object-fit:contain;image-rendering:pixelated}
+.h-result.one img{height:120px}
+.h-result .new{color:#428d31}
+#h513-entry{display:flex;align-items:center;justify-content:center}
+#h513-entry img{width:32px;height:32px;image-rendering:pixelated}
+#h513-hud{display:flex;align-items:center;gap:3px;background:rgba(35,42,30,.78);color:#fff5d9;border-radius:8px;padding:2px 7px 2px 3px;font-size:12px;font-weight:900;pointer-events:auto;cursor:pointer}
+.h-exchange select{width:100%;padding:8px;margin:5px 0 10px;border:1px solid #9b754b;border-radius:6px;background:#fff8e6;color:#5d452c}
+@media(max-height:700px){.h-title{font-size:22px;margin:0 0 5px}.h-free{margin-bottom:8px}.h-skip{margin:9px 0}.h-card{padding:6px}.h-slots button{width:32px;height:32px}}
+</style>
+<script id="v513-hero-script">
+(function(){
+ 'use strict';
+ const C=window.v513Collection,{E,arg,call,img,painter}=C;
+ const NEED=10,COOLDOWN=60*60*1000;
+ const RANKS=[
+  {name:'七品',color:'#b8ad98'},{name:'六品',color:'#75b86a'},{name:'五品',color:'#64b4d1'},
+  {name:'四品',color:'#668ed0'},{name:'三品',color:'#ad78c7'},{name:'二品',color:'#e6a34e'},{name:'一品',color:'#df6655'}
+ ];
+ const COURTESY={guanyu:'云长',yangyouji:'神射',zhangfei:'翼德',sunshangxiang:'弓腰姬',zhaoyun:'子龙',peixingyan:'铁锤',zhugeliang:'孔明',lvbu:'奉先',xuchu:'仲康',machao:'孟起',dianwei:'恶来',huangzhong:'汉升'};
+ const AVATAR={spear:'chang_qiang',shield:'jian_dun',archer:'chang_gong',crossbow:'lian_nu',cavalry:'qiang_qi'};
+ const RATES=[{n:4,p:50},{n:6,p:30},{n:10,p:15},{n:20,p:5}];
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+ function heroInit(s,unlocked){
+   if(!s.h513){
+     s.h513=1;s.rank513=0;s.frags513=0;s.portraits513=unlocked?1:0;
+     s.roll513={hp:0,atk:0,effect:1};s.redraw513=0;
+   }
+ }
+ function ensure(st,fresh){
+   st=st||G;if(!st)return null;
+   if(!st.h513){
+     st.h513={tokens:150,pity:0,progress:0,universal:0,draws:0,freeAt:0,skip:false};
+     HEROES.forEach(h=>{
+       if(!st.heroes[h.id])st.heroes[h.id]={unlocked:false,lv:1,xp:0,star:1,equip:null,taolueIdx:0};
+       const s=st.heroes[h.id];
+       if(fresh){s.unlocked=false;s.equip=null;}
+       heroInit(s,s.unlocked);
+     });
+     if(fresh){
+       st.meta=st.meta||defaultMeta();st.meta.unlockedHeroes=[];
+       (st.formations||[]).forEach(f=>f.heroId=null);
+     }
+   }
+   HEROES.forEach(h=>{if(st.heroes[h.id])heroInit(st.heroes[h.id],st.heroes[h.id].unlocked);});
+   return st.h513;
+ }
+
+ // 新游戏没有初始英雄；旧存档保留已经拥有的英雄
+ const oldCreate=createNewSeasonState;
+ createNewSeasonState=function(meta=null,...rest){
+   const previous=G;
+   const st=oldCreate.call(this,meta,...rest);
+   if(st){
+     if(!meta){st.h513=null;ensure(st,true);}
+     else{
+       st.h513=null;
+       ensure(st,false);
+       if(previous&&previous!==st&&previous.h513){
+         st.h513.universal=previous.h513.universal;
+         HEROES.forEach(h=>{
+           const old=previous.heroes&&previous.heroes[h.id];
+           if(old&&old.unlocked&&st.heroes[h.id].unlocked){
+             ['rank513','portraits513','roll513','redraw513','got513'].forEach(k=>{if(old[k]!=null)st.heroes[h.id][k]=clone(old[k]);});
+           }
+         });
+         if(previous.coll513)st.coll513=clone(previous.coll513);
+       }
+     }
+   }
+   return st;
+ };
+ const oldLoad=loadGame;
+ loadGame=function(){const st=oldLoad.apply(this,arguments);if(st)ensure(st,false);return st;};
+ const oldSave=saveGame;
+ saveGame=function(){if(G)ensure(G,false);return oldSave.apply(this,arguments);};
+
+ function tokenArt(){
+   const {c,R}=painter(16,16);
+   R(4,1,7,1,'#443b28');R(2,2,11,3,'#443b28');R(1,4,13,8,'#443b28');R(2,12,11,2,'#443b28');R(4,14,7,1,'#443b28');
+   R(3,3,9,10,'#8fcb91');R(2,5,11,6,'#8fcb91');R(7,2,1,12,'#d7efb4');R(8,3,1,10,'#527e59');
+   R(4,6,2,1,'#355d45');R(10,6,2,1,'#355d45');R(4,9,2,1,'#355d45');R(10,9,2,1,'#355d45');R(5,4,1,1,'#355d45');R(10,4,1,1,'#355d45');
+   return c;
+ }
+ function coinArt(){
+   const {c,R}=painter(16,16);
+   R(4,1,8,14,'#79552b');R(1,4,14,8,'#79552b');R(2,2,12,12,'#79552b');
+   R(4,2,8,12,'#edc653');R(2,4,12,8,'#edc653');R(3,3,10,10,'#edc653');R(6,5,4,6,'#fff0a0');R(5,6,6,4,'#fff0a0');R(7,7,2,2,'#79552b');return c;
+ }
+ function backArt(){
+   const {c,R}=painter(16,16);
+   for(let y=1;y<15;y++){const d=Math.abs(y-7.5);const left=Math.floor(2+d*.65);R(left,y,Math.max(1,7-left),1,'#4b8f35');}
+   R(6,5,9,6,'#4b8f35');R(4,6,10,3,'#8fd35d');R(6,5,8,1,'#8fd35d');
+   for(let y=3;y<12;y++){const d=Math.abs(y-7);R(3+Math.floor(d*.65),y,3,1,'#8fd35d');}
+   return c;
+ }
+ const token=img(tokenArt(),'兵符'),coin=img(coinArt(),'金币'),back=img(backArt(),'返回');
+
+ function circle(R,cx,cy,rx,ry,col){
+   for(let y=-ry;y<=ry;y++){
+     const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry))));
+     R(cx-w,cy+y,w*2+1,1,col);
+   }
+ }
+ let drumCache=null;
+ function drum(){
+   if(drumCache)return drumCache;
+   const {c,R,x}=painter(160,160),o='#49362b';
+   // 原创山石、竹与军旗
+   [[13,72],[143,65]].forEach(([bx,by],j)=>{
+     R(bx,by-30,2,100,'#477f59');
+     for(let k=0;k<4;k++){const yy=by-24+k*16;R(bx-8,yy,8,2,'#6fa66c');R(bx-11,yy-1,5,2,'#6fa66c');R(bx+2,yy+5,9,2,'#3f8865');R(bx+9,yy+4,5,2,'#3f8865');R(bx-1,yy+11,4,1,'#9bc38a');}
+   });
+   R(14,126,133,15,o);R(5,120,149,14,o);R(19,115,123,22,o);
+   R(8,120,143,8,'#a9c77d');R(18,116,125,7,'#b6d08a');R(13,129,134,8,'#8b6545');R(25,130,18,4,'#a67c52');R(66,132,25,4,'#70503a');R(112,129,17,5,'#a67c52');
+   // 旗帜
+   [22,135].forEach((bx,j)=>{
+     R(bx-1,83,3,40,o);R(bx-4,81,9,3,'#d8b35d');
+     const left=j===0?bx+2:bx-15;
+     R(left,85,15,29,o);R(left+1,86,13,25,'#b65d3e');R(left+4,111,6,5,o);R(left+6,88,3,3,'#e8c776');R(left+4,94,7,2,'#e8c776');R(left+6,92,3,11,'#e8c776');
+   });
+   // 鼓架
+   R(42,91,12,36,o);R(106,91,12,36,o);R(44,94,7,29,'#936241');R(108,94,7,29,'#936241');
+   R(34,119,29,7,o);R(97,119,29,7,o);R(36,120,25,3,'#b5814d');R(99,120,25,3,'#b5814d');
+   R(39,99,82,12,o);R(41,101,78,6,'#a87548');
+   // 提环
+   R(67,15,26,5,o);R(63,19,8,14,o);R(89,19,8,14,o);R(68,17,24,3,'#dcaa55');R(66,20,3,10,'#dcaa55');R(91,20,3,10,'#dcaa55');
+   R(25,59,14,24,o);R(121,59,14,24,o);R(27,62,10,17,'#d5a354');R(123,62,10,17,'#d5a354');
+   circle(R,80,68,49,44,o);circle(R,80,67,47,42,'#ad4d38');circle(R,78,65,44,39,'#c96443');
+   circle(R,80,67,39,34,'#e0b568');circle(R,80,68,36,31,'#74513a');circle(R,80,67,34,30,'#f0dfb8');
+   circle(R,77,63,29,25,'#f5e8c9');
+   // 鼓面原创山岳图案
+   const ink='#d8c49c';
+   for(let i=0;i<25;i++){const h=Math.max(0,15-Math.abs(i-12));R(61+i,78-h,1,h+1,ink);}
+   for(let i=0;i<17;i++){const h=Math.max(0,10-Math.abs(i-9));R(82+i,79-h,1,h+1,ink);}
+   R(59,80,42,2,ink);R(65,84,29,1,ink);circle(R,94,52,4,4,ink);
+   [[80,29],[108,37],[123,65],[111,92],[80,105],[48,92],[37,65],[51,37]].forEach(([a,b])=>{R(a-1,b-1,3,3,'#f3d581');});
+   R(75,99,10,10,o);R(73,101,14,5,'#e2b65e');R(78,97,4,13,'#e2b65e');
+   // 鼓槌
+   [[43,73,51,112],[111,72,102,112]].forEach(([ax,ay,bx,by])=>{
+     for(let i=0;i<=40;i++){const xx=Math.round(ax+(bx-ax)*i/40),yy=Math.round(ay+(by-ay)*i/40);R(xx-3,yy-2,7,5,o);}
+     for(let i=0;i<=40;i++){const xx=Math.round(ax+(bx-ax)*i/40),yy=Math.round(ay+(by-ay)*i/40);R(xx-1,yy-1,3,3,'#aa7950');}
+     circle(R,ax,ay-4,8,7,o);circle(R,ax,ay-5,6,5,'#c9573d');R(ax-3,ay-8,4,2,'#e58a60');
+     R(ax-5,ay+3,11,2,'#e5bf70');R(bx-3,by-3,7,3,'#d9ad61');
+   });
+   // 小石与草
+   [[8,119],[17,123],[143,119],[130,124]].forEach(([a,b])=>{R(a,b-4,1,5,'#477f50');R(a+2,b-6,1,7,'#477f50');R(a-2,b-2,2,2,'#477f50');});
+   return drumCache=c;
+ }
+
+ let root=null,view='drum',origin=null,current=0,animating=false,timer=null,revealTimer=null;
+ function rankInfo(s){return RANKS[Math.max(0,Math.min(6,(s&&s.rank513)||0))];}
+ function stats(h,s){
+   const rank=(s.rank513||0),r=s.roll513||{hp:0,atk:0,effect:1};
+   const hpMin=h.hpB+rank*3,hpMax=hpMin+10;
+   const atkMin=h.atkB+rank*2,atkMax=atkMin+8;
+   const eMin=5+rank*2,eMax=15+rank*2;
+   return {hp:hpMin+Math.min(10,r.hp),atk:atkMin+Math.min(8,r.atk),effect:eMin+Math.min(10,Math.max(0,r.effect)),hpMin,hpMax,atkMin,atkMax,eMin,eMax};
+ }
+ function slots(s){if(!s.unlocked)return 0;const r=s.rank513||0;return r>=4?4:r>=3?3:r>=2?2:r>=1?1:0;}
+ function upgradeCost(s){return [10,15,20,25,30,40][s.rank513||0]||0;}
+
+ function addFragments(h,n){
+   const s=G.heroes[h.id];heroInit(s,s.unlocked);
+   s.frags513=(s.frags513||0)+n;
+   let isNew=false;
+   if(!s.unlocked&&s.frags513>=NEED){
+     s.frags513-=NEED;s.unlocked=true;s.portraits513=1;s.got513=Date.now();isNew=true;
+     if(!G.meta.unlockedHeroes.includes(h.id))G.meta.unlockedHeroes.push(h.id);
+   }
+   return isNew;
+ }
+ function top(){
+   return '<div class="h-top"><div class="h-pill" id="h513-tokens">'+token+'<span>'+Math.floor(ensure().tokens)+'</span><button title="兵符获取方式" aria-label="兵符获取方式" onclick="v513TokenHelp()">+</button></div><div class="h-pill" id="h513-gold">'+coin+'<span>'+Math.floor(G.gold||0)+'</span></div></div>';
+ }
+ function time(ms){
+   const sec=Math.max(0,Math.ceil(ms/1000));
+   return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+ }
+ function freeHtml(){
+   const left=ensure().freeAt-Date.now();
+   return left>0?'免费点将冷却中 '+time(left):'免费点将1次（可用）';
+ }
+ function render(){
+   if(!root)return;
+   const H=ensure();
+   root.className=animating?'beating':'';
+   if(view==='drum'){
+     root.innerHTML=top()+'<div class="h-drum"><div class="h-title">点将台</div><button class="h-small h-rates" id="h513-rates" onclick="v513Rates()"><b>!</b>概率一览</button>'+
+      '<div class="h-stage"><img src="'+drum().toDataURL()+'" alt="点将台战鼓" onclick="if(!document.getElementById('+arg('h513')+').classList.contains('+arg('beating')+'))v513Draw('+arg('token')+',1)"><button class="h-progress" id="h513-progress" title="进度满100获得10枚通用残卷，可在置换中使用" onclick="v513Progress()">'+token+(H.progress)+'/100</button></div>'+
+      '<div class="h-pity" id="h513-pity"><b style="color:#ffe17a">'+(10-H.pity)+'</b> 次内必出高倍残卷</div>'+
+      '<button class="h-free '+(H.freeAt<=Date.now()?'ready':'')+'" id="h513-free" onclick="v513Draw('+arg('free')+',1)">'+freeHtml()+'</button>'+
+      '<div class="h-draws"><button data-draw="1" '+(animating?'disabled':'')+' onclick="v513Draw('+arg('token')+',1)">点将1次<br>'+token+' 10</button><button data-draw="5" '+(animating?'disabled':'')+' onclick="v513Draw('+arg('token')+',5)">点将5次<br>'+token+' 50</button><button class="gold" data-draw="gold" '+(animating?'disabled':'')+' onclick="v513Draw('+arg('gold')+',5)">点将5次<br>'+coin+' 598</button></div>'+
+      '<label class="h-skip"><input type="checkbox" id="h513-skip" '+(H.skip?'checked':'')+' onchange="v513Skip(this.checked)">跳过点将动画</label>'+
+      '<div class="h-bottom"><button class="h-back" id="h513-back" aria-label="返回" onclick="v513HeroBack()">'+back+'</button></div></div>';
+   }else{
+     const h=HEROES[current],s=G.heroes[h.id],st=stats(h,s),q=rankInfo(s),n=slots(s);
+     const troop=AVATAR[h.fam]||'chang_qiang';
+     const widths=[70,10,.5,.05,.02,.01,.005];
+     // 以等分色段展示当前品阶进度，避免极小概率色段误导
+     const bars='<div class="h-quality">'+RANKS.map((r,i)=>'<span title="'+r.name+'" style="flex:1;background:'+r.color+';opacity:'+(i<=(s.rank513||0)?1:.3)+'"></span>').join('')+'</div>';
+     const cost=upgradeCost(s);
+     let slotHtml='';
+     for(let i=0;i<4;i++)slotHtml+='<button class="'+(i<n?'open':'')+'" title="'+(i<n?E(tao(h,i)):'升品至'+RANKS[i+1].name+'解锁')+'" onclick="v513Taolue()">'+(i<n?E(tao(h,i).slice(0,2)):'🔒')+'</button>';
+     const army=G.formations.find(f=>f.heroId===h.id);
+     root.innerHTML='<div class="h-detail"><div class="h-name" id="h513-name">'+E(h.name)+' ('+COURTESY[h.id]+')</div><div class="h-rank" style="color:'+q.color+'">'+(s.unlocked?q.name:'未解锁 · 残卷 '+s.frags513+'/'+NEED)+'</div>'+
+      '<div class="h-portrait"><button class="h-arrow left" id="h513-prev" aria-label="上一位英雄" onclick="v513Browse(-1)">'+back+'</button><img class="main '+(s.unlocked?'':'lockedimg')+'" src="'+C.portrait(h.id).toDataURL()+'" alt="'+E(h.name)+'"><button class="h-arrow right" id="h513-next" aria-label="下一位英雄" onclick="v513Browse(1)">'+back+'</button></div>'+
+      bars+'<div class="h-rate-label">'+RANKS.map((r,i)=>'<span style="font-weight:'+(i===(s.rank513||0)?900:500)+'"><i style="background:'+r.color+'"></i>'+r.name+'</span>').join('')+'</div>'+
+      '<div class="h-card"><div class="h-skilltop"><img class="h-skillicon" src="'+C.heroHead(h.id).toDataURL()+'" alt=""><div style="flex:1"><div class="h-skillname">'+E(h.skillName)+'</div><div class="h-form">化身士兵：'+E(TROOPS[troop].name)+'</div></div>'+
+      (s.unlocked?'<select aria-label="带队军队" class="h-small" style="max-width:105px;background:#f1dfb8;color:#634a2d" onchange="v513AssignHero(this.value)"><option value="">未带队</option>'+G.formations.map((f,i)=>'<option value="'+i+'" '+(army===f?'selected':'')+'>'+E(f.name)+'</option>').join('')+'</select>':'<button class="h-small" onclick="v513OpenDrum()">去点将</button>')+'</div>'+
+      '<div class="h-stats"><span>♥ 生命 +'+st.hp+'% <b>['+st.hpMin+'–'+st.hpMax+']</b></span><span>⚔ 攻击 +'+st.atk+'% <b>['+st.atkMin+'–'+st.atkMax+']</b></span></div>'+
+      '<div class="h-effect">'+E(h.skillDesc)+'；技能伤害额外提高 '+st.effect+'% <span style="color:#a08b6c">['+st.eMin+'–'+st.eMax+']</span></div>'+
+      '<div class="h-taotop"><span>韬略 ('+n+')</span><button onclick="v513Taolue()">查看韬略</button></div><div class="h-slots">'+slotHtml+'</div>'+
+      '<div style="font-size:12px;margin-top:6px">'+(s.unlocked?(cost?'可用残卷 '+s.frags513+' · 升至'+RANKS[(s.rank513||0)+1].name+'需要 '+cost+' 枚':'可用残卷 '+s.frags513+' · 已达最高品阶'):'集齐 '+NEED+' 枚残卷即可解锁英雄')+'</div></div>'+
+      '<div class="h-redraw-note">'+(st.hp===st.hpMax&&st.atk===st.atkMax&&st.effect===st.eMax?'当前品阶属性已达上限，升品可继续提升':'再重绘 '+(3-(s.redraw513||0))+' 次必定提升')+'</div>'+
+      '<div class="h-bottom"><button class="h-back" id="h513-back" aria-label="返回" onclick="v513HeroBack()">'+back+'</button><button class="h-redraw" id="h513-redraw" '+(!s.unlocked?'disabled':'')+' onclick="v513Redraw()">重绘<small>残卷 '+s.frags513+'/3</small></button><button class="h-upgrade" id="h513-upgrade" '+(!s.unlocked||!cost?'disabled':'')+' onclick="v513Upgrade()">'+(cost?'升品':'已满品')+'</button></div></div>';
+   }
+ }
+ function tao(h,i){
+   const extra=['同心协力(生命+3%)','奋勇向前(攻击+3%)','坚壁清野(生命+3%)','锐不可当(攻击+3%)'];
+   return h.taolue[i]||extra[i];
+ }
+ function mount(){
+   if(!root){root=document.createElement('div');root.id='h513';document.body.appendChild(root);}
+   ensure();
+ }
+ window.v513OpenDrum=function(from){
+   const was=!!root;
+   mount();v513.closeModal();
+   if(typeof from==='string')origin=from;
+   else if(!was)origin=document.getElementById('coll513')?'collection':null;
+   view='drum';render();
+ };
+ window.v513HeroDetail=function(id,from){
+   const i=HEROES.findIndex(h=>h.id===id);if(i<0)return;
+   const was=!!root;
+   mount();v513.closeModal();
+   if(typeof from==='string')origin=from;
+   else if(was&&view==='drum')origin='drum';
+   else if(!was)origin=null;
+   current=i;view='detail';render();
+ };
+ function close(){
+   if(timer){clearTimeout(timer);timer=null;}
+   animating=false;
+   if(root)root.remove();root=null;v913Clear();
+ }
+ function v913Clear(){if(revealTimer)clearTimeout(revealTimer);revealTimer=null;}
+ window.v513HeroBack=function(){
+   const from=origin;
+   close();v913ModalClose();
+   if(from==='drum'){origin=document.getElementById('coll513')?'collection':null;window.v513OpenDrum();}
+   else if(from==='collection')window.v513OpenCollection('heroes');
+   hud();
+ };
+ function v913ModalClose(){v513.closeModal();}
+ window.v513Browse=function(d){current=(current+d+HEROES.length)%HEROES.length;render();};
+ window.v513Skip=function(v){ensure().skip=!!v;saveGame();};
+
+ function drawOne(){
+   const H=ensure(),h=pick(HEROES);
+   H.pity++;H.draws++;H.progress+=5;
+   let pool=H.pity>=10?RATES.filter(r=>r.n>=10):RATES;
+   const total=pool.reduce((n,r)=>n+r.p,0);
+   let roll=Math.random()*total,chosen=pool[pool.length-1];
+   for(const r of pool){roll-=r.p;if(roll<0){chosen=r;break;}}
+   if(chosen.n>=10)H.pity=0;
+   let bonus=0;
+   if(H.progress>=100){H.progress-=100;H.universal+=10;bonus=10;}
+   const isNew=addFragments(h,chosen.n);
+   if(!isNew&&G.heroes[h.id].unlocked&&chosen.n>=20)G.heroes[h.id].portraits513=(G.heroes[h.id].portraits513||1)+1;
+   return {id:h.id,n:chosen.n,isNew,bonus};
+ }
+ function sound(){
+   try{
+     const settings=JSON.parse(localStorage.getItem('jiuwanmu_offline_intro_settings_v1')||'{}');
+     if(settings.music===false)return;
+     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+     const a=new A();
+     [0,.28,.56].forEach(t=>{
+       const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);
+       o.frequency.setValueAtTime(150,a.currentTime+t);o.frequency.exponentialRampToValueAtTime(48,a.currentTime+t+.18);
+       g.gain.setValueAtTime(.16,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);
+       o.start(a.currentTime+t);o.stop(a.currentTime+t+.22);
+     });
+     setTimeout(()=>a.close(),1200);
+   }catch(e){}
+ }
+ window.v513LastDraw=null;
+ window.v513Draw=function(kind,count){
+   if(animating)return;
+   const H=ensure();
+   if(kind==='free'){
+     count=1;
+     if(Date.now()<H.freeAt)return showToast('免费点将冷却中 '+time(H.freeAt-Date.now()));
+     H.freeAt=Date.now()+COOLDOWN;
+   }else if(kind==='gold'){
+     count=5;
+     if((G.gold||0)<598)return showToast('金币不足，需要598金币');
+     G.gold-=598;
+   }else{
+     count=count===5?5:1;
+     if(H.tokens<count*10)return showToast('兵符不足，攻占土地和领取宝箱可获得兵符');
+     H.tokens-=count*10;
+   }
+   const results=[];
+   for(let i=0;i<count;i++)results.push(drawOne());
+   window.v513LastDraw=results;
+   saveGame();renderAll();hud();
+   const reveal=()=>{
+     timer=null;animating=false;
+     if(!root||view!=='drum')return;
+     render();
+     const best=results.slice().sort((a,b)=>b.n-a.n)[0],bh=HEROES.find(h=>h.id===best.id);
+     const text='['+bh.name+']残卷!!!';
+     const box=document.createElement('div');box.className='h-reveal';box.textContent=text;root.appendChild(box);
+     showToast(text);
+     v913Clear();revealTimer=setTimeout(()=>box.remove(),2400);
+     v513.modal('<div class="v513-head"><span>点将结果</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="h-result '+(results.length===1?'one':'')+'">'+results.map(r=>{
+       const h=HEROES.find(v=>v.id===r.id);
+       return '<button onclick="'+call('v513HeroDetail',r.id,'drum')+'">'+img(C.heroHead(h.id),h.name)+E(h.name)+'<br>残卷 ×'+r.n+(r.isNew?'<br><span class="new">新英雄！</span>':'')+'</button>';
+     }).join('')+'</div>'+(results.some(r=>r.bonus)?'<div class="v513-note">点将进度已满，获得10枚通用残卷。</div>':'')+'<div class="v513-note">集齐10枚同一英雄的残卷即可解锁。多余残卷可用于升品或重绘。</div><button class="yellow v513-all" id="h513-result-ok" onclick="v513CloseModal()">确定</button>');
+   };
+   if(H.skip)reveal();
+   else{
+     animating=true;render();sound();
+     timer=setTimeout(reveal,1000);
+   }
+ };
+
+ window.v513Rates=function(){
+   const H=ensure();
+   v513.modal('<div class="v513-head"><span>点将概率一览</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><table><tr><th>每次获得</th><th>基础概率</th></tr>'+RATES.map(r=>'<tr><td>英雄残卷 ×'+r.n+(r.n>=10?'（高倍）':'')+'</td><td>'+r.p+'%</td></tr>').join('')+'</table><div class="v513-note">每10次点将内必定获得至少一次高倍残卷（10枚或20枚）。触发保底时，在高倍残卷中按原有比例抽取。<br>全部'+HEROES.length+'位英雄等概率出现，每位基础概率 '+(100/HEROES.length).toFixed(2)+'%。集齐10枚即可解锁英雄。<br>每点将1次，进度+5；进度达到100获得10枚通用残卷。</div><div style="font-size:12px;margin-top:8px;line-height:1.8">'+HEROES.map(h=>E(h.name)+' '+(H&&G.heroes[h.id].unlocked?'✓':'')).join(' · ')+'</div>');
+ };
+ window.v513TokenHelp=function(){
+   v513.modal('<div class="v513-head"><span>获取兵符</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="v513-note">攻占土地：每次获得3枚兵符。<br>领取战斗宝箱：木箱、银箱、金箱、钻箱分别含有5、8、12、20枚兵符。<br>点将台每小时可免费点将1次。</div>');
+ };
+ window.v513Progress=function(){
+   v513.modal('<div class="v513-head"><span>点将进度</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="v513-note">当前进度 '+ensure().progress+'/100。每次点将增加5点，进度满后获得10枚通用残卷。通用残卷可在英雄画像的「置换」中换成指定英雄的残卷。</div>');
+ };
+
+ window.v513Redraw=function(){
+   const h=HEROES[current],s=G.heroes[h.id];
+   if(!s.unlocked)return showToast('请先解锁英雄');
+   const before=stats(h,s);
+   if(before.hp===before.hpMax&&before.atk===before.atkMax&&before.effect===before.eMax)return showToast('当前品阶属性已达上限，请先升品');
+   if(s.frags513<3)return showToast('残卷不足，重绘需要3枚');
+   s.frags513-=3;s.redraw513=(s.redraw513||0)+1;
+   const old=Object.assign({},s.roll513);
+   let next={hp:rnd(0,10),atk:rnd(0,8),effect:rnd(0,10)};
+   const score=r=>r.hp/10+r.atk/8+r.effect/10;
+   if(s.redraw513>=3){
+     if(score(next)<=score(old)+.01){
+       next=Object.assign({},old);
+       const options=[['hp',10],['atk',8],['effect',10]].filter(([k,m])=>next[k]<m);
+       options.forEach(([k,m])=>next[k]=Math.min(m,next[k]+1));
+     }
+     s.redraw513=0;
+   }else if(score(next)>score(old)){
+     // 提升不清除保底计数，保留确定性
+   }
+   s.roll513=next;saveGame();render();
+   showToast(score(next)>score(old)?'重绘成功，属性提升！':'重绘完成');
+ };
+ window.v513Upgrade=function(){
+   const h=HEROES[current],s=G.heroes[h.id],cost=upgradeCost(s);
+   if(!s.unlocked)return showToast('请先解锁英雄');
+   if(!cost)return showToast('已达最高品阶');
+   if(s.frags513<cost)return showToast('残卷不足，升品需要'+cost+'枚');
+   s.frags513-=cost;s.rank513=(s.rank513||0)+1;
+   saveGame();render();showToast(h.name+'升品至'+rankInfo(s).name);
+ };
+ window.v513Taolue=function(){
+   const h=HEROES[current],s=G.heroes[h.id],n=slots(s);
+   v513.modal('<div class="v513-head"><span>'+E(h.name)+' · 韬略</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div>'+[0,1,2,3].map(i=>{
+     return '<div class="c513-row"><div class="c513-main"><div class="c513-title">'+(i+1)+'. '+(i<n?E(tao(h,i).split('(')[0]):'未解锁')+'</div><div class="v513-note">'+(i<n?'已解锁：'+(i%2===0?'生命 +3%':'攻击 +3%'):'升品至'+RANKS[i+1].name+'解锁：'+(i%2===0?'生命 +3%':'攻击 +3%'))+'</div></div></div>';
+   }).join(''));
+ };
+ window.v513AssignHero=function(v){
+   const h=HEROES[current],s=G.heroes[h.id];if(!s.unlocked)return;
+   if(G.formations.some((f,i)=>(f.heroId===h.id||String(i)===String(v))&&v!==''&&v512.busy(i))||(v===''&&G.formations.some((f,i)=>f.heroId===h.id&&v512.busy(i)))){
+     showToast('军队正在行军或战斗中，暂时无法更换英雄');render();return;
+   }
+   G.formations.forEach(f=>{if(f.heroId===h.id)f.heroId=null;});
+   if(v!=='')G.formations[Number(v)].heroId=h.id;
+   saveGame();render();renderAll();
+ };
+
+ window.v513Exchange=function(){
+   const H=ensure();
+   const opts=HEROES.map(h=>'<option value="'+h.id+'">'+E(h.name)+'（残卷 '+G.heroes[h.id].frags513+'）</option>').join('');
+   const sources=HEROES.filter(h=>G.heroes[h.id].unlocked&&G.heroes[h.id].frags513>=4);
+   v513.modal('<div class="v513-head"><span>残卷置换</span><button class="v513-x" onclick="v513CloseModal()">✕</button></div><div class="h-exchange"><div class="v513-note">通用残卷：'+H.universal+'。每次攻占土地获得1枚，点将进度满100获得10枚。1枚通用残卷可换成1枚指定英雄残卷。</div><select id="h513-ex-target" aria-label="置换目标">'+opts+'</select><button class="yellow" style="width:100%" id="h513-ex-do" onclick="v513ExchangeDo()">置换1枚通用残卷</button>'+
+   (sources.length?'<div class="v513-note" style="margin-top:14px">也可以将已解锁英雄的4枚多余残卷转成2枚通用残卷。</div><select id="h513-ex-source" aria-label="转换来源">'+sources.map(h=>'<option value="'+h.id+'">'+E(h.name)+'（残卷 '+G.heroes[h.id].frags513+'）</option>').join('')+'</select><button class="yellow" style="width:100%" id="h513-ex-convert" onclick="v513ExchangeConvert()">转换4枚多余残卷</button>':'')+'</div>');
+ };
+ window.v513ExchangeDo=function(){
+   const H=ensure(),id=document.getElementById('h513-ex-target').value,h=HEROES.find(v=>v.id===id);
+   if(!h)return;
+   if(H.universal<1)return showToast('通用残卷不足');
+   H.universal--;const isNew=addFragments(h,1);saveGame();C.render();window.v513Exchange();document.getElementById('h513-ex-target').value=id;
+   showToast(isNew?'成功解锁英雄 '+h.name:h.name+'残卷 +1');
+ };
+ window.v513ExchangeConvert=function(){
+   const id=document.getElementById('h513-ex-source').value,s=G.heroes[id];
+   if(!s||!s.unlocked||s.frags513<4)return;
+   s.frags513-=4;ensure().universal+=2;saveGame();window.v513Exchange();showToast('获得2枚通用残卷');
+ };
+
+ // 英雄获取统一通过残卷
+ unlockHero=function(id){
+   showToast('英雄需要通过点将台收集残卷解锁');
+   const shop=document.getElementById('gold-modal');if(shop)shop.classList.remove('open');
+   window.v513OpenDrum();
+ };
+ const oldHeroPanel=renderHeroesPanel;
+ renderHeroesPanel=function(){
+   const out=oldHeroPanel.apply(this,arguments);
+   const el=document.getElementById('panel-heroes');
+   if(el&&G){
+     ensure();
+     const head=el.querySelector('.section-h span');if(head)head.textContent='英雄画像（点将台收集残卷解锁）';
+     const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-bottom:10px';
+     bar.innerHTML='<button class="btn" style="flex:1" onclick="v513OpenDrum()">前往点将台</button><button class="btn secondary" style="flex:1" onclick="v513OpenCollection('+arg('heroes')+')">英雄收藏</button>';
+     el.insertBefore(bar,el.firstChild);
+     el.querySelectorAll('button[onclick]').forEach(b=>{
+       const m=b.getAttribute('onclick').match(/^unlockHero..([a-z]+)/);
+       if(m){const id=m[1],h=HEROES.find(v=>v.id===id);if(h){b.disabled=false;b.textContent='点将台 · 残卷 '+G.heroes[id].frags513+'/10';}}
+     });
+     el.querySelectorAll('.card').forEach((card,i)=>{
+       const h=HEROES[i];if(!h)return;
+       const thumb=card.querySelector('canvas[data-hero]');
+       if(thumb&&thumb.dataset.hero===h.id){
+         const c=thumb.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,thumb.width,thumb.height);c.drawImage(C.heroHead(h.id),0,0,thumb.width,thumb.height);
+         const b=document.createElement('button');b.className='btn secondary sm';b.textContent='查看详情';b.style.marginTop='5px';
+         b.onclick=()=>window.v513HeroDetail(h.id);card.appendChild(b);
+       }
+     });
+   }
+   return out;
+ };
+
+ const oldBuild=buildCombatants;
+ buildCombatants=function(list,side,heroId,isPlayer){
+   const units=oldBuild.apply(this,arguments);
+   if(!isPlayer||!heroId||!G||!G.h513)return units;
+   const h=HEROES.find(v=>v.id===heroId),s=G.heroes[heroId];
+   if(!h||!s)return units;
+   if(!s.unlocked)return units;
+   const st=stats(h,s),n=slots(s);
+   const baseHp=h.hpB+(s.lv-1)*2+(s.star-1)*4;
+   // 保留原有等级和星级加成，叠加品阶、重绘与韬略
+   const hpAdd=(st.hp-h.hpB)+Math.ceil(n/2)*3;
+   const atkAdd=(st.atk-h.atkB)+Math.floor(n/2)*3;
+   units.forEach(u=>{
+     const hp=Math.max(1,Math.round(u.hpPerUnit*(1+hpAdd/(100+Math.max(0,baseHp)))));
+     u.hpPerUnit=hp;u.hp=hp*u.count;u.maxHp=u.hp;
+     const baseAtk=h.atkB+(s.lv-1)*2+(s.star-1)*4;
+     u.atk=Math.max(1,Math.round(u.atk*(1+atkAdd/(100+Math.max(0,baseAtk)))));
+     u.h513Effect=st.effect;
+   });
+   return units;
+ };
+ const oldBefore=window.v51BeforeHit;
+ window.v51BeforeHit=function(u,target,dmg,isSkill){
+   let d=oldBefore?oldBefore.apply(this,arguments):dmg;
+   if(isSkill&&u&&u.h513Effect)d=Math.round(d*(1+u.h513Effect/100));
+   return d;
+ };
+
+ window.v513HeroReward=function(){
+   const H=ensure();H.tokens+=3;H.universal+=1;
+ };
+ window.v513AddTokens=function(n){ensure().tokens+=n;};
+
+ function hud(){
+   if(typeof G==='undefined'||!G)return;
+   const H=ensure();
+   const rail=document.getElementById('h2-rail');
+   if(rail&&!document.getElementById('h513-entry')){
+     const b=document.createElement('div');b.id='h513-entry';b.className='rail-btn tap';b.title='点将台';b.setAttribute('role','button');b.setAttribute('aria-label','点将台');
+     b.innerHTML='<img src="'+drum().toDataURL()+'" alt="点将台">';
+     b.onclick=e=>{e.stopPropagation();window.v513OpenDrum();};
+     rail.appendChild(b);
+   }
+   const left=document.getElementById('h2-left');
+   if(left){
+     let chip=document.getElementById('h513-hud');
+     if(!chip){
+       chip=document.createElement('div');chip.id='h513-hud';chip.className='lcount';chip.title='兵符 · 点击前往点将台';
+       chip.onclick=()=>window.v513OpenDrum();
+       chip.innerHTML='<img style="width:20px;height:20px;image-rendering:pixelated" src="'+tokenArt().toDataURL()+'" alt="兵符"><span></span>';
+       left.appendChild(chip);
+     }
+     const span=chip.querySelector('span'),txt=String(Math.floor(H.tokens));
+     if(span.textContent!==txt)span.textContent=txt;
+   }
+ }
+ const oldHud=updateHud;
+ updateHud=function(){const out=oldHud.apply(this,arguments);hud();return out;};
+
+ // 地图上的主城头像已由收藏系统提供；HUD 在没有英雄时使用玩家头像
+ const baseHeroSprite=getHeroSprite;
+ getHeroSprite=function(id){
+   if(id==='__player513')return window.v513AvatarCanvas();
+   if(HEROES.some(h=>h.id===id))return C.heroHead(id);
+   return baseHeroSprite.apply(this,arguments);
+ };
+
+ setInterval(()=>{
+   if(!root||!G)return;
+   const f=document.getElementById('h513-free');
+   if(f){const t=freeHtml();if(f.textContent!==t)f.textContent=t;f.classList.toggle('ready',ensure().freeAt<=Date.now());}
+ },1000);
+
+ window.v513Hero={ensure,rankInfo,stats,addFragments,RATES,NEED};
+ document.addEventListener('DOMContentLoaded',()=>{if(G){ensure();hud();}});
+ if(typeof G!=='undefined'&&G)ensure();
 })();
 </script>
 </body>
