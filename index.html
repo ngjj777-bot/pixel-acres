@@ -550,6 +550,92 @@ body.cityview #h2-alerts { bottom: 78px !important; }
 #v56-card .v56-hero { flex:none; }
 </style>
 
+<style id="v59-style">
+/* ===== v5.9 HUD layout following reference positions ===== */
+#hud2 #h2-rail .rail-btn[data-ic="scrollq"],
+#hud2 #h2-events .ev-ic[data-ic="pouch"],
+#hud2 #h2-bottom-mid .cream-sq[data-ic="chest"],
+#hud2 #h2-left .lcount:nth-child(3) { display:flex !important; }
+#hud2 #h2-bottom-mid .cream-sq[data-ic="horse"] { display:none !important; }
+#hud2 #h2-left { top:112px; gap:4px; }
+#hud2 .lcount { height:24px; min-width:56px; font-size:13px; background:rgba(58,50,34,.62); }
+#hud2 .lcount canvas { image-rendering:pixelated; }
+#hud2 #h2-rail { top:146px; width:48px; padding:6px 3px; gap:7px; }
+#hud2 .rail-btn { width:38px; height:38px; }
+#hud2 #h2-events { top:392px; gap:10px; }
+#hud2 .ev-ic { width:50px; height:50px; }
+#hud2 .cream-round { width:54px; height:54px; left:8px !important; }
+#hud2 .cream-round[data-ic="city"] { bottom:128px !important; }
+#hud2 .cream-round[data-ic="chat"] { bottom:68px !important; }
+#hud2 .cream-round.v59-back { bottom:8px !important; }
+#hud2 .cream-round[data-ic="hero2"] { display:none !important; }
+#hud2 #h2-bottom-mid { left:auto; right:6px; transform:none; bottom:8px; gap:7px; }
+#hud2 #h2-bottom-mid .cream-sq, #hud2 .v59-army-btn { width:56px; height:54px; border-radius:14px; }
+#hud2 .v59-army-btn {
+  border:3px solid #8d7350; background:linear-gradient(#fffdf2,#f0e1bb);
+  box-shadow:0 3px 0 #6b5434, inset 0 -3px 0 rgba(160,130,80,.25);
+  display:flex; align-items:center; justify-content:center; position:relative; padding:0;
+}
+#hud2 #h2-quest { right:6px; bottom:72px; }
+#hud2 canvas { image-rendering:pixelated; }
+body.cityview #hud2 .cream-round.v59-back { display:none !important; }
+body.cityview #hud2 #h2-bottom-mid { display:none !important; }
+#city-bottom .v59-city-army { width:54px; height:54px; border-radius:14px; background:linear-gradient(#fffdf2,#f0e1bb); border:3px solid #8d7350; box-shadow:0 3px 0 #6b5434; display:flex; align-items:center; justify-content:center; padding:0; }
+.v59-drawer-btn { display:block; width:100%; margin-top:8px; border:2px solid #8d7350; background:linear-gradient(#fff6dc,#f1dfb4); color:#5a3d12; font-weight:900; font-size:14px; border-radius:10px; padding:7px 4px; }
+
+/* ===== v5.9 modals ===== */
+#v59-mask { position:absolute; inset:0; background:rgba(20,24,14,.45); z-index:80; display:none; align-items:center; justify-content:center; }
+#v59-mask.open { display:flex; }
+#v59-wrap { width:min(94%, 372px); max-height:86%; display:flex; flex-direction:column; position:relative; }
+#v59-tabs { display:flex; gap:4px; padding:0 10px; }
+#v59-tabs button { flex:1; border:2px solid #8a6a3e; border-bottom:none; border-radius:12px 12px 0 0; background:#b08a5a; color:#fff6e0; font-weight:900; font-size:15px; padding:7px 0 6px; }
+#v59-tabs button.on { background:#fbf1d8; color:#4a3520; }
+#v59-card { background:#fbf1d8; border:3px solid #8a6a3e; border-radius:16px; box-shadow:0 4px 0 rgba(50,35,15,.35); display:flex; flex-direction:column; min-height:0; overflow:hidden; color:#4a3520; }
+#v59-tabs + #v59-card { border-radius:4px 4px 16px 16px; }
+#v59-head { position:relative; text-align:center; font-weight:900; font-size:18px; padding:10px 36px 4px; }
+#v59-close { position:absolute; right:8px; top:8px; width:26px; height:26px; border-radius:50%; border:2px solid #8a6a3e; background:#fff6e0; color:#5a3d12; font-weight:900; line-height:20px; padding:0; }
+#v59-body { overflow-y:auto; padding:4px 10px 10px; min-height:0; }
+#v59-foot { display:flex; gap:10px; padding:6px 12px 12px; }
+#v59-foot button { flex:1; border:2px solid #8a6a3e; border-radius:10px; background:linear-gradient(#fff4d2,#f3dca4); color:#5a3d12; font-weight:900; font-size:15px; padding:8px 0; }
+#v59-foot button.on { background:linear-gradient(#ffe08a,#f0c14e); }
+.v59-row { display:flex; align-items:center; justify-content:space-between; border-bottom:2px dotted #d8c49a; padding:4px 2px 6px; margin-bottom:6px; }
+.v59-row .t { font-weight:900; font-size:15px; }
+.v59-icons { display:flex; gap:6px; }
+.v59-ib { width:30px; height:30px; border-radius:8px; border:2px solid #b89a66; background:#fff8e6; display:flex; align-items:center; justify-content:center; font-size:15px; padding:0; }
+.v59-army { background:#f6e8c6; border:1px solid #e2cfa4; border-radius:8px; padding:6px 8px 5px; margin-bottom:7px; }
+.v59-army .top { display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:14px; }
+.v59-army .top .mid { font-weight:800; font-size:13px; color:#6b5434; text-decoration:underline; cursor:pointer; }
+.v59-army .spd { font-size:11px; color:#9a8560; font-weight:700; }
+.v59-pen { border:none; background:none; font-size:14px; padding:0 2px; cursor:pointer; }
+.v59-units { display:flex; gap:3px; margin:4px 0 2px; overflow:hidden; }
+.v59-u { width:32px; flex:none; position:relative; }
+.v59-u canvas { display:block; width:32px; height:32px; image-rendering:pixelated; }
+.v59-u .lv { position:absolute; left:0; top:0; background:#3b6fd8; color:#fff; font-size:9px; font-weight:900; line-height:11px; padding:0 2px; border-radius:2px; }
+.v59-u .hp { height:4px; background:#5a3a2a; margin-top:1px; }
+.v59-u .hp i { display:block; height:100%; background:#e0533d; }
+.v59-st { font-size:12px; color:#8a7450; font-weight:800; }
+.v59-empty { text-align:center; color:#8a7450; padding:18px 4px; font-weight:700; }
+.v59-terr-top { display:flex; gap:10px; align-items:center; background:#f6e8c6; border-radius:8px; padding:8px; margin-bottom:6px; }
+.v59-terr-top .big { font-weight:900; font-size:15px; }
+.v59-warn { color:#d8452f; font-size:11px; font-weight:700; line-height:1.35; margin-top:2px; }
+.v59-land { background:#f6e8c6; border-radius:8px; padding:6px 8px; margin-bottom:6px; }
+.v59-land .l1 { display:flex; justify-content:space-between; font-weight:900; font-size:14px; }
+.v59-land .l2 { display:flex; justify-content:space-between; font-size:11px; color:#9a8560; font-weight:700; margin-top:2px; }
+.v59-rep { background:#f6e8c6; border-radius:8px; padding:7px 8px; margin-bottom:7px; position:relative; }
+.v59-rep .rh { display:flex; justify-content:space-between; align-items:center; }
+.v59-tag { display:inline-block; font-weight:900; font-size:13px; color:#fff; padding:2px 8px; border-radius:4px; }
+.v59-tag.win { background:#e08a2a; }
+.v59-tag.lose { background:#7a6a5a; }
+.v59-rep .time { font-size:11px; color:#8a7450; font-weight:700; }
+.v59-rep .ln { font-size:12.5px; font-weight:700; line-height:1.5; }
+.v59-rep .acts { position:absolute; right:8px; bottom:8px; display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.v59-rep .acts .r1 { display:flex; gap:6px; }
+.v59-replay { border:2px solid #b8742a; background:linear-gradient(#ffc27a,#f0a050); color:#5a2e0a; font-weight:900; border-radius:8px; padding:4px 14px; font-size:13px; }
+.v59-replay:disabled { opacity:.45; }
+#battle-modal.v59-replay-mode #bm-result .v59-note { font-size:12px; color:#fde68a; margin-top:6px; }
+#v59-tabs { position:relative; padding-right:34px; }
+.v59-tabclose { position:absolute; right:4px; top:2px; width:26px; height:26px; border-radius:50%; border:2px solid #8a6a3e; background:#fff6e0; color:#5a3d12; font-weight:900; }
+</style>
 </head>
 <body>
 <div id="v53-intro" role="region" aria-label="像素田园领主开场">
@@ -8500,6 +8586,535 @@ currentQuest = function () {
   window.v56 = { armyLimit, policySlots, foodCap, woodCap, landNeed, bldCap, troopOpen, SLOT_LV };
 })();
 
+</script>
+<script id="v59-script">
+(function () {
+  'use strict';
+  const REPORT_MAX = 30;
+
+  function mkCanvas(rows, pal, scale) {
+    const c = document.createElement('canvas');
+    const h = rows.length, w = rows[0].length;
+    c.width = w * scale; c.height = h * scale;
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch !== '.' && pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i * scale, j * scale, scale, scale); } } });
+    return c;
+  }
+  const IC = {
+    grid: [['oooooooooooo', 'oWWWooWWWoWo', 'oWWWooWWWoWo', 'oWWWooWWWoWo', 'oooooooooooo', '............', 'oooooooooooo', 'oWWWooWWWoWo', 'oWWWooWWWoWo', 'oWWWooWWWoWo', 'oooooooooooo'], { o: '#3a2a18', W: '#fff8e4' }],
+    quest: [['..oooooooo..', '.oWWWWWWWWo.', 'oooooooooooo', '.oWWWWWWWWo.', '.oWWkkkWWWo.', '.oWWWkkWWWo.', '.oWWWWkWWWo.', '.oWWWWWWWWo.', '.oWWWkWWWWo.', '.oWWWWWWWWo.', 'oooooooooooo', '.oWWWWWWWWo.', '..oooooooo..'], { o: '#4a3018', W: '#fbefc8', k: '#d8452f' }],
+    medal: [['.oo.....oo..', '.oRo...oRo..', '.oRRo.oRRo..', '..oRRoRRRo..', '...oRRRo....', '...ooooo....', '..oYYYYYo...', '.oYYWWYYYo..', '.oYWWWWYYo..', '.oYYWWYYYo..', '..oYYYYYo...', '...ooooo....'], { o: '#4a3010', R: '#e03a2a', Y: '#f6c945', W: '#fff3b0' }],
+    trophy: [['oooooooooooo', 'oYYYYYYYYYYo', 'RoYYYYYYYYYoR', 'RoYYYYYYYYYoR', 'RooYYYYYYYooR', '.RooYYYYYooR.', '..ooYYYYoo...', '....oYYo.....', '....oYYo.....', '...oYYYYo....', '..oooooooo...', '.oooooooooo..'], { o: '#4a3010', R: '#f6c945', Y: '#f8d24a' }],
+    pouch: [['....oooo....', '...oRRRRo...', '..oooooooo..', '.oPPPPPPPPo.', 'oPPPPPPPPPPo', 'oPPPddddPPPo', 'oPPPdYYdPPPo', 'oPPPddddPPPo', 'oPPPPPPPPPPo', '.oPPPPPPPPo.', '..oooooooo..'], { o: '#3a2210', P: '#c98a4a', d: '#6a3e1a', Y: '#f6d36a', R: '#e0553f' }],
+    jar: [['...oooooo...', '...oYYYYo...', '..oooooooo..', '.oRRRRRRRRo.', 'oRRRRddRRRRo', 'oRRRdYYdRRRo', 'oRRRRddRRRRo', 'oRRRRRRRRRRo', '.oRRRRRRRRo.', '..oooooooo..'], { o: '#3a120c', R: '#d8402e', Y: '#f6c945', d: '#ffe08a' }],
+    chat: [['..oooooooo..', '.oWWWWWWWWo.', 'oWWWWWWWWWWo', 'oWWkkWWkkWWo', 'oWWWWWWWWWWo', 'oWWWWWWWWWWo', '.oWWWWWWWWo.', '..oooWWWoo..', '....oWWo....', '.....oo.....'], { o: '#3a2a18', W: '#ffffff', k: '#4a7fd0' }],
+    house: [['......oo......', '.....oRRo.....', '....oRRRRo....', '...oRRRRRRo...', '..oRRRRRRRRo..', '.oRRRRRRRRRRo.', 'oooooooooooooo', '.oWWWWWWWWWWo.', '.oWWDWWWDWWWo.', '.oWWDWWWDWWWo.', '.oWWWDDDWWWWo.', '.oooooooooooo.'], { o: '#3a2616', R: '#d8502f', W: '#f6e6c0', D: '#6b3e1e' }],
+    back: [['.....ooo....', '....oGGo....', '...oGGGo....', '..oGGGGGoooo', '.oGGGGGGGGGo', 'oGGGGGGGGGGo', '.oGGGGGGGGGo', '..oGGGGGoooo', '...oGGGo....', '....oGGo....', '.....ooo....'], { o: '#1f4a2a', G: '#5cc24a' }],
+    bag: [['.....oo.....', '....oYYo....', '...oooooo...', '..oBBBBBBo..', '.oBBBBBBBBo.', 'oBBBBBBBBBBo', 'oBBBddddBBBo', 'oBBBdYYdBBBo', 'oBBBddddBBBo', 'oBBBBBBBBBBo', '.oBBBBBBBBo.', '..oooooooo..'], { o: '#3a2410', B: '#c08040', d: '#6a3e1a', Y: '#f6d36a' }],
+    chest: [['..oooooooo..', '.oRRRRRRRRo.', 'oRRRRRRRRRRo', 'oRRYYYYYYRRo', 'oooooooooooo', 'oBBBBBBBBBBo', 'oBBBBYYBBBBo', 'oBBBBYYBBBBo', 'oBBBBBBBBBBo', '.oooooooooo.'], { o: '#3a2210', R: '#c8502e', Y: '#f6c945', B: '#a8642e' }],
+    mail: [['oooooooooooo', 'oWWoWWWWoWWo', 'oWWWoWWoWWWo', 'oWWWWooWWWWo', 'oWWWWWWWWWWo', 'oWWWWddWWWWo', 'oWWWddddWWWo', 'oWWWWddWWWWo', 'oooooooooooo'], { o: '#3a2a18', W: '#fff8e6', d: '#d8452f' }],
+    army: [['..oooo...oooo..', '.oHHHHo.oHHHHo.', 'oHHHHHHoHHHHHHo', 'oHhhhhHoHhhhhHo', 'ooooooooooooooo', '.oSssSo.oSssSo.', '.oSkSko.oSkSko.', '..oSSo...oSSo..', '.oUUUUo.oUUUUo.', 'oUUUUUUoUUUUUUo', 'oUUUUUUoUUUUUUo', '.oooooo.oooooo.'], { o: '#2e2216', H: '#8a9098', h: '#d0d6dc', S: '#f2c9a0', k: '#2a1a10', U: '#3f86d8' }],
+    book: [['oooooooooo', 'oBBBBBBBBo', 'oBwwwwwwBo', 'oBwwwwwwBo', 'oBBBBBBBBo', 'oBwwwwwwBo', 'oBBBBBBBBo', 'oooooooooo', '.oooooooo.'], { o: '#2e2216', B: '#3f6fb5', w: '#f4ecd6' }],
+    iron: [['..........', '...oooo...', '..oIIIIo..', '.oIIIllIo.', 'oIIIIIIIIo', 'oIIIIIIIIo', '.oooooooo.'], { o: '#1e2830', I: '#9fb3c5', l: '#e8f0f6' }],
+    scroll: [['oooooooooo', 'oWWWWWWWWo', 'oooooooooo', '.oWWWWWWo.', '.oWrrrrWo.', '.oWWWWWWo.', '.oWrrrWWo.', '.oWWWWWWo.', 'oooooooooo', 'oWWWWWWWWo', 'oooooooooo'], { o: '#4a3018', W: '#f6ecc8', r: '#c8452f' }],
+    glass: [['..oooo....', '.oCCCCo...', 'oCCwwCCo..', 'oCwwCCCo..', 'oCCCCCCo..', '.oCCCCo...', '..oooohho.', '......ohho', '.......ohh'], { o: '#2e261e', C: '#bfe3f2', w: '#ffffff', h: '#8a5a30' }],
+    flag: [['oo..........', 'oYooooooo...', 'oYRRRRRRRRo.', 'oYRRRWWRRRo.', 'oYRRRRRRRRo.', 'oYooooooo...', 'oo..........', 'oo..........', 'oo..........'], { o: '#3a2616', Y: '#8a5a30', R: '#e0553f', W: '#ffe08a' }]
+  };
+  function icon(name, scale) { const d = IC[name]; return d ? mkCanvas(d[0], d[1], scale || 3) : null; }
+  function setIcon(el, name, scale) {
+    if (!el) return;
+    el.querySelectorAll('canvas').forEach(c => c.remove());
+    const c = icon(name, scale);
+    if (c) el.appendChild(c);
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function ensure59(st) {
+    if (!st) return;
+    if (!Array.isArray(st.reports59)) st.reports59 = [];
+    if (!st.reports59Init) {
+      st.reports59Init = 1;
+      (st.battleLogs || []).slice(0, REPORT_MAX).forEach(b => {
+        st.reports59.push({ id: 'old' + Math.random().toString(36).slice(2), win: !!b.win, at: Date.now(), place: b.title || '战场', x: null, y: null, dur: 0, armies: 2, kills: 0, deaths: b.lostTotal || 0, events: null, legacy: true });
+      });
+    }
+  }
+  function hqRegion() { const p = G.hqPos || { x: 0, y: 0 }; return v3RegionAt(p.x, p.y); }
+  function formCount(f) { return f ? ((f.front && f.front.count) || 0) + ((f.back && f.back.count) || 0) : 0; }
+  function armyLimit59() { try { return window.v56 && v56.armyLimit ? v56.armyLimit(G.buildings.hq || 1) : G.formations.length; } catch (e) { return G.formations.length; } }
+  function marchOf(i) {
+    const f = G.formations[i];
+    return (G.marches || []).find(m => m.owner === 'player' && (m.formIdx === i || (m.formIdx == null && m.formName === f.name)));
+  }
+  function formSpeed(i) {
+    const f = G.formations[i];
+    const ids = [];
+    ['front', 'back'].forEach(p => { if (f[p] && f[p].count > 0) ids.push(f[p].id); });
+    const spds = ids.map(id => (TROOPS[id] && TROOPS[id].spd) || 4);
+    const s = spds.length ? Math.min(...spds) : 4;
+    return Math.round(22 + s * 8);
+  }
+  function troopLvOf(id) { return (G.troopLv && G.troopLv[id]) || 1; }
+
+  function playerArmyInfo(i) {
+    const f = G.formations[i];
+    const m = marchOf(i);
+    const hq = hqRegion();
+    let loc, locName, status;
+    if (m) {
+      const tr = v3RegionAt(m.tx, m.ty);
+      loc = { rid: tr ? tr.id : null, x: m.tx, y: m.ty };
+      locName = '行军中';
+      status = '行军中';
+    } else if (f.station && G.map[f.station.y] && G.map[f.station.y][f.station.x] && G.map[f.station.y][f.station.x].owner === 'player') {
+      const sr = v3RegionAt(f.station.x, f.station.y);
+      loc = { rid: sr ? sr.id : null, x: f.station.x, y: f.station.y };
+      const t = G.map[f.station.y][f.station.x];
+      locName = (sr && sr === hq) ? '主城' : t.lv + '级' + TILE_TYPES[t.type].name;
+      status = '待机中';
+    } else {
+      f.station = null;
+      loc = { rid: hq ? hq.id : null, x: G.hqPos.x, y: G.hqPos.y };
+      locName = '主城';
+      status = '待机中';
+    }
+    return { idx: i, f, m, loc, locName, status };
+  }
+
+  function unitsOfFormation(f) {
+    const out = [];
+    ['front', 'back'].forEach(p => { const s = f[p]; if (s && s.count > 0) for (let k = 0; k < s.count; k++) out.push({ id: s.id, lv: troopLvOf(s.id) }); });
+    return out;
+  }
+  function unitsOfSquads(sq, lv) {
+    const out = [];
+    (sq || []).forEach(s => { for (let k = 0; k < (s.count || 0); k++) out.push({ id: s.id, lv: lv || 1 }); });
+    return out;
+  }
+  function unitHtml(u) {
+    return '<div class="v59-u" data-u="' + esc(u.id) + '"><span class="lv">' + u.lv + '</span><div class="hp"><i style="width:100%"></i></div></div>';
+  }
+  function spriteFill(root) {
+    root.querySelectorAll('.v59-u[data-u]').forEach(el => {
+      const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      try { x.drawImage(getTroopSprite(el.dataset.u, '#3f7fd0'), 0, 0, 32, 32); } catch (e) {}
+      el.insertBefore(c, el.querySelector('.hp'));
+    });
+  }
+  function armyCard(a, opts) {
+    opts = opts || {};
+    let h = '<div class="v59-army">';
+    h += '<div class="top"><span>' + esc(a.name) + (a.renameIdx != null ? ' <button class="v59-pen" onclick="v59Rename(' + a.renameIdx + ')">✏️</button>' : '') + '</span>';
+    if (opts.loc) h += '<span class="mid" onclick="v59Jump(' + a.loc.x + ',' + a.loc.y + ')">' + esc(a.locName) + '</span>';
+    if (opts.speed) h += '<span class="spd">' + a.speed + '格/小时</span>';
+    h += '</div><div class="v59-units">';
+    const us = a.units.slice(0, 9);
+    if (!us.length) h += '<span class="v59-st">（无士兵）</span>';
+    us.forEach(u => { h += unitHtml(u); });
+    h += '</div><div class="v59-st">' + esc(a.status) + '</div></div>';
+    return h;
+  }
+
+  let regionTarget = null;
+  let regionSide = 'def';
+  function currentRegion() {
+    if (!regionTarget) return null;
+    const r = v3RegionAt(regionTarget.x, regionTarget.y);
+    return { r, x: regionTarget.x, y: regionTarget.y, t: G.map[regionTarget.y][regionTarget.x] };
+  }
+  function inRegion(loc, cr) {
+    if (cr.r) return loc.rid === cr.r.id;
+    return loc.x === cr.x && loc.y === cr.y;
+  }
+  function regionArmies(cr) {
+    const anchor = cr.r ? v3Anchor(cr.r) : cr.t;
+    const owner = anchor.owner;
+    const defenders = [], attackers = [];
+    G.formations.forEach((f, i) => {
+      if (formCount(f) <= 0 && !marchOf(i)) return;
+      const info = playerArmyInfo(i);
+      const a = { name: f.name, renameIdx: i, units: unitsOfFormation(f), speed: formSpeed(i), status: info.status, loc: info.loc, locName: info.locName };
+      if (info.m) {
+        const tr = v3RegionAt(info.m.tx, info.m.ty);
+        const dest = { rid: tr ? tr.id : null, x: info.m.tx, y: info.m.ty };
+        if (inRegion(dest, cr)) attackers.push(a);
+      } else if (inRegion(info.loc, cr) && owner === 'player') defenders.push(a);
+    });
+    (G.marches || []).forEach(m => {
+      if (m.owner === 'player') return;
+      const tr = v3RegionAt(m.tx, m.ty);
+      const dest = { rid: tr ? tr.id : null, x: m.tx, y: m.ty };
+      if (inRegion(dest, cr)) attackers.push({ name: m.formName || '敌军', units: unitsOfSquads(m.squads, 1), speed: 40, status: '进攻中' });
+    });
+    if (owner !== 'player') {
+      const g = anchor.garrison && anchor.garrison.length ? anchor.garrison : (TILE_TYPES[anchor.type].passable ? makeWildGarrison(anchor.lv) : []);
+      if (g.length) {
+        const fac = owner ? FACTIONS.find(f => f.id === owner) : null;
+        defenders.push({ name: fac ? fac.name + '守军' : '守军', units: unitsOfSquads(g, Math.max(1, anchor.lv)), speed: 36, status: '驻守中' });
+      }
+    }
+    return { defenders, attackers, owner };
+  }
+
+  let mode = null;
+  let tab = 'all';
+  let terrFilter = 'home';
+  function mask() {
+    let m = document.getElementById('v59-mask');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'v59-mask';
+      (document.getElementById('app') || document.body).appendChild(m);
+      m.addEventListener('click', e => { if (e.target === m) v59Close(); });
+    }
+    return m;
+  }
+  window.v59Close = function () { const m = document.getElementById('v59-mask'); if (m) m.classList.remove('open'); mode = null; };
+
+  function renderRegion() {
+    ensure59(G);
+    const cr = currentRegion();
+    if (!cr) return '';
+    const { defenders, attackers } = regionArmies(cr);
+    const list = regionSide === 'def' ? defenders : attackers;
+    const isHq = cr.r && cr.r === hqRegion();
+    const cap = regionSide === 'def' ? Math.max(list.length, isHq ? armyLimit59() : 10) : Math.max(list.length, 10);
+    let h = '<div id="v59-wrap"><div id="v59-card">';
+    h += '<div id="v59-head">当前区域的军队<button id="v59-close" onclick="v59Close()">✕</button></div>';
+    h += '<div id="v59-body">';
+    h += '<div class="v59-row"><span class="t">' + (regionSide === 'def' ? '防守军队' : '进攻军队') + ' (' + list.length + '/' + cap + ')</span><span class="v59-icons"><button class="v59-ib" title="区域">🚩</button><button class="v59-ib" title="筛选">🎽</button><button class="v59-ib" title="刷新" onclick="v59Refresh()">🔄</button></span></div>';
+    if (!list.length) h += '<div class="v59-empty">' + (regionSide === 'def' ? '此区域暂无防守军队' : '此区域暂无进攻军队') + '</div>';
+    list.forEach(a => { h += armyCard(a, { speed: true }); });
+    h += '</div><div id="v59-foot"><button class="' + (regionSide === 'def' ? 'on' : '') + '" onclick="v59Side(\'def\')">防守方</button><button class="' + (regionSide === 'atk' ? 'on' : '') + '" onclick="v59Side(\'atk\')">进攻方</button></div>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function renderTabs() {
+    ensure59(G);
+    let h = '<div id="v59-wrap"><div id="v59-tabs">';
+    [['all', '所有军队'], ['terr', '领土'], ['rep', '战报']].forEach(([id, n]) => { h += '<button class="' + (tab === id ? 'on' : '') + '" onclick="v59Tab(\'' + id + '\')">' + n + '</button>'; });
+    h += '<button class="v59-tabclose" onclick="v59Close()">✕</button></div><div id="v59-card"><div id="v59-body" style="padding-top:10px">';
+    if (tab === 'all') h += allHtml();
+    else if (tab === 'terr') h += terrHtml();
+    else h += repHtml();
+    h += '</div>';
+    if (tab === 'terr') {
+      h += '<div id="v59-foot">';
+      [['home', '主页'], ['food', '粮食'], ['wood', '木头'], ['stone', '石头']].forEach(([id, n]) => { h += '<button class="' + (terrFilter === id ? 'on' : '') + '" onclick="v59Terr(\'' + id + '\')">' + n + '</button>'; });
+      h += '</div>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function allHtml() {
+    const owned = G.formations.filter(f => formCount(f) > 0).length;
+    let h = '<div class="v59-row"><span class="t">拥有军队(' + owned + '/' + armyLimit59() + ')</span><span class="v59-icons"><button class="v59-ib">🎽</button><button class="v59-ib" onclick="v59Refresh()">🔄</button></span></div>';
+    let any = false;
+    G.formations.forEach((f, i) => {
+      if (formCount(f) <= 0 && !marchOf(i)) return;
+      any = true;
+      const info = playerArmyInfo(i);
+      h += armyCard({ name: f.name, renameIdx: i, units: unitsOfFormation(f), status: info.status, loc: info.loc, locName: info.locName }, { loc: true });
+    });
+    if (!any) h += '<div class="v59-empty">暂无军队，去兵营招募士兵吧</div>';
+    return h;
+  }
+
+  function ownedRegions() {
+    const out = [];
+    if (G.regions) G.regions.forEach(r => { const a = v3Anchor(r); if (a.owner === 'player') out.push(a); });
+    else for (const row of G.map) for (const t of row) if (t.owner === 'player') out.push(t);
+    return out;
+  }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+  function seasonProtectLeft() {
+    let left = 0;
+    for (let i = G.seasonIdx; i < 2 && i < SEASONS.length; i++) left += i === G.seasonIdx ? Math.max(0, SEASONS[i].duration - G.seasonTime) : SEASONS[i].duration;
+    return left;
+  }
+  const LAND_RULES = [
+    { lv: 1, text: '(51~100: 每块+1积分)', cap: 150, pts: n => Math.max(0, Math.min(n, 100) - 50) * 1 },
+    { lv: 2, text: '(0~40: 每块+4积分)', cap: 240, pts: n => Math.min(n, 40) * 4 },
+    { lv: 3, text: '(0~30: 每块+6积分)', cap: 270, pts: n => Math.min(n, 30) * 6 },
+    { lv: 4, text: '(0~20: 每块+8积分)', cap: 240, pts: n => Math.min(n, 20) * 8 },
+    { lv: 5, text: '(0~10: 每块+10积分)', cap: 150, pts: n => Math.min(n, 10) * 10 }
+  ];
+  function terrHtml() {
+    const all = ownedRegions();
+    const match = t => {
+      if (terrFilter === 'home') return true;
+      const y = TILE_TYPES[t.type].yield || {};
+      const best = ['food', 'wood', 'stone'].sort((a, b) => (y[b] || 0) - (y[a] || 0))[0];
+      return best === terrFilter;
+    };
+    const list = all.filter(match);
+    const hq = G.map[G.hqPos.y][G.hqPos.x];
+    let prot = 0;
+    if (G.mode === 'protect' && G.seasonIdx < 2) prot = seasonProtectLeft();
+    prot = Math.max(prot, (hq.truceUntil || 0) - G.totalTime);
+    let h = '<div class="v59-terr-top"><span data-flag="1"></span><div><div class="big">领土数量: ' + list.length + '</div>';
+    h += '<div class="big" style="font-size:13px">主城免战 🛡️' + (prot > 0 ? fmtClock(prot) : '无') + '</div>';
+    h += '<div class="v59-warn">ⓘ 领土超过200时，主城免战时间将减少48小时；主城没有免战时，将失去保护模式</div></div></div>';
+    LAND_RULES.forEach(rule => {
+      const n = list.filter(t => t.lv === rule.lv).length;
+      h += '<div class="v59-land"><div class="l1"><span>' + rule.lv + '级土地数量: ' + n + '</span><span>已获得 🪙 ' + rule.pts(n) + '/' + rule.cap + '</span></div><div class="l2"><span>' + rule.text + '</span></div></div>';
+    });
+    return h;
+  }
+  function fmtStamp(ms) {
+    const d = new Date(ms);
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function repHtml() {
+    const reps = G.reports59 || [];
+    if (!reps.length) return '<div class="v59-empty">暂无战报。派兵攻打土地后，战报会出现在这里。</div>';
+    let h = '';
+    reps.forEach((r, i) => {
+      h += '<div class="v59-rep"><div class="rh"><span class="v59-tag ' + (r.win ? 'win' : 'lose') + '">' + (r.win ? '⚔ 胜利' : '✘ 失败') + '</span><span class="time">' + fmtStamp(r.at) + '</span></div>';
+      h += '<div class="ln" style="margin-top:4px">在' + esc(r.place) + (r.x != null ? '(' + r.x + ',' + r.y + ')' : '') + '发生战斗</div>';
+      h += '<div class="ln">战斗消耗时间: ' + fmtClock(r.dur) + '</div>';
+      h += '<div class="ln">共' + r.armies + '个军队参与战斗</div>';
+      h += '<div class="ln">击杀数量: ' + r.kills + '</div>';
+      h += '<div class="ln">阵亡数量: ' + r.deaths + '</div>';
+      h += '<div class="acts"><div class="r1"><button class="v59-ib" onclick="v59Like(' + i + ')">' + (r.liked ? '❤️' : '💬') + '</button><button class="v59-ib" onclick="v59Share(' + i + ')">📤</button></div>';
+      h += '<button class="v59-replay" ' + (r.events && r.events.length ? '' : 'disabled') + ' onclick="v59Replay(' + i + ')">回放</button></div></div>';
+    });
+    return h;
+  }
+
+  function render() {
+    const m = mask();
+    if (!mode) return;
+    m.innerHTML = mode === 'region' ? renderRegion() : renderTabs();
+    spriteFill(m);
+    m.querySelectorAll('[data-flag]').forEach(el => { const c = icon('flag', 4); if (c) el.appendChild(c); });
+    m.classList.add('open');
+  }
+  window.v59Refresh = render;
+  window.v59Side = function (s) { regionSide = s; render(); };
+  window.v59Tab = function (t) { tab = t; render(); };
+  window.v59Terr = function (t) { terrFilter = t; render(); };
+  window.v59OpenRegion = function (x, y) {
+    if (x == null) {
+      if (currentTab !== 'city' && selectedTile) { x = selectedTile.x; y = selectedTile.y; }
+      else { x = G.hqPos.x; y = G.hqPos.y; }
+    }
+    regionTarget = { x, y };
+    regionSide = 'def';
+    mode = 'region';
+    closeDrawer();
+    render();
+  };
+  window.v59OpenTabs = function (t) { tab = t || 'all'; mode = 'tabs'; closeDrawer(); render(); };
+  window.v59Jump = function (x, y) {
+    v59Close();
+    switchTab('map');
+    const wrap = document.getElementById('map-wrap');
+    const w = wrap.clientWidth || 390, h = wrap.clientHeight || 600;
+    cam.x = Math.round(w / 2 - (x + 0.5) * cam.tileSize);
+    cam.y = Math.round(h / 2 - (y + 0.5) * cam.tileSize);
+    selectedTile = { x, y };
+  };
+  window.v59Rename = function (i) {
+    const f = G.formations[i];
+    const n = prompt('给军队改名', f.name);
+    if (n && n.trim()) { f.name = n.trim().slice(0, 8); saveGame(); render(); }
+  };
+  window.v59Like = function (i) { const r = G.reports59[i]; if (r) { r.liked = !r.liked; saveGame(); render(); } };
+  window.v59Share = function (i) {
+    const r = G.reports59[i]; if (!r) return;
+    const txt = (r.win ? '胜利' : '失败') + ' 在' + r.place + '发生战斗 击杀' + r.kills + ' 阵亡' + r.deaths;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(txt); } catch (e) {}
+    showToast('已复制战报：' + txt);
+  };
+
+  let pending = null;
+  const oldSim = simulateBattle;
+  simulateBattle = function (L, R) {
+    const res = oldSim.apply(this, arguments);
+    pending = { res, L: (L || []).map(s => ({ id: s.id, count: s.count })), R: (R || []).map(s => ({ id: s.id, count: s.count })) };
+    return res;
+  };
+  function compactEvents(evs) {
+    return (evs || []).map(e => ({
+      type: e.type, actor: e.actor, target: e.target, dmg: e.dmg, isCrit: e.isCrit, isSkill: e.isSkill, ranged: e.ranged, cMult: e.cMult, fx: e.fx, text: e.text,
+      snap: (e.snap || []).map(u => ({ uid: u.uid, side: u.side, id: u.id, name: u.name, count: u.count, hp: u.hp, maxHp: u.maxHp, col: u.col, row: u.row, rage: u.rage, stun: u.stun, burn: u.burn, wildLv: u.wildLv, factionColor: u.factionColor }))
+    }));
+  }
+  const oldResolve = resolveMarchArrival;
+  resolveMarchArrival = function (march) {
+    pending = null;
+    const tx = march.tx, ty = march.ty;
+    const out = oldResolve.apply(this, arguments);
+    try {
+      if (pending && pending.res && pending.res.events) {
+        ensure59(G);
+        const r = v3RegionAt(tx, ty);
+        const t = r ? v3Anchor(r) : G.map[ty][tx];
+        const res = pending.res;
+        const lost = (res.survivorsL || []).reduce((s, u) => s + Math.max(0, u.init - u.rem), 0);
+        const armies = pending.L.filter(s => s.count > 0).length + pending.R.filter(s => s.count > 0).length;
+        const summary = (G.battleLogs && G.battleLogs[0]) || {};
+        G.reports59.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          win: !!res.win, at: Date.now(),
+          place: t.lv + '级' + TILE_TYPES[t.type].name, x: r ? r.ax : tx, y: r ? r.ay : ty,
+          dur: Math.round(res.events.length * 0.42 * 10) / 10,
+          armies: Math.max(1, armies), kills: res.killedR || 0, deaths: lost,
+          side: march.owner === 'player' ? 'atk' : 'def',
+          loot: summary.loot || null, wounded: summary.woundedTotal || 0,
+          events: compactEvents(res.events),
+          formName: march.formName || null
+        });
+        if (G.reports59.length > REPORT_MAX) G.reports59.length = REPORT_MAX;
+        if (march.owner === 'player' && res.win) {
+          const idx = march.formIdx != null ? march.formIdx : G.formations.findIndex(f => f.name === march.formName);
+          if (idx >= 0 && G.formations[idx]) G.formations[idx].station = { x: r ? r.ax : tx, y: r ? r.ay : ty };
+        }
+        saveGame();
+      }
+    } catch (e) { console.warn('report', e); }
+    pending = null;
+    return out;
+  };
+
+  const oldLaunch = launchPlayerMarch;
+  launchPlayerMarch = function (tx, ty, formIdx) {
+    const n = G.marches.length;
+    const out = oldLaunch.apply(this, arguments);
+    if (G.marches.length > n) {
+      const m = G.marches[G.marches.length - 1];
+      if (m.owner === 'player') { m.formIdx = formIdx; if (G.formations[formIdx]) G.formations[formIdx].station = null; }
+    }
+    return out;
+  };
+
+  window.v59Replay = function (i) {
+    const r = G.reports59[i];
+    if (!r || !r.events || !r.events.length) return showToast('这条旧战报没有保存战斗过程，无法回放');
+    v59Close();
+    const summary = { title: '回放 · 在' + r.place + '(' + r.x + ',' + r.y + ')', win: r.win, lostTotal: r.deaths, woundedTotal: r.wounded || 0, loot: r.loot || { food: 0, wood: 0, stone: 0, iron: 0, books: 0 } };
+    openBattleModal({ events: r.events, win: r.win }, summary);
+    document.getElementById('battle-modal').classList.add('v59-replay-mode');
+    if (battleAnim) battleAnim.replay = true;
+  };
+  const oldFinish = finishBattleModal;
+  finishBattleModal = function () {
+    const wasReplay = battleAnim && battleAnim.replay;
+    oldFinish.apply(this, arguments);
+    if (wasReplay) {
+      const box = document.getElementById('bm-result');
+      box.innerHTML = '<div class="card" style="margin-top:8px"><div style="font-weight:800">' + (battleAnim.summary.win ? '🏆 回放结束：胜利' : '💀 回放结束：失败') + '</div><div class="card-sub">阵亡 ' + battleAnim.summary.lostTotal + '</div></div>';
+    }
+  };
+
+  function hudLayout() {
+    const hud = document.getElementById('hud2');
+    if (!hud || hud.dataset.v59) return;
+    hud.dataset.v59 = '1';
+    const left = document.getElementById('h2-left');
+    if (left) {
+      const chips = left.querySelectorAll('.lcount');
+      ['book', 'iron', 'scroll', 'glass'].forEach((n, i) => { if (chips[i]) { const cv = chips[i].querySelector('canvas'); if (cv) cv.remove(); chips[i].insertBefore(icon(n, 2), chips[i].firstChild); } });
+    }
+    const rail = hud.querySelectorAll('#h2-rail .rail-btn');
+    if (rail[0]) setIcon(rail[0], 'grid', 3);
+    if (rail[2]) setIcon(rail[2], 'quest', 3);
+    if (rail[3]) setIcon(rail[3], 'medal', 3);
+    if (rail[4]) setIcon(rail[4], 'trophy', 3);
+    const evs = hud.querySelectorAll('#h2-events .ev-ic');
+    if (evs[0]) setIcon(evs[0], 'pouch', 4);
+    if (evs[1]) setIcon(evs[1], 'jar', 4);
+
+    const rounds = hud.querySelectorAll('.cream-round');
+    const chat = rounds[0], city = rounds[2];
+    if (city) { setIcon(city, 'house', 3); city.onclick = function () { switchTab('city'); }; city.title = '进入主城'; }
+    if (chat) { setIcon(chat, 'chat', 3); chat.onclick = function () { v59OpenRegion(); }; chat.title = '当前区域的军队'; }
+    if (!hud.querySelector('.v59-back')) {
+      const b = document.createElement('div');
+      b.className = 'cream-round tap v59-back';
+      b.title = '回到主城';
+      b.onclick = function () { switchTab('map'); centerOnHQ(); };
+      b.appendChild(icon('back', 3));
+      hud.appendChild(b);
+    }
+    const sq = hud.querySelectorAll('#h2-bottom-mid .cream-sq');
+    if (sq[0]) setIcon(sq[0], 'bag', 3);
+    if (sq[1]) setIcon(sq[1], 'chest', 3);
+    if (sq[2]) { setIcon(sq[2], 'mail', 3); sq[2].onclick = function () { v59OpenTabs('rep'); }; sq[2].title = '战报'; }
+    const mid = document.getElementById('h2-bottom-mid');
+    if (mid && !mid.querySelector('.v59-army-btn')) {
+      const b = document.createElement('button');
+      b.className = 'v59-army-btn tap';
+      b.title = '所有军队';
+      b.onclick = function () { v59OpenTabs('all'); };
+      b.appendChild(icon('army', 3));
+      mid.appendChild(b);
+    }
+  }
+
+  const oldSeason = renderSeasonPanel;
+  renderSeasonPanel = function () {
+    oldSeason.apply(this, arguments);
+    const el = document.getElementById('panel-season');
+    if (!el) return;
+    el.querySelectorAll('.section-h').forEach(h => {
+      if (h.textContent.includes('最近战报')) { const card = h.nextElementSibling; h.remove(); if (card) card.remove(); }
+    });
+  };
+
+  const oldDrawer = openTileDrawer;
+  openTileDrawer = function (x, y) {
+    const out = oldDrawer.apply(this, arguments);
+    const d = document.getElementById('tile-drawer');
+    if (d && !d.querySelector('.v59-drawer-btn')) {
+      const b = document.createElement('button');
+      b.className = 'v59-drawer-btn';
+      b.textContent = '⚔ 当前区域的军队';
+      b.onclick = function () { v59OpenRegion(x, y); };
+      d.appendChild(b);
+    }
+    return out;
+  };
+
+  const oldCity = renderCityPanel;
+  renderCityPanel = function () {
+    oldCity.apply(this, arguments);
+    const cb = document.getElementById('city-bottom');
+    if (cb && !cb.querySelector('.v59-city-army')) {
+      const spacer = cb.lastElementChild;
+      const b = document.createElement('button');
+      b.className = 'v59-city-army tap';
+      b.title = '当前区域的军队';
+      b.onclick = function () { v59OpenRegion(G.hqPos.x, G.hqPos.y); };
+      b.appendChild(icon('army', 3));
+      if (spacer && spacer !== cb.firstElementChild && !spacer.classList.contains('mid')) spacer.replaceWith(b);
+      else cb.appendChild(b);
+    }
+  };
+
+  openLogs = function () { v59OpenTabs('rep'); };
+
+  const oldLoad = loadGame;
+  loadGame = function () { const st = oldLoad.apply(this, arguments); ensure59(st); return st; };
+
+  window.addEventListener('DOMContentLoaded', function () {
+    if (G) ensure59(G);
+    hudLayout();
+    const ft = document.querySelector('#v53-footer span');
+    if (ft) ft.textContent = 'v5.9';
+  });
+  setTimeout(function () { if (G) ensure59(G); hudLayout(); }, 0);
+})();
 </script>
 </body>
 </html>
