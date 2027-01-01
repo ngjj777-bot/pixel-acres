@@ -662,7 +662,7 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 <div id="v53-center" aria-label="正在加载"></div>
 <div id="v53-loading" hidden></div>
 <button id="v53-music" class="v53-music-hint" type="button">🔊 点击开启音乐</button>
-<footer id="v53-footer"><span>v5.11</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
+<footer id="v53-footer"><span>v5.12</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
 <div id="v53-dialog" hidden><div id="v53-dialog-box" role="dialog" aria-modal="true" aria-labelledby="v53-dialog-title"><h2 id="v53-dialog-title"></h2><div id="v53-dialog-body"></div><button type="button" id="v53-dialog-close">知道了</button></div></div>
 </div>
 <script>
@@ -936,7 +936,7 @@ const POLICIES = [
 const TECHS = [
   { id: 't_mil_atk', branch: '军事', name: '锋锐锻造', maxLv: 5, baseBooks: 8, baseIron: 10, desc: '全军攻击 +6%/级' },
   { id: 't_mil_hp', branch: '军事', name: '札甲工艺', maxLv: 5, baseBooks: 8, baseIron: 10, desc: '全军生命 +7%/级' },
-  { id: 't_mil_cap', branch: '军事', name: '点将扩编', maxLv: 4, baseBooks: 12, baseIron: 12, desc: '单队带兵上限 +4/级' },
+  { id: 't_mil_cap', branch: '军事', name: '点将整军', maxLv: 4, baseBooks: 12, baseIron: 12, desc: '全军攻击和生命 +2%/级' },
   { id: 't_mil_rage', branch: '军事', name: '战鼓催征', maxLv: 3, baseBooks: 16, baseIron: 15, desc: '开场概率全军+1怒/级' },
   { id: 't_eco_prod', branch: '内政', name: '深耕细作', maxLv: 5, baseBooks: 7, baseIron: 6, desc: '全资源产出 +12%/级' },
   { id: 't_eco_med', branch: '内政', name: '岐黄仁术', maxLv: 4, baseBooks: 8, baseIron: 6, desc: '医馆伤兵救治率 +8%/级' },
@@ -1380,8 +1380,12 @@ function getLandCap() {
   return 10 + (G.buildings.hq - 1) * 8 + (G.techs.t_str_land || 0) * 8 + getPolicyVal('landCap') + (G.meta.talents.m_land || 0) * 5;
 }
 
+function armyCapacity512(lv) {
+  const caps = [3,3,4,4,5,6,7,7,8,9,9,9,9,9,9,9,9,9,9,9];
+  return caps[Math.max(1, Math.min(20, Math.floor(lv || 1))) - 1];
+}
 function getFormationCap() {
-  return 10 + (G.buildings.barracks - 1) * 5 + (G.buildings.hq - 1) * 2 + (G.techs.t_mil_cap || 0) * 4;
+  return armyCapacity512((G.buildings && G.buildings.hq) || 1);
 }
 
 function getProdPerMin() {
@@ -1459,11 +1463,11 @@ function spawnSummerRuins() {
   spots.forEach(p => {
     const t = G.map[p.y][p.x];
     if (!t.building) {
-      t.type = 'ruin'; t.lv = 6; t.owner = null; t.hasChest = true;
-      t.garrison = makeWildGarrison(6);
+      t.type = 'ruin'; t.lv = 5; t.owner = null; t.hasChest = true;
+      t.garrison = makeWildGarrison(5);
     }
   });
-  showToast('☀️ 夏季来临！4 座【6级神秘遗迹】已现世！');
+  showToast('☀️ 夏季来临！4 座【5级神秘遗迹】已现世！');
 }
 
 function checkPolicyMilestone() {
@@ -1633,6 +1637,7 @@ function tickGame(realDt) {
   // Marches
   for (let i = G.marches.length - 1; i >= 0; i--) {
     const m = G.marches[i];
+    if (m.owner === 'player' && m.fighting) { m.progress = 1; continue; }
     m.progress += dt / m.duration;
     // Leave pixel footprints
     const cx = m.ox + (m.tx - m.ox) * Math.min(1, m.progress);
@@ -1733,18 +1738,39 @@ function simulateBattle(leftSquads, rightSquads, heroId, opts = {}) {
   const R = buildCombatants(rightSquads, 'R', null, false, false, false);
   const all = [...L, ...R];
   const events = [];
-  const snapshot = () => all.map(u => ({
+  const snapshot = () => all.filter(u => !u.hiddenJoin).map(u => ({
+    armyKey: u.armyKey, armyName: u.armyName,
     uid: u.uid, side: u.side, id: u.id, name: u.name, fam: u.fam,
     count: u.count, initCount: u.initCount, hp: u.hp, maxHp: u.maxHp,
     col: u.col, row: u.row, rage: u.rage, shield: u.shield, stun: u.stun, burn: u.burn,
     wildLv: u.wildLv, factionColor: u.factionColor, isSummon: u.isSummon, heroId: u.hero ? u.hero.id : null
   }));
 
+  const waitingJoins = new Map();
+  all.forEach(u => {
+    if (u.joinTurn > 1) {
+      waitingJoins.set(u.uid, { hp: u.hp, count: u.count });
+      u.hiddenJoin = true; u.hp = 0; u.count = 0;
+    }
+  });
+  function joinReinforcements(turn, force) {
+    const joined = new Set();
+    all.forEach(u => {
+      if (u.hiddenJoin && (force || turn >= u.joinTurn)) {
+        const w = waitingJoins.get(u.uid);
+        u.hp = w.hp; u.count = w.count; u.hiddenJoin = false;
+        joined.add(u.armyName || '援军');
+      }
+    });
+    joined.forEach(name => events.push({ type: 'join', snap: snapshot(), text: '🚩 ' + name + ' 作为援军加入战场！' }));
+  }
   events.push({ type: 'start', snap: snapshot(), text: '⚔️ 两军阵前对峙，回合制自动战开始！' });
 
   for (let turn = 1; turn <= 18; turn++) {
+    joinReinforcements(turn, false);
     const aliveL = all.filter(u => u.side === 'L' && u.count > 0);
     const aliveR = all.filter(u => u.side === 'R' && u.count > 0);
+    if ((!aliveL.length || !aliveR.length) && aliveR.length && all.some(u => u.hiddenJoin && u.side === 'L')) continue;
     if (!aliveL.length || !aliveR.length) break;
 
     const order = [...aliveL, ...aliveR].sort((a, b) => b.spd - a.spd);
@@ -1872,6 +1898,12 @@ function simulateBattle(leftSquads, rightSquads, heroId, opts = {}) {
     }
   }
 
+  all.forEach(u => {
+    if (u.hiddenJoin) {
+      const w = waitingJoins.get(u.uid);
+      u.hp = w.hp; u.count = w.count; u.hiddenJoin = false;
+    }
+  });
   const finalL = L.filter(u => !u.isSummon);
   const finalR = R.filter(u => !u.isSummon);
   const win = finalL.some(u => u.count > 0) && !finalR.some(u => u.count > 0);
@@ -1880,7 +1912,7 @@ function simulateBattle(leftSquads, rightSquads, heroId, opts = {}) {
   const lossRatio = initL > 0 ? (initL - remL) / initL : 1;
 
   events.push({ type: 'end', win, snap: snapshot(), text: win ? '🏆 我军大获全胜！' : '💀 我军战败撤退…' });
-  return { win, lossRatio, events, survivorsL: finalL.map(u => ({ id: u.id, init: u.initCount, rem: u.count })), killedR: finalR.reduce((s, u) => s + (u.initCount - u.count), 0) };
+  return { win, lossRatio, events, survivorsL: finalL.map(u => ({ id: u.id, init: u.initCount, rem: u.count, formIdx: u.formIdx, slot: u.slot })), killedR: finalR.reduce((s, u) => s + (u.initCount - u.count), 0) };
 }
 
 function applyDmg(u, dmg) {
@@ -1982,8 +2014,9 @@ function resolveMarchArrival(march) {
     // AI attacking player border tile!
     if (tile.owner !== 'player') return;
     // Defend with up to 40% of reserve troops + tower bonus
-    const defSquads = [];
-    TROOP_LIST.forEach(t => {
+    const defSquads = window.v512PlayerDefense ? window.v512PlayerDefense(tile) : [];
+    const stationedDefense = defSquads.length > 0;
+    (stationedDefense ? [] : TROOP_LIST).forEach(t => {
       const avail = G.troops[t.id] || 0;
       if (avail > 0 && defSquads.length < 2) defSquads.push({ id: t.id, count: Math.max(1, Math.min(8, Math.ceil(avail * 0.35))) });
     });
@@ -1996,6 +2029,7 @@ function resolveMarchArrival(march) {
     }
     const res = simulateBattle(defSquads, march.squads, G.formations[0].heroId, { isDefense: true, tileHasTower: tile.building === 'tower' });
     res.survivorsL.forEach(s => { G.troops[s.id] = Math.max(0, (G.troops[s.id] || 0) - (s.init - s.rem)); });
+    if (stationedDefense && window.v512ApplyDefenseLoss) window.v512ApplyDefenseLoss(res);
     if (res.win) {
       G.stats.wins++;
       tile.truceUntil = G.totalTime + 30;
@@ -2109,7 +2143,7 @@ function drawBattleFrame(snap, ev) {
     const cy = 14 + (u.row + 0.5) * cellH;
     posMap[u.uid] = { x: cx, y: cy };
 
-    const spr = u.wildLv ? getWildSprite(u.wildLv) : getTroopSprite(u.id, u.factionColor);
+    const spr = u.wildLv ? getWildSprite(u.wildLv, u.isSummon ? null : u.name) : getTroopSprite(u.id, u.factionColor);
     ctx.save();
     if (u.side === 'R') {
       ctx.translate(cx, cy); ctx.scale(-1, 1);
@@ -2525,19 +2559,13 @@ function openTileDrawer(x, y) {
     if (!adj) {
       html += `<div class="card-sub" style="color:var(--red);margin-top:6px;">⚠️ 需先占领上下左右相邻的地块，方可派兵攻打。</div>`;
     } else {
-      // Formation picker + live Battle Prediction!
-      const pred = predictBattle(t, drawerFormIdx);
-      html += `<div class="sub-tabs" style="margin-top:8px;">`;
-      G.formations.forEach((f, idx) => {
-        const cnt = Math.min(f.front.count, G.troops[f.front.id]||0) + Math.min(f.back.count, G.troops[f.back.id]||0);
-        html += `<div class="sub-tab ${drawerFormIdx===idx?'active':''}" onclick="drawerFormIdx=${idx};openTileDrawer(${x},${y})">${f.name}(${cnt}兵)</div>`;
-      });
-      html += `</div>`;
-      html += `<div class="pred-box"><span>战果预测（出兵前参考）</span><span class="tag ${pred.cls}">${pred.label}</span></div>`;
-      html += `<button class="btn" style="width:100%" onclick="launchPlayerMarch(${x},${y},${drawerFormIdx})">⚔️ 派出【${G.formations[drawerFormIdx].name}】攻打此地</button>`;
+      html += window.v512DrawerHtml(x, y, 'attack');
     }
   }
 
+  if (td.passable && t.owner === 'player' && window.v512DrawerHtml) {
+    html += window.v512DrawerHtml(x, y, 'move');
+  }
   drawer.innerHTML = html;
   drawer.classList.add('open');
 }
@@ -2730,6 +2758,7 @@ function recruitTroop(id, qty) {
 
 function adjForm(idx, slot, delta) {
   const f = G.formations[idx];
+  if (delta > 0 && (idx >= window.v56.armyLimit(G.buildings.hq || 1) || f.front.count + f.back.count >= getFormationCap())) return showToast('每支军队当前最多' + getFormationCap() + '名士兵，升级主城可增加容量');
   const cap = getFormationCap();
   const other = slot === 'front' ? f.back.count : f.front.count;
   const next = Math.max(0, Math.min(cap - other, f[slot].count + delta));
@@ -4128,11 +4157,11 @@ spawnSummerRuins = function () {
     if (!r) return;
     const a = v3Anchor(r);
     if (v3BuildingCell(r)) return;
-    a.type = 'ruin'; a.lv = 6; a.owner = null; a.hasChest = true; a.garrison = makeWildGarrison(6);
+    a.type = 'ruin'; a.lv = 5; a.owner = null; a.hasChest = true; a.garrison = makeWildGarrison(5);
     r.cells.forEach(([x, y]) => { G.map[y][x].type = 'ruin'; });
     v3Sync(r);
   });
-  showToast('☀️ 夏季来临！4 座【6级神秘遗迹】已现世！');
+  showToast('☀️ 夏季来临！4 座【5级神秘遗迹】已现世！');
 };
 
 // building on owned region: put on anchor
@@ -5194,7 +5223,7 @@ function v4ThinLakes() {
 
 const V4_EXTRA = {
   warehouse: { id: 'warehouse', name: '仓库', maxLv: 5, desc: '提高资源储存，减少被掠夺的损失', baseCost: { wood: 30, stone: 30 } },
-  altar: { id: 'altar', name: '点将台', maxLv: 5, desc: '点将台：提升武将带兵上限', baseCost: { wood: 35, stone: 25, food: 20 } },
+  altar: { id: 'altar', name: '点将台', maxLv: 5, desc: '点将台：供奉武将画像，提升军队能力', baseCost: { wood: 35, stone: 25, food: 20 } },
   watch: { id: 'watch', name: '哨塔', maxLv: 5, desc: '哨塔：提前发现来犯敌军', baseCost: { wood: 30, stone: 40 } },
   market: { id: 'market', name: '市集', maxLv: 5, desc: '市集：资源交易更划算', baseCost: { wood: 35, stone: 20 } },
   wall: { id: 'wall', name: '城墙', maxLv: 8, desc: '城墙：提高守城防御', baseCost: { wood: 25, stone: 45 } },
@@ -7111,7 +7140,9 @@ currentQuest = function () {
       const show = near ? v2hash(x, y, 55) < .30 : v2hash(x, y, 56) < .05;
       if (!show) continue;
       const deer = a.lv >= 3 && v2hash(x, y, 57) < .4;
-      const spr = deer ? v2spr('deer', DEER, DEER_PAL, 1) : v2spr('boar', BOAR, BOAR_PAL, 1);
+      const wild = a.garrison && a.garrison.find(g => g && g.wildName);
+      const exact = wild && window.v512Sprite && window.v512Sprite(wild.wildName, a.lv);
+      const spr = exact || (deer ? v2spr('deer', DEER, DEER_PAL, 1) : v2spr('boar', BOAR, BOAR_PAL, 1));
       fit(spr, x, y, S * .43, v2hash(x, y, 58) < .5);
     }
   };
@@ -7344,7 +7375,7 @@ currentQuest = function () {
     return f ? ((f.front && f.front.count) || 0) + ((f.back && f.back.count) || 0) : 0;
   }
   function capOf(st) {
-    return 10 + (((st.buildings && st.buildings.barracks) || 1) - 1) * 5 + (((st.buildings && st.buildings.hq) || 1) - 1) * 2 + (((st.techs && st.techs.t_mil_cap) || 0) * 4);
+    return armyCapacity512((st.buildings && st.buildings.hq) || 1);
   }
   function placeSoldier(st, f, id) {
     if (!f || !TROOPS[id]) return 'missing';
@@ -7378,7 +7409,7 @@ currentQuest = function () {
     if (reason === 'full') {
       const n = formCount(f), cap = capOf(G);
       const pending = G.v56.recruitQ.filter(j => (j.form || 0) === idx).length;
-      if (n >= cap) return f.name + '已满（' + n + '/' + cap + '），请选择其他军队或升级兵营、主城';
+      if (n >= cap) return f.name + '已满（' + n + '/' + cap + '），请选择其他军队或升级主城';
       return f.name + '的剩余空位已被招募队列占满（现有 ' + n + '/' + cap + '，招募中 ' + pending + '），请选择其他军队';
     }
     if (reason === 'types') return f.name + '最多只能编入2种兵种（含招募中），请选择其他军队招募' + (TROOPS[id] ? TROOPS[id].name : '');
@@ -7430,8 +7461,8 @@ currentQuest = function () {
   function hqLv() { return Math.max(1, G.buildings.hq || 1); }
   function bLv(id) { return G.buildings[id] || 0; }
 
-  function armyLimit(lv) { return Math.min(12, 3 + Math.floor((Math.max(1, lv) - 1) / 2)); }
-  function armyCap(lv) { return 10 + (bLv('barracks') - 1) * 5 + (lv - 1) * 2 + (G.techs.t_mil_cap || 0) * 4; }
+  function armyLimit(lv) { return Math.min(11, 3 + Math.floor((Math.max(1, lv) - 1) / 2)); }
+  function armyCap(lv) { return armyCapacity512(lv); }
   function policySlots(lv) { const n = Math.min(5, Math.max(1, lv)); return lv >= 20 ? 6 : n; }
   function landNeed(nextLv) {
     if (nextLv <= 5) return Math.max(3, (nextLv - 1) * 3);
@@ -7469,6 +7500,7 @@ currentQuest = function () {
   }
 
   function syncArmies() {
+    if (G && G.v512 && window.v512Sync) window.v512Sync(G);
     const want = armyLimit(hqLv());
     if (!G.formations) G.formations = [];
     while (G.formations.length < want) {
@@ -7656,10 +7688,10 @@ currentQuest = function () {
     let rows = [];
     let chip = '';
     if (id === 'hq') {
-      desc = '提升主城等级将提高所有建筑等级上限，并可拥有更多军队以及解锁更多政策槽位。';
+      desc = '提升主城等级将提高所有建筑等级上限，并增加军队数量（最高11支）和每支军队容量（最高9人），同时解锁政策槽位。';
       rows = [
-        ['军队上限', armyLimit(lv), armyLimit(lv + 1)],
-        ['军队容量', armyCap(lv), armyCap(lv + 1)],
+        ['军队上限', armyLimit(lv) + '/11', armyLimit(lv + 1) + '/11'],
+        ['军队容量', armyCap(lv) + '/9', armyCap(lv + 1) + '/9'],
         ['政策槽位', policySlots(lv), policySlots(lv + 1)],
       ];
       const mile = lv < 5 ? lv + 1 : lv < 20 ? 20 : 0;
@@ -7876,7 +7908,7 @@ currentQuest = function () {
     let h = '<div class="v56-label">选择军队 <span class="v56-mini">' + forms.length + '/' + armyLimit(hqLv()) + '</span></div><div class="v56-forms">';
     forms.forEach((f, i) => {
       const n = (f.front.count || 0) + (f.back.count || 0);
-      h += '<div class="v56-form ' + (i === pickForm ? 'on' : '') + '" onclick="v56PickForm(' + i + ')">' + esc(f.name) + '<br>' + n + '</div>';
+      h += '<div class="v56-form ' + (i === pickForm ? 'on' : '') + '" onclick="v56PickForm(' + i + ')">' + esc(f.name) + '<br>' + n + '/' + getFormationCap() + '</div>';
     });
     h += '</div><div class="v56-units">';
     const f = forms[pickForm];
@@ -7884,7 +7916,7 @@ currentQuest = function () {
     const cap = getFormationCap();
     const unitIds = [];
     if (f) ['front','back'].forEach(p => { for (let k = 0; k < ((f[p] && f[p].count) || 0); k++) unitIds.push(f[p].id); });
-    for (let i = 0; i < Math.min(cap, Math.max(12, Math.min(unitIds.length, 60))); i++) {
+    for (let i = 0; i < Math.max(cap, unitIds.length); i++) {
       h += '<div class="v56-u" data-u="' + (unitIds[i] || '') + '">' + (unitIds[i] ? '' : '·') + '</div>';
     }
     h += '</div>';
@@ -7955,7 +7987,7 @@ currentQuest = function () {
     h += '<div class="v56-time">◷ ' + fmtTime(recruitTime()) + '</div>';
     const problem = projectedForm(pickForm, pickTroop);
     if (problem) h += '<div class="v56-cond bad">' + esc(recruitProblem(pickForm, pickTroop, problem)) + '</div>';
-    h += '<button class="v56-btn" ' + (q.length >= 6 || !troopOpen(pickTroop) ? 'disabled' : '') + ' onclick="v56Recruit()">招募</button>';
+    h += '<button class="v56-btn" ' + (q.length >= 6 || !troopOpen(pickTroop) || problem ? 'disabled' : '') + ' onclick="v56Recruit()">招募</button>';
     h += '<div class="v56-label">招募队列（' + q.length + '/6）</div><div class="v56-q">';
     for (let i = 0; i < 6; i++) {
       const j = q[i];
@@ -8272,6 +8304,7 @@ currentQuest = function () {
     if (G.v56.recruitQ.length >= 6) return showToast('招募队列已满');
     if (!troopOpen(pickTroop)) return showToast('尚未解锁');
     syncArmies();
+    if (pickForm >= armyLimit(hqLv())) return showToast('该军队超出主城允许的军队上限，无法继续招募');
     const problem = projectedForm(pickForm, pickTroop);
     if (problem) return showToast(recruitProblem(pickForm, pickTroop, problem));
     const cost = getRecruitCost(pickTroop, 1);
@@ -8328,7 +8361,8 @@ currentQuest = function () {
     let added = 0, reason = '';
     const left = [];
     for (const r of G.v56.reserve) {
-      const err = placeSoldier(G, f, r.id);
+      const err = pickForm >= armyLimit(hqLv()) ? 'full' : projectedForm(pickForm, r.id);
+      if (!err) placeSoldier(G, f, r.id);
       if (!err) added++;
       else { left.push(r); if (!reason) reason = recruitProblem(pickForm, r.id, err); }
     }
@@ -8741,7 +8775,7 @@ currentQuest = function () {
     ['front', 'back'].forEach(p => { if (f[p] && f[p].count > 0) ids.push(f[p].id); });
     const spds = ids.map(id => (TROOPS[id] && TROOPS[id].spd) || 4);
     const s = spds.length ? Math.min(...spds) : 4;
-    return Math.round(22 + s * 8);
+    return window.v512 ? window.v512.speed(i) : Math.round(22 + s * 8);
   }
   function troopLvOf(id) { return (G.troopLv && G.troopLv[id]) || 1; }
 
@@ -8753,9 +8787,9 @@ currentQuest = function () {
     if (m) {
       const tr = v3RegionAt(m.tx, m.ty);
       loc = { rid: tr ? tr.id : null, x: m.tx, y: m.ty };
-      locName = '行军中';
-      status = '行军中';
-    } else if (f.station && G.map[f.station.y] && G.map[f.station.y][f.station.x] && G.map[f.station.y][f.station.x].owner === 'player') {
+      locName = m.fighting ? '战斗中' : '行军中';
+      status = window.v512 ? window.v512.status(m) : '行军中';
+    } else if (f.station && G.map[f.station.y] && G.map[f.station.y][f.station.x]) {
       const sr = v3RegionAt(f.station.x, f.station.y);
       loc = { rid: sr ? sr.id : null, x: f.station.x, y: f.station.y };
       const t = G.map[f.station.y][f.station.x];
@@ -8777,17 +8811,17 @@ currentQuest = function () {
   }
   function unitsOfSquads(sq, lv) {
     const out = [];
-    (sq || []).forEach(s => { for (let k = 0; k < (s.count || 0); k++) out.push({ id: s.id, lv: lv || 1 }); });
+    (sq || []).forEach(s => { for (let k = 0; k < (s.count || 0); k++) out.push({ id: s.id, lv: lv || 1, wildName: s.wildName || '' }); });
     return out;
   }
   function unitHtml(u) {
-    return '<div class="v59-u" data-u="' + esc(u.id) + '"><span class="lv">' + u.lv + '</span><div class="hp"><i style="width:100%"></i></div></div>';
+    return '<div class="v59-u" data-u="' + esc(u.id) + '" data-wild="' + esc(u.wildName || '') + '" data-lv="' + u.lv + '"><span class="lv">' + u.lv + '</span><div class="hp"><i style="width:100%"></i></div></div>';
   }
   function spriteFill(root) {
     root.querySelectorAll('.v59-u[data-u]').forEach(el => {
       const c = document.createElement('canvas'); c.width = 32; c.height = 32;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-      try { x.drawImage(getTroopSprite(el.dataset.u, '#3f7fd0'), 0, 0, 32, 32); } catch (e) {}
+      try { x.drawImage((window.v512Sprite && window.v512Sprite(el.dataset.wild, Number(el.dataset.lv))) || getTroopSprite(el.dataset.u, '#3f7fd0'), 0, 0, 32, 32); } catch (e) {}
       el.insertBefore(c, el.querySelector('.hp'));
     });
   }
@@ -8801,7 +8835,15 @@ currentQuest = function () {
     const us = a.units.slice(0, 9);
     if (!us.length) h += '<span class="v59-st">（无士兵）</span>';
     us.forEach(u => { h += unitHtml(u); });
-    h += '</div><div class="v59-st">' + esc(a.status) + '</div></div>';
+    const suffix = ' · ' + a.units.length + (a.renameIdx != null ? '/' + getFormationCap() : '') + '人';
+    h += '</div><div class="v59-st"' + (a.renameIdx != null && window.v512 && window.v512.busy(a.renameIdx) ? ' data-m512-status="' + a.renameIdx + '" data-suffix="' + esc(suffix) + '"' : '') + '>' + esc(a.status) + suffix + '</div>';
+    if (a.renameIdx != null && window.v512 && !window.v512.busy(a.renameIdx) && a.units.length) {
+      const pos = window.v512.loc(a.renameIdx);
+      h += '<div class="m512-cardbtns"><button onclick="v512ChooseMove(' + a.renameIdx + ')">调动</button>';
+      if (pos.x !== G.hqPos.x || pos.y !== G.hqPos.y) h += '<button onclick="v512Return(' + a.renameIdx + ')">返回主城</button>';
+      h += '</div>';
+    }
+    h += '</div>';
     return h;
   }
 
@@ -8840,7 +8882,13 @@ currentQuest = function () {
       const g = anchor.garrison && anchor.garrison.length ? anchor.garrison : (TILE_TYPES[anchor.type].passable ? makeWildGarrison(anchor.lv) : []);
       if (g.length) {
         const fac = owner ? FACTIONS.find(f => f.id === owner) : null;
-        defenders.push({ name: fac ? fac.name + '守军' : '守军', units: unitsOfSquads(g, Math.max(1, anchor.lv)), speed: 36, status: '驻守中' });
+        const groups = new Map();
+        (window.v512 ? window.v512.defenderSquads(g) : g).forEach((sq, k) => {
+          const key = sq.armyKey || String(k);
+          if (!groups.has(key)) groups.set(key, { name: (fac ? fac.name + '守军' + (groups.size + 1) : (sq.armyName || '守军')), units: [], speed: 36, status: '驻守中' });
+          groups.get(key).units.push(...unitsOfSquads([sq], Math.max(1, anchor.lv)));
+        });
+        groups.forEach(a => defenders.push(a));
       }
     }
     return { defenders, attackers, owner };
@@ -8973,6 +9021,7 @@ currentQuest = function () {
       h += '<div class="ln">共' + r.armies + '个军队参与战斗</div>';
       h += '<div class="ln">击杀数量: ' + r.kills + '</div>';
       h += '<div class="ln">阵亡数量: ' + r.deaths + '</div>';
+      if (r.formName) h += '<div class="ln">' + (r.side === 'def' ? '进攻方: ' : '我方军队: ') + esc(r.formName) + '</div>';
       h += '<div class="acts"><div class="r1"><button class="v59-ib" onclick="v59Like(' + i + ')">' + (r.liked ? '❤️' : '💬') + '</button><button class="v59-ib" onclick="v59Share(' + i + ')">📤</button></div>';
       h += '<button class="v59-replay" ' + (r.events && r.events.length ? '' : 'disabled') + ' onclick="v59Replay(' + i + ')">回放</button></div></div>';
     });
@@ -9035,7 +9084,7 @@ currentQuest = function () {
   function compactEvents(evs) {
     return (evs || []).map(e => ({
       type: e.type, actor: e.actor, target: e.target, dmg: e.dmg, isCrit: e.isCrit, isSkill: e.isSkill, ranged: e.ranged, cMult: e.cMult, fx: e.fx, text: e.text,
-      snap: (e.snap || []).map(u => ({ uid: u.uid, side: u.side, id: u.id, name: u.name, count: u.count, hp: u.hp, maxHp: u.maxHp, col: u.col, row: u.row, rage: u.rage, stun: u.stun, burn: u.burn, wildLv: u.wildLv, factionColor: u.factionColor }))
+      snap: (e.snap || []).map(u => ({ uid: u.uid, side: u.side, id: u.id, name: u.name, count: u.count, hp: u.hp, maxHp: u.maxHp, col: u.col, row: u.row, rage: u.rage, stun: u.stun, burn: u.burn, wildLv: u.wildLv, factionColor: u.factionColor, armyKey: u.armyKey, armyName: u.armyName, isSummon: u.isSummon }))
     }));
   }
   const oldResolve = resolveMarchArrival;
@@ -9050,7 +9099,14 @@ currentQuest = function () {
         const t = r ? v3Anchor(r) : G.map[ty][tx];
         const res = pending.res;
         const lost = (res.survivorsL || []).reduce((s, u) => s + Math.max(0, u.init - u.rem), 0);
-        const armies = pending.L.filter(s => s.count > 0).length + pending.R.filter(s => s.count > 0).length;
+        let armies = pending.L.filter(s => s.count > 0).length + pending.R.filter(s => s.count > 0).length;
+        if (window.v512) {
+          const first = [];
+          (res.events || []).forEach(e => (e.snap || []).forEach(u => {
+            if (!u.isSummon && !first.some(a => a.uid === u.uid)) first.push(u);
+          }));
+          armies = window.v512.groupCount(first.filter(u => u.side === 'L')) + window.v512.groupCount(first.filter(u => u.side === 'R'));
+        }
         const summary = (G.battleLogs && G.battleLogs[0]) || {};
         G.reports59.unshift({
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -9061,7 +9117,8 @@ currentQuest = function () {
           side: march.owner === 'player' ? 'atk' : 'def',
           loot: summary.loot || null, wounded: summary.woundedTotal || 0,
           events: compactEvents(res.events),
-          formName: march.formName || null
+          formName: march.formName || null,
+          survivors: res.survivorsL || []
         });
         if (G.reports59.length > REPORT_MAX) G.reports59.length = REPORT_MAX;
         if (march.owner === 'player' && res.win) {
@@ -9199,7 +9256,7 @@ currentQuest = function () {
     if (G) ensure59(G);
     hudLayout();
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.11';
+    if (ft) ft.textContent = 'v5.12';
   });
   setTimeout(function () { if (G) ensure59(G); hudLayout(); }, 0);
 })();
@@ -9315,7 +9372,7 @@ currentQuest = function () {
   window.addEventListener('DOMContentLoaded', function () {
     if (G) migrate511(G);
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.11';
+    if (ft) ft.textContent = 'v5.12';
   });
 })();
 </script>
@@ -9522,6 +9579,1111 @@ currentQuest = function () {
   const oldCreate = createNewSeasonState;
   createNewSeasonState = function () { const st = oldCreate.apply(this, arguments); fillTroops(st); return st; };
   fillTroops(typeof G !== 'undefined' ? G : null);
+})();
+</script>
+<script id="v512-script">
+(function () {
+  'use strict';
+  function capacity(st) { return armyCapacity512((st.buildings && st.buildings.hq) || 1); }  function limit(st) { return window.v56.armyLimit((st.buildings && st.buildings.hq) || 1); }
+  function count(f) { return f ? Number(f.front && f.front.count || 0) + Number(f.back && f.back.count || 0) : 0; }
+  function newArmy(st) {
+    const n = st.formations.length + 1;
+    const f = { id: n, name: '编队' + n, heroId: null, front: { id: 'chang_qiang', count: 0 }, back: { id: 'chang_qiang', count: 0 } };
+    st.formations.push(f);
+    return f;
+  }
+  function copyForm(f) {
+    return {
+      front: Object.assign({ id: 'chang_qiang', count: 0 }, f.front || {}),
+      back: Object.assign({ id: 'chang_qiang', count: 0 }, f.back || {})
+    };
+  }
+  function place(f, id, st) {
+    if (!TROOPS[id] || count(f) >= capacity(st || G)) return false;
+    if (!f.front) f.front = { id: id, count: 0 };
+    if (!f.back) f.back = { id: id, count: 0 };
+    let slot = null;
+    if (f.front.count > 0 && f.front.id === id) slot = f.front;
+    else if (f.back.count > 0 && f.back.id === id) slot = f.back;
+    else {
+      const a = TROOPS[id].range > 1 ? 'back' : 'front';
+      const b = a === 'back' ? 'front' : 'back';
+      if (!(f[a].count > 0)) slot = f[a];
+      else if (!(f[b].count > 0)) slot = f[b];
+    }
+    if (!slot) return false;
+    if (!(slot.count > 0)) { slot.id = id; slot.count = 0; }
+    slot.count++;
+    return true;
+  }
+  function fits(st, i, id, ignoreJob) {
+    const f = st.formations[i];
+    if (!f) return false;
+    const c = copyForm(f);
+    const q = (st.v56 && st.v56.recruitQ) || [];
+    for (const j of q) {
+      if (j !== ignoreJob && (j.form || 0) === i) {
+        if (!place(c, j.id, st)) return false;
+      }
+    }
+    return place(c, id, st);
+  }
+  function destination(st, source, id, ignoreJob) {
+    const max = limit(st);
+    while (st.formations.length < max) newArmy(st);
+    for (let i = 0; i < max; i++) {
+      if (i !== source && fits(st, i, id, ignoreJob)) return i;
+    }
+    return -1;
+  }
+
+  function redistribute(st, initial) {
+    if (!st || !Array.isArray(st.formations)) return;
+    st.v56 = st.v56 || {};
+    const max = limit(st);
+    while (st.formations.length < max) newArmy(st);
+
+    function moveOne(i, p) {
+      const s = st.formations[i][p];
+      if (!s || !(s.count > 0)) return false;
+      const d = destination(st, i, s.id, null);
+      if (d < 0) return false;
+      place(st.formations[d], s.id, st);
+      s.count--;
+      return true;
+    }
+
+    // 旧主城 19–20 级可能有第 12 支军队；尽量合并，保留无法移动的士兵
+    for (let i = st.formations.length - 1; i >= max; i--) {
+      const f = st.formations[i];
+      for (const p of ['back', 'front']) {
+        while (f[p] && f[p].count > 0 && moveOne(i, p)) {}
+      }
+    }
+
+    for (let i = 0; i < st.formations.length; i++) {
+      const f = st.formations[i];
+      if (count(f) <= capacity(st)) continue;
+      let excess = count(f) - capacity(st);
+      let blocked = false;
+      while (excess > 0 && !blocked) {
+        const a = Number(f.front && f.front.count || 0), b = Number(f.back && f.back.count || 0);
+        const order = b >= a ? ['back', 'front'] : ['front', 'back'];
+        if (moveOne(i, order[0]) || moveOne(i, order[1])) excess--;
+        else blocked = true;
+      }
+    }
+
+    // 超出旧上限的尾部空编队移除，保持其余编队索引不变
+    while (st.formations.length > max) {
+      const i = st.formations.length - 1, f = st.formations[i];
+      const queued = ((st.v56.recruitQ) || []).some(j => (j.form || 0) === i);
+      const marching = (st.marches || []).some(m => m.owner === 'player' && (m.formIdx === i || (m.formIdx == null && m.formName === f.name)));
+      if (count(f) > 0 || f.heroId || queued || marching) break;
+      st.formations.pop();
+    }
+
+    if (initial) {
+      const accepted = [];
+      const allQ = st.v56.recruitQ || [];
+      st.v56.recruitQ = accepted;
+      allQ.forEach(j => {
+        const i = Number.isInteger(j.form) ? j.form : 0;
+        accepted.push(j);
+        if (i >= st.formations.length || i >= max || !fits(st, i, j.id, j)) {
+          accepted.pop();
+          const d = destination(st, i, j.id, null);
+          if (d >= 0) j.form = d;
+          accepted.push(j);
+        }
+      });
+      if (Array.isArray(st.v56.reserve) && st.v56.reserve.length) {
+        st.v56.reserve = st.v56.reserve.filter(r => {
+          const d = destination(st, -1, r.id, null);
+          if (d < 0) return true;
+          place(st.formations[d], r.id, st);
+          return false;
+        });
+      }
+    }
+  }
+
+  // 每块土地的守军随等级递增：1–3 级野兽，4–5 级土匪
+  const VARIANTS = {
+    1: [
+      [['jian_dun', 3, '野猪群']],
+      [['jian_dun', 2, '赤尾狐']],
+      [['jian_dun', 1, '山獾'], ['jian_dun', 1, '赤尾狐']]
+    ],
+    2: [
+      [['jian_dun', 4, '灰狼群']],
+      [['jian_dun', 2, '长角鹿'], ['jian_dun', 2, '灰狼群']],
+      [['jian_dun', 3, '青鳞蛇']]
+    ],
+    3: [
+      [['jian_dun', 5, '黑熊群']],
+      [['jian_dun', 2, '斑纹虎'], ['jian_dun', 3, '黑熊群']],
+      [['jian_dun', 5, '蛮角野牛']]
+    ],
+    4: [
+      [['jian_dun', 4, '土匪刀手'], ['chang_gong', 2, '土匪弓手']],
+      [['jian_dun', 4, '土匪枪兵'], ['chang_gong', 3, '土匪弓手']],
+      [['jian_dun', 5, '土匪刀手'], ['chang_gong', 1, '土匪弓手']]
+    ],
+    5: [
+      [['jian_dun', 5, '土匪首领亲兵'], ['lian_nu', 4, '土匪弩手']],
+      [['jian_dun', 5, '重甲土匪'], ['lian_nu', 3, '土匪弩手']],
+      [['jian_dun', 6, '重甲土匪'], ['lian_nu', 2, '土匪弩手']]
+    ]
+  };
+  function landLv(lv) { return Math.max(1, Math.min(5, Math.round(Number(lv) || 1))); }
+  makeWildGarrison = function (lv) {
+    const n = landLv(lv);
+    const list = VARIANTS[n];
+    const v = list[Math.floor(Math.random() * list.length)];
+    return v.map(x => ({ id: x[0], count: x[1], wildName: x[2], npcLv: n, w512: 1 }));
+  };
+
+  const oldBuild = buildCombatants;
+  buildCombatants = function (squads, side) {
+    const units = oldBuild.apply(this, arguments);
+    const lord = (G && G.techs && G.techs.t_mil_cap) || 0;
+    const playerSide = arguments[3] !== false;
+    units.forEach(u => {
+      const idx = Number(String(u.uid).split('_')[1]);
+      const sq = squads && squads[idx];
+      if (side === 'R' && sq && sq.wildName) {
+        const n = landLv(sq.npcLv || 1);
+        const cfg = window.v511NPC[n];
+        const base = window.TROOP_BASE_511['刀盾兵'];
+        const ranged = TROOPS[sq.id].range > 1;
+        u.hpPerUnit = Math.max(1, Math.round(base.hp[cfg.lv - 1] * cfg.hp * (ranged ? 0.9 : 1)));
+        u.hp = u.hpPerUnit * u.count;
+        u.maxHp = u.hp;
+        u.atk = Math.max(1, Math.round(base.atk[cfg.lv - 1] * cfg.atk * 10) / 10);
+        u.def = TROOPS.jian_dun.def;
+        u.wildLv = n;
+        u.troopLv = cfg.lv;
+      } else if (side === 'L' && playerSide && lord > 0) {
+        u.atk = Math.round(u.atk * (1 + lord * 0.02));
+        u.hpPerUnit = Math.round(u.hpPerUnit * (1 + lord * 0.02));
+        u.hp = u.hpPerUnit * u.count;
+        u.maxHp = u.hp;
+      }
+    });
+    return units;
+  };
+
+  // 原创野兽与土匪像素图
+  const PIX = {
+    boar: [
+      '................',
+      '................',
+      '................',
+      '.......oo.......',
+      '....oooooo.oo...',
+      '...obbbbbboobo..',
+      '..obbbbbbbbbbo..',
+      '.obbbmbbbbbkbboo',
+      '.obbbbbbbbbbbppo',
+      '..obbbbbbbbbwpoo',
+      '..odddddddddo...',
+      '...od.od..od....',
+      '...od.od..od....',
+      '...oo.oo..oo....',
+      '................',
+      '................'
+    ],
+    fox: [
+      '................',
+      '................',
+      '..........o..o..',
+      '.........obo.obo',
+      '.........obbobbo',
+      'oo.......obbbbbo',
+      'owo......obkbbko',
+      'obbo......owbwo.',
+      '.obbo....obbbbo.',
+      '..obboooobbbbbo.',
+      '...obbbbbbbbwo..',
+      '....obbbbbbbbo..',
+      '....od.od.od.o..',
+      '....od.od.od....',
+      '....oo.oo.oo....',
+      '................'
+    ],
+    wolf: [
+      '................',
+      '................',
+      '..........o..o..',
+      '.........obo.obo',
+      '........obbbbbbo',
+      '........obbkbboo',
+      '.o......obbbbbpo',
+      'obo....obbbwwwo.',
+      '.obo..obbbbbo...',
+      '..obbbbbbbbbo...',
+      '...obbbbbbbbb...',
+      '...obmmbbbbbo...',
+      '...od.od..od.o..',
+      '...od.od..od....',
+      '...oo.oo..oo....',
+      '................'
+    ],
+    badger: [
+      '................',
+      '................',
+      '................',
+      '................',
+      '....oooooo.oo...',
+      '..oommmmmmobwo..',
+      '.obbbbbbbbowbwo.',
+      '.obbbbbbbbwbkbo.',
+      'oombbbbbbbwwbwoo',
+      'obbbbbbbbbbbwppo',
+      '.odddddddddddoo.',
+      '..od.od...od....',
+      '..od.od...od....',
+      '..oo.oo...oo....',
+      '................',
+      '................'
+    ],
+    deer: [
+      '.........o...o..',
+      '........owo.owo.',
+      '.........owowo..',
+      '..........owo...',
+      '.........obbbo..',
+      '........obbbkbo.',
+      '..........obbppo',
+      '..ooooooooobbo..',
+      '.obbbwbbbbbbbo..',
+      'obbwbwbwbbbbbo..',
+      '.obbbbbbbbbbwo..',
+      '..odddddddddo...',
+      '...od.od..od....',
+      '...od.od..od....',
+      '...oo.oo..oo....',
+      '................'
+    ],
+    snake: [
+      '................',
+      '................',
+      '.........oooo...',
+      '........obbbbo..',
+      '.......obkbbbkoo',
+      '.......obbbbbbpr',
+      '........obbbbo..',
+      '.........obbo...',
+      '...oooo..obbo...',
+      '..obmmbo.obbo...',
+      '.obbo.obobmbo...',
+      '.obbo..obbbbo...',
+      '..obbmooooobbo..',
+      '...odbbbbbbbdo..',
+      '....ooooooooo...',
+      '................'
+    ],
+    bear: [
+      '................',
+      '................',
+      '.........oo..oo.',
+      '........obbobbo.',
+      '...oooo.obbbbbo.',
+      '..obbbbbobkbbko.',
+      '.obbbbbbbbbmmbo.',
+      '.obbbbbbbbbmppo.',
+      'obbbbbbbbbbmmmo.',
+      'obbbbmbbbbbbbbo.',
+      'obbbbbbbbbbbbbo.',
+      '.odbbdddddbbbdo.',
+      '..oddo.od.oddo..',
+      '..oddo.od.oddo..',
+      '..oooo.oo.oooo..',
+      '................'
+    ],
+    tiger: [
+      '................',
+      '................',
+      '.........oo..oo.',
+      '........obbobbo.',
+      '........obdbdbo.',
+      '.oo.....obkbbko.',
+      'obo....oobwppwo.',
+      'odo...obbbwwwwo.',
+      '.obo.obdbbdbbbo.',
+      '..obbbdbbdbbdbbo',
+      '...obbbbbbbbbbbo',
+      '...obwwwwwwwwbo.',
+      '...od.od...od.o.',
+      '...od.od...od...',
+      '...oo.oo...oo...',
+      '................'
+    ],
+    ox: [
+      '................',
+      '................',
+      '........wo...ow.',
+      '........wo...ow.',
+      '.........woowo..',
+      '....oooooddddo..',
+      '..oobbbbbobbbo..',
+      '.obbbbbbbobkko..',
+      'obbbbbbbbbbbbo..',
+      '.obbbbbbbbbppo..',
+      '.obbbbbbbbbppo..',
+      '..odddddddddo...',
+      '..od.od...od....',
+      '..od.od...od....',
+      '..oo.oo...oo....',
+      '................'
+    ],
+    bandit: [
+      '................',
+      '................',
+      '.....oooooo.....',
+      '....orrrrrro....',
+      '...rrrrrrrrrr.w.',
+      '....osssssso..w.',
+      '....osksskso..w.',
+      '.....osssso...w.',
+      '....obbbbbbo..w.',
+      '...obbmbmbbboow.',
+      '...osobbbboso.o.',
+      '....oobbbbbbo...',
+      '.....oddddo.....',
+      '.....odo.odo....',
+      '.....odo.odo....',
+      '.....ooo.ooo....'
+    ],
+    banditArcher: [
+      '................',
+      '................',
+      '.....oooooo.....',
+      '....orrrrrro....',
+      '...rrrrrrrrrrr..',
+      '....osssssso.o..',
+      '....osksskso.wo.',
+      '.....osssso..owo',
+      '....obbbbbbo.owo',
+      '...obbmbmbbbowwo',
+      '...osobbbbbsowwo',
+      '....oobbbbbbowo.',
+      '.....oddddo..o..',
+      '.....odo.odo....',
+      '.....odo.odo....',
+      '.....ooo.ooo....'
+    ]
+  };
+  const PAL = {
+    boar:   { b:'#80542f', d:'#4d301b', m:'#a87343' },
+    fox:    { b:'#d97832', d:'#8d4322', m:'#ef9b4c' },
+    badger: { b:'#77736b', d:'#3f3c38', m:'#aaa49a' },
+    wolf:   { b:'#777f87', d:'#454b53', m:'#a3aab0' },
+    deer:   { b:'#b17a45', d:'#704a2b', m:'#ca9761' },
+    snake:  { b:'#4e8b52', d:'#2e5b35', m:'#a2bf58' },
+    bear:   { b:'#493a32', d:'#2c2420', m:'#c29a70' },
+    tiger:  { b:'#dc8b31', d:'#392a20', m:'#f0b052' },
+    ox:     { b:'#74503e', d:'#3f2d26', m:'#96664c' }
+  };
+  const KIND = {
+    '野猪群':'boar','赤尾狐':'fox','山獾':'badger',
+    '灰狼群':'wolf','长角鹿':'deer','青鳞蛇':'snake',
+    '黑熊群':'bear','斑纹虎':'tiger','蛮角野牛':'ox',
+    '土匪刀手':'bandit','土匪枪兵':'bandit','土匪弓手':'banditArcher',
+    '土匪首领亲兵':'bandit','重甲土匪':'bandit','土匪弩手':'banditArcher'
+  };
+  const cache = {};
+  window.v512Sprite = function (name, lv) {
+    let kind = KIND[name];
+    if (!kind) return null;
+    const n = landLv(lv);
+    const key = kind + '-' + (kind.indexOf('bandit') === 0 ? n : 0);
+    if (cache[key]) return cache[key];
+    const pal = Object.assign({ o:'#30251c', k:'#17120f', w:'#f4ead2', p:'#d9a08b', r:'#b83e32', s:'#e9bd91' },
+      PAL[kind] || (n >= 5 ? { b:'#454b55', d:'#302c2b', m:'#a7adb3', r:'#6d2738' } : { b:'#8c4934', d:'#4b3425', m:'#d0a15b', r:'#b83e32' }));
+    const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+    const x = c.getContext('2d');
+    PIX[kind].forEach((row, j) => {
+      for (let i = 0; i < 16; i++) {
+        const ch = row[i];
+        if (ch && ch !== '.' && pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, j, 1, 1); }
+      }
+    });
+    cache[key] = c;
+    return c;
+  };
+  const oldWild = getWildSprite;
+  getWildSprite = function (level, name) {
+    const named = name && window.v512Sprite(name, level);
+    if (named) return named;
+    return oldWild(level);
+  };
+
+  function migrateMap(st, first) {
+    if (!st || !st.map) return;
+    st.map.forEach(row => row.forEach(t => {
+      if (!t) return;
+      const high = Number(t.lv) > 5;
+      if (high) t.lv = 5;
+      if (Array.isArray(t.garrison)) {
+        if (!t.owner && t.garrison.length && t.garrison.every(g => g && g.wildName) && (first || high || t.garrison.some(g => !g.w512))) {
+          t.garrison = makeWildGarrison(t.lv || 1);
+        } else {
+          t.garrison.forEach(g => { if (g && Number(g.npcLv) > 5) g.npcLv = 5; });
+        }
+      }
+    }));
+    (st.regions || []).forEach(r => { if (r && Number(r.lv) > 5) r.lv = 5; });
+    (st.marches || []).forEach(m => {
+      if (m.owner !== 'player') (m.squads || []).forEach(s => { if (s && Number(s.npcLv) > 5) s.npcLv = 5; });
+    });
+  }
+
+  function migrate(st) {
+    if (!st) return;
+    const first = !st.v512;
+    migrateMap(st, first);
+    if (first) {
+      redistribute(st, true);
+      st.v512 = 1;
+    } else {
+      redistributeIfNeeded(st);
+    }
+  }
+  function redistributeIfNeeded(st) {
+    if (!st || !Array.isArray(st.formations)) return;
+    if (st.formations.length > limit(st) || st.formations.some(f => count(f) > capacity(st))) redistribute(st, false);
+  }
+  window.v512Sync = redistributeIfNeeded;
+
+  const oldLoad = loadGame;
+  loadGame = function () { const st = oldLoad.apply(this, arguments); migrate(st); return st; };
+  const oldCreate = createNewSeasonState;
+  createNewSeasonState = function () {
+    const st = oldCreate.apply(this, arguments);
+    if (st) {
+      migrateMap(st, true);
+      const max = limit(st);
+      while (st.formations.length < max) newArmy(st);
+      if (st.formations.length > max) st.formations.length = max;
+      st.v512 = 1;
+    }
+    return st;
+  };
+  const oldSave = saveGame;
+  saveGame = function () { if (G) migrate(G); return oldSave.apply(this, arguments); };
+
+  // 兼容旧版招募界面，同样遵守每队 9 人
+  recruitTroop = function (id, qty) {
+    if (!TROOPS[id]) return;
+    qty = Math.max(1, Math.floor(Number(qty) || 1));
+    const max = Math.min(G.formations.length, limit(G));
+    const sim = G.formations.map(copyForm);
+    for (const j of (G.v56.recruitQ || [])) {
+      const i = j.form || 0;
+      if (sim[i]) place(sim[i], j.id);
+    }
+    const chosen = [];
+    for (let n = 0; n < qty; n++) {
+      let at = -1;
+      for (let i = 0; i < max; i++) if (count(G.formations[i]) < capacity(G) && place(sim[i], id)) { at = i; break; }
+      if (at < 0) return showToast('军队已满或兵种不符（每队当前最多' + capacity(G) + '人），请到兵营选择其他军队');
+      chosen.push(at);
+    }
+    const cost = getRecruitCost(id, qty);
+    if (!spend(cost)) return showToast('资源不足');
+    G.troops[id] = (G.troops[id] || 0) + qty;
+    chosen.forEach(i => place(G.formations[i], id));
+    showToast('⚔️ 招募 ' + TROOPS[id].name + ' ×' + qty);
+    saveGame(); renderTopBar(); renderBarracksPanel();
+  }
+
+
+
+  if (typeof G !== 'undefined' && G) migrate(G);
+  window.addEventListener('DOMContentLoaded', function () {
+    if (G) migrate(G);
+    const ft = document.querySelector('#v53-footer span');
+    if (ft) ft.textContent = 'v5.12';
+  });
+})();
+</script>
+<style id="v512-style">
+.m512-panel{margin-top:10px;padding:9px;border:1px solid #8b7652;border-radius:9px;background:#2d261e;color:#f5e8cc}
+.m512-title{font-size:13px;font-weight:800;margin-bottom:6px}
+.m512-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:220px;overflow:auto}
+.m512-army{display:block;text-align:left;padding:7px;border:1px solid #756447;border-radius:7px;background:#211c17;color:#f5e8cc;font:inherit;font-size:12px;line-height:1.4}
+.m512-army.on{border-color:#8bd45c;background:#30472a}
+.m512-army:disabled{opacity:.45}
+.m512-army small{display:block;font-size:10px;color:#d8cbb1}
+.m512-actions{display:flex;gap:6px;margin:7px 0}
+.m512-actions button{flex:1;padding:5px;border:1px solid #8b7652;border-radius:6px;background:#443827;color:#fff4dc;font-size:12px}
+.m512-note{font-size:11px;line-height:1.5;margin:6px 0;color:#e5d8bd}
+.m512-cardbtns{display:flex;gap:6px;margin-top:6px}
+.m512-cardbtns button{padding:4px 9px;border:1px solid #b89e73;border-radius:6px;background:#fff6df;color:#4a3520;font-size:12px}
+#m512-dest{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+#m512-dest>div{width:86%;max-width:340px;background:#fff8e8;color:#4a3520;border:3px solid #8a6a3e;border-radius:12px;padding:14px}
+#m512-dest select{width:100%;padding:9px;margin:10px 0;font-size:14px}
+#m512-dest button{margin:4px 4px 0 0;padding:7px 12px}
+</style>
+<script id="v512-army">
+(function(){
+ 'use strict';
+ const HOUR=90; // 游戏内1小时 = 90秒
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const idxOf=m=>m.formIdx!=null?m.formIdx:G.formations.findIndex(f=>f.name===m.formName);
+ function busy(i){
+   const f=G.formations[i];
+   return (G.marches||[]).find(m=>m.owner==='player'&&(m.formIdx===i||(m.formIdx==null&&f&&m.formName===f.name)));
+ }
+ function loc(i){
+   const f=G.formations[i];
+   if(f&&f.station&&G.map[f.station.y]&&G.map[f.station.y][f.station.x])return {x:f.station.x,y:f.station.y};
+   return {x:G.hqPos.x,y:G.hqPos.y};
+ }
+ function locName(p){
+   if(p.x===G.hqPos.x&&p.y===G.hqPos.y)return '主城';
+   const t=G.map[p.y]&&G.map[p.y][p.x];
+   return (t?t.lv+'级'+TILE_TYPES[t.type].name:'区域')+'('+p.x+','+p.y+')';
+ }
+ function distance(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
+ function speed(i){
+   const f=G.formations[i];
+   const ids=['front','back'].map(p=>f&&f[p]).filter(s=>s&&s.count>0&&TROOPS[s.id]).map(s=>TROOPS[s.id].spd||3);
+   const s=ids.length?Math.min(...ids):3;
+   const base=22+s*8;
+   const mult=(1+getPolicyVal('marchSpd')+((G.techs&&G.techs.t_str_spd)||0)*0.12)/getSeason().marchMult;
+   const d=(G.buildings&&G.buildings.drill)||0;
+   const red=d<=0?0:d<=10?(d-1)*3:27+(Math.min(d,20)-10);
+   return Math.max(1,Math.round(base*mult/(1-Math.min(80,red)/100)));
+ }
+ function timeText(sec){
+   sec=Math.max(0,Math.ceil(sec||0));
+   if(sec<60)return sec+'秒';
+   return Math.floor(sec/60)+'分'+(sec%60)+'秒';
+ }
+ function remaining(m){return m?Math.max(0,m.duration*(1-m.progress)):0;}
+ function status(m){
+   if(!m)return '';
+   if(m.fighting)return '战斗中';
+   return (m.kind==='move'?(m.returning?'返回主城 · ':'调动 · '):'')+'行军中 · 剩余'+timeText(remaining(m));
+ }
+ function squads(i){
+   const f=G.formations[i],out=[];
+   if(!f)return out;
+   ['front','back'].forEach(p=>{
+     const s=f[p];if(!s)return;
+     const n=Math.min(s.count||0,G.troops[s.id]||0);
+     if(n>0)out.push({id:s.id,count:n,formIdx:i,slot:p,armyName:f.name,heroId:f.heroId||null});
+   });
+   return out;
+ }
+ function anchor(x,y){
+   const r=v3RegionAt(x,y);
+   return r?{x:r.ax,y:r.ay}:{x,y};
+ }
+ function same(m,x,y){return m.tx===x&&m.ty===y;}
+ function atTarget(x,y){return (G.marches||[]).filter(m=>m.owner==='player'&&m.kind!=='move'&&same(m,x,y));}
+
+ function defenderSquads(g){
+   const out=[];
+   (g||[]).forEach((s,k)=>{
+     if(!s||!(s.count>0))return;
+     if(s.defArmy!=null){out.push(Object.assign({},s,{armyKey:'D'+s.defArmy,armyName:s.defName||(s.wildName||((TROOPS[s.id]&&TROOPS[s.id].name)||'守军'))+'守军'+(s.defArmy+1)}));return;}
+     let left=s.count,part=0;
+     while(left>0){
+       const n=Math.min(5,left);
+       const key='D'+k+'_'+part;
+       out.push(Object.assign({},s,{count:n,armyKey:key,armyName:(s.wildName||(TROOPS[s.id]&&TROOPS[s.id].name)||'守军')+(part?' '+(part+1):'')+'队'}));
+       left-=n;part++;
+     }
+   });
+   return out;
+ }
+ function groupCount(list,side){
+   return new Set((list||[]).map((u,i)=>u.armyKey||('old'+i))).size;
+ }
+
+ // 守军由多支独立军队组成
+ const oldMake=makeWildGarrison;
+ makeWildGarrison=function(lv){
+   return oldMake(lv).map((s,i,a)=>Object.assign({},s,{defArmy:i,defName:s.wildName+'队'}));
+ };
+
+ const oldBuild=buildCombatants;
+ buildCombatants=function(list,side){
+   const units=oldBuild.apply(this,arguments);
+   units.forEach(u=>{
+     const i=Number(String(u.uid).split('_')[1]),s=list&&list[i];
+     if(!s)return;
+     if(s.armyName){
+       u.armyName=s.armyName;
+       u.armyKey=s.armyKey||('A'+s.formIdx);
+       u.formIdx=s.formIdx;
+       u.slot=s.slot;
+       u.joinTurn=s.joinTurn||1;
+     }
+   });
+   return units;
+ };
+
+ const oldSim=simulateBattle;
+ simulateBattle=function(L,R,hero,opts){
+   const res=oldSim.apply(this,arguments);
+   return res;
+ };
+
+ function station(i,p){
+   const f=G.formations[i];if(!f)return;
+   if(p.x===G.hqPos.x&&p.y===G.hqPos.y)f.station=null;
+   else f.station={x:p.x,y:p.y};
+ }
+ function restore(m){
+   (m.squads||[]).forEach(s=>{G.troops[s.id]=(G.troops[s.id]||0)+s.count;});
+ }
+
+ const oldLaunch=launchPlayerMarch;
+ let quiet=false;
+ launchPlayerMarch=function(tx,ty,formIdx){
+   const f=G.formations[formIdx];
+   if(!f)return showToast('请选择一支军队');
+   if(busy(formIdx))return showToast(f.name+'正在行军或战斗中');
+   const origin=loc(formIdx);
+   const before=G.marches.slice();
+   const oldToast=showToast;
+   // 原函数的提示也需要改成实际距离和时间；先暂存提示
+   let messages=[];
+   const saved=window.showToast;
+   // showToast 为全局函数声明，下面通过临时替换统一提示
+   window.showToast=function(msg){if(String(msg).indexOf('已出征')>=0)messages.push(msg);else oldToast(msg);};
+   let out;
+   try{out=oldLaunch.apply(this,arguments);}finally{window.showToast=saved;}
+   const m=G.marches.find(x=>!before.includes(x)&&x.owner==='player');
+   if(m){
+     const dest=anchor(tx,ty);
+     m.ox=origin.x;m.oy=origin.y;m.tx=dest.x;m.ty=dest.y;
+     m.formIdx=formIdx;m.kind='attack';m.v512=1;
+     m.distance=distance(origin,dest);
+     m.speed=speed(formIdx);
+     m.duration=Math.max(0.5,m.distance*HOUR/m.speed);
+     let used={};
+     m.squads=m.squads.map(s=>{
+       const p=['front','back'].find(k=>!used[k]&&f[k]&&f[k].id===s.id&&f[k].count>0)||'front';
+       used[p]=1;
+       return Object.assign({},s,{formIdx,slot:p,armyKey:'A'+formIdx,armyName:f.name,heroId:f.heroId||null});
+     });
+     if(!quiet)showToast('⚔️ '+f.name+' 已出征！'+m.distance+'格，预计 '+timeText(m.duration));
+     renderAll();
+   }
+   return out;
+ };
+
+ window.v512Move=function(i,x,y){
+   const f=G.formations[i];
+   const t=G.map[y]&&G.map[y][x];
+   if(!f||!t)return false;
+   if(busy(i)){showToast(f.name+'正在行军或战斗中');return false;}
+   if(t.owner!=='player'||!TILE_TYPES[t.type].passable){showToast('只能调动到己方领地');return false;}
+   const origin=loc(i),dest=anchor(x,y),d=distance(origin,dest);
+   if(d===0){showToast(f.name+'已在此地');return false;}
+   const sq=squads(i);
+   if(!sq.length){showToast(f.name+'没有可调动的士兵');return false;}
+   const sp=speed(i);
+   sq.forEach(s=>s.armyKey='A'+i);
+   sq.forEach(s=>{G.troops[s.id]-=s.count;});
+   G.marches.push({id:Date.now()+Math.random(),owner:'player',ox:origin.x,oy:origin.y,tx:dest.x,ty:dest.y,progress:0,
+     duration:d*HOUR/sp,distance:d,speed:sp,squads:sq,heroId:f.heroId,formIdx:i,formName:f.name,kind:'move',
+     returning:dest.x===G.hqPos.x&&dest.y===G.hqPos.y,v512:1,footprints:[]});
+   // 行军期间保留原驻地无意义；当前位置由行军进度计算
+   f.station=null;
+   return true;
+ };
+ window.v512Return=function(i){
+   if(window.v512Move(i,G.hqPos.x,G.hqPos.y)){
+     showToast(G.formations[i].name+'开始返回主城');
+     saveGame();renderAll();refreshLists();closeDest();
+   }
+ };
+ function closeDest(){const d=document.getElementById('m512-dest');if(d)d.remove();}
+ window.v512ChooseMove=function(i){
+   closeDest();
+   const origin=loc(i);
+   const lands=G.map.flat().filter(t=>t.owner==='player'&&TILE_TYPES[t.type].passable&&distance(origin,t)>0)
+      .sort((a,b)=>distance(origin,a)-distance(origin,b));
+   const d=document.createElement('div');d.id='m512-dest';
+   d.innerHTML='<div><b>调动 '+E(G.formations[i].name)+'</b><select id="m512-select">'+
+     lands.map(t=>'<option value="'+t.x+','+t.y+'">'+E(locName(t))+' · '+distance(origin,t)+'格 · '+timeText(distance(origin,t)*HOUR/speed(i))+'</option>').join('')+
+     '</select><button id="m512-go">出发</button><button id="m512-cancel">取消</button></div>';
+   document.body.appendChild(d);
+   d.querySelector('#m512-cancel').onclick=closeDest;
+   d.querySelector('#m512-go').onclick=()=>{
+     const v=d.querySelector('#m512-select').value;if(!v)return;
+     const p=v.split(',').map(Number);
+     if(window.v512Move(i,p[0],p[1])){closeDest();saveGame();renderAll();refreshLists();}
+   };
+ };
+ function refreshLists(){
+   try{const m=document.getElementById('v59-mask');if(m&&m.classList.contains('open')&&window.v59Refresh)window.v59Refresh();}catch(e){}
+ }
+
+ // 选择多支军队
+ let selectionKey=null,selected=[],transferSelected=[];
+ function available(i){
+   return !!G.formations[i]&&!busy(i)&&squads(i).length>0;
+ }
+ window.v512DrawerHtml=function(x,y,mode){
+   const p=anchor(x,y);x=p.x;y=p.y;
+   const t=G.map[y][x];
+   const key=x+','+y;
+   if(selectionKey!==key){
+     selectionKey=key;
+     let first=drawerFormIdx;
+     if(!available(first))first=G.formations.findIndex((f,i)=>available(i));
+     selected=first>=0?[first]:[];
+     transferSelected=[];
+   }
+   selected=selected.filter(available);
+   transferSelected=transferSelected.filter(i=>available(i)&&distance(loc(i),p)>0);
+   const moving=mode==='move';
+   const sel=moving?transferSelected:selected;
+   const incoming=atTarget(x,y);
+   const fighting=incoming.some(m=>m.fighting);
+   let h='<div class="m512-panel" id="m512-panel"><div class="m512-title">'+(moving?'调动军队到这里':'选择出征军队（可多选）')+'</div>';
+   if(!moving&&incoming.length){
+     h+='<div class="m512-note">'+(fighting?'此处战斗进行中，后续到达的军队会作为援军加入。':'已有 '+incoming.length+' 支军队前往此处。')+'</div>';
+   }
+   h+='<div class="m512-grid">';
+   G.formations.forEach((f,i)=>{
+     const n=(f.front.count||0)+(f.back.count||0);
+     if(!n)return;
+     const b=busy(i),o=loc(i),d=distance(o,p);
+     const disabled=!available(i)||(moving&&d===0);
+     const on=sel.includes(i);
+     const detail=b?status(b):(moving&&d===0?'已在此地':'从'+locName(o)+' · '+d+'格 · '+timeText(d*HOUR/speed(i)));
+     h+='<button class="m512-army '+(on?'on':'')+'" data-form="'+i+'" '+(disabled?'disabled':'')+' onclick="v512Toggle('+x+','+y+','+i+',\''+mode+'\')">'+(on?'☑ ':'☐ ')+E(f.name)+' · '+n+'/'+getFormationCap()+'<small>'+E(detail)+'</small></button>';
+   });
+   h+='</div><div class="m512-actions"><button onclick="v512All('+x+','+y+',\''+mode+'\',1)">全选可用军队</button><button onclick="v512All('+x+','+y+',\''+mode+'\',0)">清空选择</button></div>';
+   if(!moving&&sel.length){
+     const combined=[];
+     sel.forEach(i=>combined.push(...squads(i)));
+     const g=t.garrison&&t.garrison.length?t.garrison:makeWildGarrison(t.lv);
+     const hero=(sel.map(i=>G.formations[i].heroId).find(Boolean))||null;
+     let wins=0,loss=0;
+     for(let k=0;k<3;k++){const s=simulateBattle(clone(combined),defenderSquads(g),hero,{fort:t.building==='tower'?'tower':null});if(s.win)wins++;loss+=s.lossRatio;}
+     loss/=3;
+     const label=wins===0?'难以取胜':wins<3?'胜负难料':loss<=0.05?'无伤获胜':loss<=0.25?'轻损获胜':loss<=0.55?'势均力敌':'惨胜';
+     h+='<div class="pred-box"><span>战果预测（出兵前参考）</span><span class="tag '+(wins===3?'green':'red')+'">'+label+'</span></div>';
+   }
+   h+='<button class="btn" id="m512-launch" style="width:100%;margin-top:6px" '+(sel.length?'':'disabled')+' onclick="v512Dispatch('+x+','+y+',\''+mode+'\')">'+(moving?'调派 ':'⚔️ 派出 ')+sel.length+' 支军队'+(moving?'到这里':(fighting?'增援':'攻打此地'))+'</button>';
+   h+='<div class="m512-note">每支军队从当前位置出发。胜利后留在该区域。游戏内1小时 = 90秒。</div></div>';
+   return h;
+ };
+ window.v512Toggle=function(x,y,i,mode){
+   const arr=mode==='move'?transferSelected:selected;
+   const at=arr.indexOf(i);
+   if(at>=0)arr.splice(at,1);else if(available(i))arr.push(i);
+   const d=document.getElementById('tile-drawer'),top=d.scrollTop;
+   openTileDrawer(x,y);d.scrollTop=top;
+ };
+ window.v512All=function(x,y,mode,all){
+   const arr=[];
+   if(all)G.formations.forEach((f,i)=>{if(available(i)&&(mode!=='move'||distance(loc(i),{x,y})>0))arr.push(i);});
+   if(mode==='move')transferSelected=arr;else selected=arr;
+   const d=document.getElementById('tile-drawer'),top=d.scrollTop;
+   openTileDrawer(x,y);d.scrollTop=top;
+ };
+ window.v512Dispatch=function(x,y,mode){
+   const arr=(mode==='move'?transferSelected:selected).slice().filter(available);
+   if(!arr.length)return showToast('请选择军队');
+   const group=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   let sent=0;
+   quiet=true;
+   try{
+     arr.forEach(i=>{
+       if(mode==='move'){if(window.v512Move(i,x,y))sent++;}
+       else{
+         const n=G.marches.length;
+         launchPlayerMarch(x,y,i);
+         if(G.marches.length>n){G.marches[G.marches.length-1].group=group;sent++;}
+       }
+     });
+   }finally{quiet=false;}
+   if(sent){
+     selectionKey=null;selected=[];transferSelected=[];
+     showToast((mode==='move'?'已调派 ':'⚔️ 已派出 ')+sent+' 支军队');
+     closeDrawer();saveGame();renderAll();
+   }
+ };
+
+ const oldResolve=resolveMarchArrival;
+ let resolving=false;
+ resolveMarchArrival=function(march){
+   if(resolving||!march||march.owner!=='player'){
+     return oldResolve.apply(this,arguments);
+   }
+   // 旧存档中正在行军的军队也按新规则处理
+   const i=idxOf(march),f=G.formations[i];
+   march.formIdx=i;
+   const p=anchor(march.tx,march.ty);march.tx=p.x;march.ty=p.y;
+   const t=G.map[p.y][p.x];
+   if(march.kind==='move'){
+     restore(march);
+     if(t.owner==='player')station(i,p);
+     else{
+       // 目的地已失守：改道返回主城
+       if(p.x!==G.hqPos.x||p.y!==G.hqPos.y){
+         if(f)f.station={x:p.x,y:p.y};
+         window.v512Move(i,G.hqPos.x,G.hqPos.y);
+       }else station(i,G.hqPos);
+     }
+     saveGame();renderAll();refreshLists();return;
+   }
+   if(t.owner==='player'){
+     restore(march);station(i,p);
+     showToast((f?f.name:march.formName)+'已到达，留在'+locName(p));
+     saveGame();renderAll();refreshLists();return;
+   }
+   march.squads.forEach((s,k)=>{
+     if(s.armyKey==null){
+       s.formIdx=i;s.armyKey='A'+i;s.armyName=f?f.name:march.formName;
+       s.slot=f?(f.front.id===s.id?'front':'back'):(k===0?'front':'back');
+     }
+   });
+   const current=atTarget(p.x,p.y).filter(m=>m.fighting&&m!==march);
+   march.progress=1;march.fighting=true;march.arrivedAt=G.totalTime;
+   if(current.length){
+     march.battleStart=current[0].battleStart;
+     march.battleUntil=current[0].battleUntil;
+     showToast((f?f.name:march.formName)+'作为援军加入战斗');
+   }else{
+     march.battleStart=G.totalTime;
+     march.battleUntil=G.totalTime+3;
+   }
+   G.marches.push(march);
+   saveGame();renderAll();refreshLists();
+ };
+
+ function finishBattle(x,y){
+   const list=atTarget(x,y).filter(m=>m.fighting);
+   if(!list.length)return;
+   G.marches=G.marches.filter(m=>!list.includes(m));
+   const t=G.map[y][x];
+   if(t.owner==='player'){
+     list.forEach(m=>{restore(m);station(idxOf(m),{x,y});});
+     saveGame();renderAll();return;
+   }
+   const start=Math.min(...list.map(m=>m.arrivedAt));
+   const combined=[];
+   list.forEach(m=>{
+     const delay=Math.max(0,m.arrivedAt-start);
+     const joinTurn=delay<0.001?1:Math.min(4,2+Math.floor(delay));
+     m.squads.forEach(s=>combined.push(Object.assign({},s,{joinTurn})));
+   });
+   const heroes=[...new Set(list.map(m=>m.heroId).filter(Boolean))];
+   const merged=Object.assign({},list[0],{
+     squads:combined,heroId:heroes[0]||null,fighting:false,
+     participants:list.map(m=>({formIdx:idxOf(m),name:m.formName})),
+     formName:list.map(m=>m.formName).join('、')
+   });
+   const original=t.garrison;
+   const defs=defenderSquads(original&&original.length?original:makeWildGarrison(t.lv));
+   t.garrison=defs;
+   const beforeReport=(G.reports59||[])[0];
+   resolving=true;
+   let report=null;
+   try{
+     oldResolve(merged);
+     report=(G.reports59||[])[0];
+     if(report===beforeReport)report=null;
+   }finally{
+     resolving=false;
+     if(t.owner!=='player')t.garrison=original;
+   }
+
+   if(report){
+     (report.survivors||[]).forEach(s=>{
+       const f=G.formations[s.formIdx];
+       const dead=Math.max(0,(s.init||0)-(s.rem||0));
+       if(f&&s.slot&&f[s.slot]&&f[s.slot].id===s.id&&dead)f[s.slot].count=Math.max(0,f[s.slot].count-dead);
+     });
+     list.forEach(m=>{
+       const i=idxOf(m);
+       if(report.win)station(i,{x,y});
+       else{
+         const f=G.formations[i];
+         if(f){
+           f.station={x,y};
+           const origin={x:m.ox,y:m.oy};
+           const ot=G.map[origin.y]&&G.map[origin.y][origin.x];
+           const dest=ot&&ot.owner==='player'?origin:G.hqPos;
+           if(distance(f.station,dest)>0&&squads(i).length)window.v512Move(i,dest.x,dest.y);
+           else station(i,dest);
+         }
+       }
+     });
+     if(report.win){
+       heroes.slice(1).forEach(h=>{
+         const hs=G.heroes[h];if(!hs)return;
+         hs.xp+=Math.round(20+t.lv*12);
+         while(hs.xp>=hs.lv*60){hs.xp-=hs.lv*60;hs.lv++;}
+       });
+     }
+   }else{
+     // 极端情况下避免士兵丢失
+     if(!report)console.warn('战斗未生成战报');
+   }
+   saveGame();renderAll();refreshLists();
+ }
+ window.v512FinishBattle=finishBattle;
+
+ const oldTick=tickGame;
+ tickGame=function(dt){
+   const out=oldTick.apply(this,arguments);
+   if(!G||!G.marches)return out;
+   const targets=[];
+   G.marches.forEach(m=>{
+     if(m.owner==='player'&&m.fighting&&!targets.some(p=>p.x===m.tx&&p.y===m.ty))targets.push({x:m.tx,y:m.ty});
+   });
+   targets.forEach(p=>{
+     const here=atTarget(p.x,p.y),fighting=here.filter(m=>m.fighting);
+     if(!fighting.length)return;
+     const end=fighting[0].battleUntil,start=fighting[0].battleStart;
+     if(G.totalTime<end)return;
+     const groups=new Set(fighting.map(m=>m.group).filter(Boolean));
+     const incoming=here.filter(m=>!m.fighting);
+     const wait=incoming.some(m=>groups.has(m.group)||(G.totalTime-start<10&&remaining(m)<=3));
+     if(!wait)finishBattle(p.x,p.y);
+   });
+   return out;
+ };
+
+ // AI 进攻时，驻守该地的所有我军共同防守
+ window.v512PlayerDefense=function(tile){
+   const out=[];
+   G.formations.forEach((f,i)=>{
+     if(busy(i))return;
+     const p=loc(i);
+     if(p.x!==tile.x||p.y!==tile.y)return;
+     squads(i).forEach(s=>out.push(Object.assign(s,{armyKey:'A'+i})));
+   });
+   return out;
+ };
+ window.v512ApplyDefenseLoss=function(res){
+   (res.survivorsL||[]).forEach(s=>{
+     const f=G.formations[s.formIdx],dead=Math.max(0,s.init-s.rem);
+     if(f&&s.slot&&f[s.slot]&&f[s.slot].id===s.id&&dead)f[s.slot].count=Math.max(0,f[s.slot].count-dead);
+   });
+ };
+
+ // 战场显示：每支军队的队伍分别绘制
+ const oldFrame=drawBattleFrame;
+ drawBattleFrame=function(snap,ev){
+   const c=document.getElementById('battle-canvas');
+   if(!c)return;
+   if(!snap||!snap.some(u=>u.armyKey)){
+     if(c.width!==360||c.height!==210){c.width=360;c.height=210;c.style.aspectRatio='360 / 210';}
+     return oldFrame.apply(this,arguments);
+   }
+   const sides={L:snap.filter(u=>u.side==='L'),R:snap.filter(u=>u.side==='R')};
+   const max=Math.max(sides.L.length,sides.R.length,1);
+   const cols=max<=2?1:max<=6?2:max<=12?3:4;
+   const rows=Math.max(3,Math.ceil(max/cols));
+   const W=480,H=Math.max(260,rows*66+12);
+   if(c.width!==W||c.height!==H){c.width=W;c.height=H;c.style.aspectRatio=W+' / '+H;}
+   const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+   ctx.fillStyle='#38592c';ctx.fillRect(0,0,W,H);
+   const cw=W/(cols*2),ch=(H-12)/rows;
+   for(let r=0;r<rows;r++)for(let col=0;col<cols*2;col++){
+     ctx.fillStyle=(r+col)%2?'#426934':'#3a5d2d';ctx.fillRect(col*cw,6+r*ch,cw,ch);
+   }
+   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+   const pos={};
+   ['L','R'].forEach(side=>{
+     sides[side].forEach((u,k)=>{
+       const col=k%cols,row=Math.floor(k/cols);
+       const x=side==='L'?(cols-1-col+.5)*cw:W/2+(col+.5)*cw;
+       const y=6+(row+.5)*ch;
+       if(u.count<=0)return;
+       pos[u.uid]={x,y};
+       const spr=u.wildLv?getWildSprite(u.wildLv,u.isSummon?null:u.name):getTroopSprite(u.id,u.factionColor);
+       const size=Math.min(32,cw-8);
+       ctx.save();ctx.translate(x,y-5);if(side==='R')ctx.scale(-1,1);
+       ctx.drawImage(spr,-size/2,-size/2-4,size,size);ctx.restore();
+       const bw=cw-6;
+       ctx.fillStyle='#1f2937';ctx.fillRect(x-bw/2,y-29,bw,4);
+       ctx.fillStyle=side==='L'?'#4ade80':'#f87171';ctx.fillRect(x-bw/2,y-29,bw*Math.max(0,u.hp/u.maxHp),4);
+       ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-bw/2,y+8,bw,23);
+       ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.fillStyle=side==='L'?'#bbf7d0':'#fecaca';
+       ctx.fillText(u.name.slice(0,4)+'×'+u.count,x,y+18,bw-2);
+       ctx.font='10px sans-serif';ctx.fillStyle='#fff4d6';
+       ctx.fillText((u.armyName||'').slice(0,7),x,y+29,bw-2);
+     });
+   });
+   if(ev&&ev.type==='attack'&&pos[ev.actor]&&pos[ev.target]){
+     const a=pos[ev.actor],b=pos[ev.target];
+     ctx.strokeStyle='#f8fafc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+     ctx.fillStyle='#ef4444';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('-'+ev.dmg,b.x,b.y-14);
+   }
+ };
+
+ const oldMap=drawMap;
+ drawMap=function(now){
+   const out=oldMap.apply(this,arguments);
+   const c=document.getElementById('map-canvas');if(!c||!G)return out;
+   const ctx=c.getContext('2d'),S=cam.tileSize;
+   function label(text,x,y,bg){
+     ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+     const w=ctx.measureText(text).width+8;
+     ctx.fillStyle=bg;ctx.fillRect(x-w/2,y-11,w,15);
+     ctx.fillStyle='#fff';ctx.fillText(text,x,y);
+   }
+   G.formations.forEach((f,i)=>{
+     if(busy(i)||!f.station||((f.front.count||0)+(f.back.count||0))<=0)return;
+     const x=cam.x+(f.station.x+.5)*S,y=cam.y+(f.station.y+.5)*S;
+     if(x< -S||y< -S||x>c.clientWidth+S||y>c.clientHeight+S)return;
+     const id=f.front.count>0?f.front.id:f.back.id;
+     const sameCount=G.formations.slice(0,i).filter((o,j)=>!busy(j)&&o.station&&o.station.x===f.station.x&&o.station.y===f.station.y).length;
+     const ox=x+(sameCount%3)*9,oy=y+Math.floor(sameCount/3)*8;
+     ctx.drawImage(getTroopSprite(id,'#3f7fd0'),ox-10,oy-12,20,20);
+     if(sameCount===0)label(f.name,x,y+S*.45,'rgba(35,85,140,.88)');
+   });
+   G.marches.forEach((m,k)=>{
+     const p=Math.min(1,Math.max(0,m.progress));
+     const x=cam.x+(m.ox+(m.tx-m.ox)*p+.5)*S;
+     const y=cam.y+(m.oy+(m.ty-m.oy)*p+.5)*S;
+     if(m.owner==='player'&&!m.fighting){
+       // 使用与底层地图相同的位置
+     }
+     if(m.fighting){
+       const first=G.marches.findIndex(o=>o.fighting&&o.tx===m.tx&&o.ty===m.ty);
+       if(first===k){
+         const n=G.marches.filter(o=>o.fighting&&o.tx===m.tx&&o.ty===m.ty).length;
+         label('⚔ 战斗中 · '+n+'队',x,y-18,'rgba(150,45,30,.92)');
+       }
+       return;
+     }
+     const overlap=G.marches.slice(0,k).filter(o=>!o.fighting&&o.tx===m.tx&&o.ty===m.ty&&o.ox===m.ox&&o.oy===m.oy).length;
+     label((m.kind==='move'?'调动 ':'行军 ')+timeText(remaining(m)),x,y-19-overlap*16,m.owner==='player'?'rgba(30,65,110,.92)':'rgba(150,45,30,.92)');
+   });
+   return out;
+ };
+
+ setInterval(()=>{
+   if(!G)return;
+   document.querySelectorAll('[data-m512-status]').forEach(el=>{
+     const i=Number(el.dataset.m512Status),m=busy(i);
+     if(m){
+       const suffix=el.dataset.suffix||'';
+       el.textContent=status(m)+suffix;
+     }
+   });
+ },500);
+
+ window.v512={loc,locName,speed,status,busy,defenderSquads,groupCount,timeText,HOUR};
+
+ // 旧存档守军保留原有数量，显示时自动分成独立军队
 })();
 </script>
 </body>
