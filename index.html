@@ -662,7 +662,7 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 <div id="v53-center" aria-label="正在加载"></div>
 <div id="v53-loading" hidden></div>
 <button id="v53-music" class="v53-music-hint" type="button">🔊 点击开启音乐</button>
-<footer id="v53-footer"><span>v5.10</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
+<footer id="v53-footer"><span>v5.11</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
 <div id="v53-dialog" hidden><div id="v53-dialog-box" role="dialog" aria-modal="true" aria-labelledby="v53-dialog-title"><h2 id="v53-dialog-title"></h2><div id="v53-dialog-body"></div><button type="button" id="v53-dialog-close">知道了</button></div></div>
 </div>
 <script>
@@ -1851,7 +1851,7 @@ function simulateBattle(leftSquads, rightSquads, heroId, opts = {}) {
       let raw = u.atk * effectiveCount * mult * cMult * (isCrit ? 1.45 : 1.0);
       const trueRatio = (u.equip && u.equip.eff.trueDmg) ? u.equip.eff.trueDmg : 0;
       const defFactor = 100 / (100 + target.def * 2.2);
-      let dmg = Math.max(8, Math.round(raw * (trueRatio + (1 - trueRatio) * defFactor)));
+      let dmg = Math.max(1, Math.round(raw * (trueRatio + (1 - trueRatio) * defFactor)));
       if (u.equip && u.equip.eff.hpPctDmg) dmg += Math.round(target.hp * u.equip.eff.hpPctDmg);
       if (target.equip && target.equip.eff.dmgCap) dmg = Math.min(dmg, Math.round(target.maxHp * target.equip.eff.dmgCap));
 
@@ -4098,7 +4098,8 @@ tickAI = function (dt) {
     if (playerTargets.length && Math.random() < (G.seasonIdx === 3 ? 0.55 : 0.30)) {
       const r = playerTargets[Math.floor(Math.random() * playerTargets.length)];
       const scale = 5 + G.seasonIdx * 4 + Math.floor(Math.random() * 4);
-      const squads = [{ id: fac.prefTroops[0], count: scale }, { id: fac.prefTroops[1], count: Math.max(3, Math.round(scale * 0.7)) }];
+      const aiLv = Math.max(1, Math.min(6, G.seasonIdx + 1));
+      const squads = [{ id: fac.prefTroops[0], count: Math.max(2, Math.round(scale * 0.6)), npcLv: aiLv }, { id: fac.prefTroops[1], count: Math.max(2, Math.round(scale * 0.42)), npcLv: aiLv }];
       const o = G.aiHqs[aiId];
       G.marches.push({ id: Date.now() + Math.random(), owner: aiId, ox: o.x, oy: o.y, tx: r.ax, ty: r.ay, progress: 0, duration: 14, squads, heroId: null, formName: fac.name + '先头部队', footprints: [] });
       showToast('🚨 警报！' + fac.name + ' 正在进攻我方一块领地！');
@@ -4109,7 +4110,7 @@ tickAI = function (dt) {
       const r = candidates[Math.floor(Math.random() * Math.min(4, candidates.length))];
       const a = v3Anchor(r);
       a.owner = aiId; a.hasChest = false;
-      a.garrison = [{ id: fac.prefTroops[0], count: 4 + a.lv * 2 }, { id: fac.prefTroops[1], count: 3 + a.lv * 2 }];
+      a.garrison = [{ id: fac.prefTroops[0], count: Math.max(1, Math.ceil((4 + a.lv * 2) * 0.6)), npcLv: a.lv || 1 }, { id: fac.prefTroops[1], count: Math.max(1, Math.ceil((3 + a.lv * 2) * 0.6)), npcLv: a.lv || 1 }];
       if (getSeason().truceEnabled) a.truceUntil = G.totalTime + 45;
       v3Sync(r);
     }
@@ -5649,7 +5650,7 @@ currentQuest = function () {
   function hit(src, tgt, mult, events, snapshot, label) {
     const c = getCounterMult(src.fam, tgt.fam);
     const eff = Math.max(1, Math.pow(src.count, 0.88));
-    let dmg = Math.max(4, Math.round(src.atk * eff * mult * c * (100 / (100 + tgt.def * 2.2))));
+    let dmg = Math.max(1, Math.round(src.atk * eff * mult * c * (100 / (100 + tgt.def * 2.2))));
     dmg = v51BeforeHit(src, tgt, dmg, true);
     applyDmg(tgt, dmg);
     events.push({ type: 'attack', actor: src.uid, target: tgt.uid, ranged: src.range > 1, dmg, isCrit: false, isSkill: true, cMult: c, snap: snapshot(), text: '✨ ' + src.name + ' ' + label + ' ' + tgt.name + ' -' + dmg });
@@ -5890,8 +5891,52 @@ currentQuest = function () {
     const k = lvScale(lv);
     return { hp: Math.round(s[0] * k), atk: Math.round(s[1] * k), move: s[2], range: s[3], rage: s[4], rageMax: s[5], pop: s[6] };
   };
-  // combat uses anchored proportions
-  TROOP_LIST.forEach(t => { const s = v52Stat(t.id, 6); t.hp = Math.round(s.hp * 0.36); t.atk = Math.round(s.atk * 0.9); t.range = s.range; t.move = s.move; });
+  // v5.11：26 种兵的 Lv1–6 基础数值；只应用到游戏中已有兵种
+  window.TROOP_BASE_511 = {
+    "长枪兵": { hp: [135, 167, 208, 257, 319, 396], atk: [10, 12, 15, 19, 24, 30] },
+    "长矛兵": { hp: [104, 129, 160, 198, 246, 305], atk: [12, 15, 19, 24, 30, 37] },
+    "长戈兵": { hp: [88, 109, 135, 167, 207, 257], atk: [8, 10, 12, 15, 19, 24] },
+    "陌刀兵": { hp: [94, 117, 145, 180, 223, 277], atk: [3, 4, 5, 6, 7, 9] },
+    "长剑兵": { hp: [125, 155, 192, 238, 295, 366], atk: [9, 11, 14, 17, 21, 26] }, // 暂定：生命参考枪兵同类估算
+    "双枪兵": { hp: [110, 136, 169, 210, 260, 322], atk: [11, 14, 17, 21, 26, 32] }, // 暂定：生命参考枪兵同类估算
+    "刀盾兵": { hp: [265, 326, 401, 493, 606, 745], atk: [6, 7, 9, 11, 14, 17] },
+    "重盾兵": { hp: [318, 391, 481, 592, 728, 895], atk: [4, 5, 6, 7, 9, 11] },
+    "枪盾兵": { hp: [278, 342, 421, 518, 637, 784], atk: [5, 7, 9, 11, 13, 15] },
+    "锤盾兵": { hp: [290, 357, 438, 539, 663, 815], atk: [5, 6, 7, 9, 11, 14] }, // 暂定：生命参考盾兵同类估算
+    "剑盾兵": { hp: [300, 369, 454, 558, 686, 843], atk: [3, 4, 5, 6, 7, 8] }, // 暂定：生命参考盾兵同类估算
+    "斧盾兵": { hp: [220, 270, 333, 409, 503, 618], atk: [10, 14, 18, 22, 26, 30] }, // 暂定：生命参考盾兵同类估算
+    "长弓兵": { hp: [78, 88, 99, 111, 125, 140], atk: [7, 9, 11, 13, 15, 17] }, // 暂定：Lv6生命按远程 1.8 倍估算
+    "连弩兵": { hp: [117, 132, 148, 167, 188, 211], atk: [6, 7, 8, 10, 12, 14] }, // 暂定：Lv6生命按远程 1.8 倍估算
+    "毒弓兵": { hp: [76, 84, 92, 101, 111, 122], atk: [5, 6, 7, 8, 9, 10] },
+    "猎人": { hp: [94, 106, 119, 134, 150, 169], atk: [7, 8, 9, 10, 11, 12] }, // 暂定：Lv6生命按远程 1.8 倍估算
+    "强弩兵": { hp: [55, 62, 70, 78, 88, 99], atk: [15, 19, 23, 27, 32, 38] }, // 暂定：Lv6生命按远程 1.8 倍估算
+    "火弓兵": { hp: [78, 86, 95, 105, 116, 128], atk: [6, 7, 8, 9, 10, 11] },
+    "剑骑兵": { hp: [150, 180, 216, 260, 312, 375], atk: [14, 18, 23, 29, 36, 43] }, // 暂定：生命参考骑兵同类估算
+    "枪骑兵": { hp: [186, 223, 268, 322, 387, 465], atk: [10, 13, 16, 20, 25, 31] }, // 暂定：Lv6生命按骑兵 2.5 倍估算
+    "大刀骑兵": { hp: [160, 192, 231, 277, 333, 400], atk: [18, 23, 29, 36, 44, 53] }, // 暂定：生命参考骑兵同类估算
+    "重骑兵": { hp: [250, 300, 361, 433, 520, 625], atk: [7, 9, 11, 14, 18, 23] }, // 暂定：生命参考骑兵同类估算
+    "弓骑兵": { hp: [93, 112, 134, 161, 193, 232], atk: [8, 10, 12, 14, 16, 18] },
+    "斧骑兵": { hp: [180, 216, 260, 312, 375, 450], atk: [9, 11, 14, 17, 21, 26] }, // 暂定：生命参考骑兵同类估算
+    "投石车": { hp: [120, 130, 141, 153, 166, 180], atk: [15, 16, 17, 18, 19, 20] }, // 暂定：生命、Lv2–6攻击均为估算
+    "大弩车": { hp: [130, 141, 153, 166, 180, 195], atk: [18, 19, 20, 22, 23, 24] }, // 暂定：生命、Lv2–6攻击均为估算
+  };
+  // 本游戏中的「刀骑兵」对应资料中的「大刀骑兵」
+  window.troopBase511 = function (id) {
+    const t = TROOPS[id];
+    if (!t) return null;
+    const name = t.name === '刀骑兵' ? '大刀骑兵' : t.name;
+    return window.TROOP_BASE_511[name] || null;
+  };
+  const oldStat511 = window.v52Stat;
+  window.v52Stat = function (id, lv) {
+    const old = oldStat511(id, lv);
+    const b = window.troopBase511(id);
+    if (!b) return old;
+    const i = Math.max(1, Math.min(6, Math.round(lv || 1))) - 1;
+    return Object.assign({}, old, { hp: b.hp[i], atk: b.atk[i] });
+  };
+  // combat uses the v5.11 base stats
+  TROOP_LIST.forEach(t => { const s = v52Stat(t.id, 1); t.hp = s.hp; t.atk = s.atk; t.range = s.range; t.move = s.move; });
 
   // --- unlock gates by 兵营 level (guessed) ---
   const REQ = {
@@ -5947,9 +5992,12 @@ currentQuest = function () {
     units.forEach(u => {
       const lv = side === 'L' ? ((G.troopLv && G.troopLv[u.id]) || 1) : Math.max(1, Math.min(6, u.wildLv || 1));
       u.troopLv = lv;
-      const k = lvScale(lv) / lvScale(1);
-      u.hpPerUnit = Math.round(u.hpPerUnit * k); u.hp = u.hpPerUnit * u.count; u.maxHp = u.hp;
-      u.atk = Math.round(u.atk * k);
+      const base = TROOPS[u.id];
+      const cur = v52Stat(u.id, lv);
+      const kHp = cur.hp / base.hp;
+      const kAtk = cur.atk / base.atk;
+      u.hpPerUnit = Math.round(u.hpPerUnit * kHp); u.hp = u.hpPerUnit * u.count; u.maxHp = u.hp;
+      u.atk = Math.round(u.atk * kAtk);
       if (u.id === 'junuche') { const day = (G.day || 1); u.atk = Math.round(u.atk * (day <= 2 ? 1.3 : day >= 6 ? 0.8 : 1)); }
     });
     return units;
@@ -9151,9 +9199,124 @@ currentQuest = function () {
     if (G) ensure59(G);
     hudLayout();
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.10';
+    if (ft) ft.textContent = 'v5.11';
   });
   setTimeout(function () { if (G) ensure59(G); hudLayout(); }, 0);
+})();
+</script>
+<script id="v511-script">
+(function () {
+  'use strict';
+  // NPC：生命/攻击 = 对应兵种等级的基础值 × 土地等级系数
+  const NPC = [
+    null,
+    { lv: 1, hp: 0.16, atk: 0.55 },
+    { lv: 1, hp: 0.22, atk: 0.60 },
+    { lv: 1, hp: 0.28, atk: 0.65 },
+    { lv: 2, hp: 0.32, atk: 0.70 },
+    { lv: 3, hp: 0.38, atk: 0.75 },
+    { lv: 4, hp: 0.45, atk: 0.80 }
+  ];
+  window.v511NPC = NPC;
+  function clamp(lv) { return Math.max(1, Math.min(6, Math.round(Number(lv) || 1))); }
+
+  const oldMake = makeWildGarrison;
+  makeWildGarrison = function (lv) {
+    const n = clamp(lv);
+    return oldMake(n).map(g => Object.assign({}, g, { npcLv: n }));
+  };
+
+  const oldBuild = buildCombatants;
+  buildCombatants = function (squads, side) {
+    const units = oldBuild.apply(this, arguments);
+    if (side !== 'R') return units;
+    units.forEach(u => {
+      const idx = Number(String(u.uid).split('_')[1]);
+      const sq = squads && squads[idx];
+      if (!sq) return;
+      const land = clamp(sq.npcLv || 1);
+      const n = NPC[land];
+      const base = v52Stat(u.id, n.lv);
+      u.troopLv = n.lv;
+      u.hpPerUnit = Math.max(1, Math.round(base.hp * n.hp));
+      u.hp = u.hpPerUnit * u.count;
+      u.maxHp = u.hp;
+      u.atk = Math.max(1, Math.round(base.atk * n.atk * 10) / 10);
+    });
+    return units;
+  };
+
+  function migrate511(st) {
+    if (!st || !st.map || st.npc511) return;
+    st.npc511 = 1;
+    const seen = new Map();
+    function convert(g, t) {
+      if (!Array.isArray(g)) return g;
+      if (seen.has(g)) return seen.get(g);
+      let out;
+      if (!t.owner && g.length && g.every(x => x && x.wildName) && !g.some(x => x.npcLv)) {
+        out = makeWildGarrison(t.lv || 1);
+      } else if (t.owner && t.owner !== 'player') {
+        out = g.map(x => {
+          if (!x || x.npcLv) return x;
+          return Object.assign({}, x, { count: Math.max(1, Math.ceil((x.count || 1) * 0.6)), npcLv: clamp(t.lv) });
+        });
+      } else {
+        out = g;
+      }
+      seen.set(g, out);
+      return out;
+    }
+    if (st.regions) {
+      st.regions.forEach(r => {
+        const a = st.map[r.ay] && st.map[r.ay][r.ax];
+        if (!a) return;
+        r.cells.forEach(cell => {
+          const t = st.map[cell[1]] && st.map[cell[1]][cell[0]];
+          if (t) t.garrison = convert(t.garrison, a);
+        });
+      });
+    }
+    st.map.forEach(row => row.forEach(t => {
+      if (t && Array.isArray(t.garrison)) {
+        if (seen.has(t.garrison)) return;
+        if (!st.regions || !(t.rid >= 0)) t.garrison = convert(t.garrison, t);
+      }
+    }));
+    (st.marches || []).forEach(m => {
+      if (m.owner !== 'player' && Array.isArray(m.squads)) {
+        m.squads = m.squads.map(x => x.npcLv ? x : Object.assign({}, x, {
+          count: Math.max(1, Math.ceil((x.count || 1) * 0.6)),
+          npcLv: clamp((st.seasonIdx || 0) + 1)
+        }));
+      }
+    });
+  }
+
+  const oldLoad = loadGame;
+  loadGame = function () {
+    const st = oldLoad.apply(this, arguments);
+    migrate511(st);
+    return st;
+  };
+  const oldCreate = createNewSeasonState;
+  createNewSeasonState = function () {
+    const st = oldCreate.apply(this, arguments);
+    if (st) st.npc511 = 1;
+    return st;
+  };
+  const oldSave = saveGame;
+  saveGame = function () {
+    if (G) migrate511(G);
+    return oldSave.apply(this, arguments);
+  };
+  if (typeof G !== 'undefined' && G) migrate511(G);
+
+  window.addEventListener('DOMContentLoaded', function () {
+    if (G) migrate511(G);
+    const ft = document.querySelector('#v53-footer span');
+    if (ft) ft.textContent = 'v5.11';
+  });
 })();
 </script>
 </body>
