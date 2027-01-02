@@ -875,6 +875,51 @@ body.cityview #hud2 #h2-rail #h2-events{display:none!important}
 #v517-pick .detail517{height:245px;flex-basis:245px}
 }
 </style>
+<style id="v518-style">
+#v518-tut{position:fixed;inset:0;z-index:9000;pointer-events:none;font-family:inherit}
+#v518-tut .blk{position:fixed;background:rgba(0,0,0,.55);pointer-events:auto}
+#v518-tut .hole{position:fixed;border:3px solid #ffe58a;border-radius:10px;box-shadow:0 0 0 3px rgba(255,229,138,.35),0 0 18px #ffd34d;pointer-events:none}
+#v518-label{position:fixed;top:calc(env(safe-area-inset-top,0px) + 150px);left:50%;transform:translateX(-50%);background:rgba(40,30,18,.82);color:#ffe9a8;border:2px solid #c9a24a;border-radius:8px;padding:3px 12px;font-weight:800;font-size:13px;z-index:9002;pointer-events:none;white-space:nowrap}
+#v518-dlg{position:fixed;left:6px;right:6px;bottom:6px;z-index:9003;pointer-events:auto;display:flex;align-items:flex-end;gap:4px}
+#v518-dlg canvas.guide{width:96px;height:128px;image-rendering:pixelated;flex:none}
+#v518-box{flex:1;background:linear-gradient(#fff8e6,#f3e2b8);border:3px solid #6b4a24;border-radius:10px;padding:10px 12px 18px;min-height:84px;color:#3b2612;font-size:15px;font-weight:700;line-height:1.5;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer}
+#v518-box .nm{position:absolute;top:-14px;left:10px;background:#3f7a5a;color:#fff;border:2px solid #234a34;border-radius:6px;padding:0 8px;font-size:12px}
+#v518-box .nx{position:absolute;right:10px;bottom:2px;color:#b5651d;animation:v518b 1s infinite}
+@keyframes v518b{50%{transform:translateY(3px)}}
+#v518-hand{position:fixed;z-index:9004;pointer-events:none;width:40px;height:40px;image-rendering:pixelated;animation:v518h .8s infinite}
+@keyframes v518h{50%{transform:translate(6px,6px)}}
+#v518-skip{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:9005;pointer-events:auto;font-size:12px;padding:3px 8px;border:2px solid #6b4a24;border-radius:6px;background:#f3e2b8;color:#3b2612;font-weight:800}
+.v518-chests{margin:-4px 0 8px;border:2px solid #b08a4a;border-top:none;background:#fbf3dc;border-radius:0 0 8px 8px;padding:6px}
+.v518-crow{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px dashed #d8c08a}
+.v518-crow:last-child{border-bottom:none}
+.v518-crow .ci{width:40px;height:40px;flex:none;image-rendering:pixelated}
+.v518-crow .cm{flex:1;min-width:0}
+.v518-crow .ct{font-weight:800;color:#4a3014}
+.v518-crow .cd{font-size:12px;color:#7a5829}
+.v518-crow .cl{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:800;color:#2f5d2a}
+.v518-crow button,.v518-chests .all{border:2px solid #6b4a24;border-radius:6px;background:linear-gradient(#fbd15b,#df9320);color:#3b1f05;font-weight:800;padding:5px 12px}
+.v518-chests .foot{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.v518-chests .foot button{background:linear-gradient(#f9efda,#e0c68c);padding:4px 10px;font-size:12px}
+#v518-bl{position:absolute;inset:0;padding-top:175px;box-sizing:border-box;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+#v518-bl .box{width:92%;max-width:380px;max-height:78%;overflow:auto;background:#fbf3dc;border:3px solid #6b4a24;border-radius:10px;padding:8px}
+#v518-bl .hd{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#4a3014;font-size:17px;padding:2px 4px 6px;border-bottom:2px solid #d8c08a}
+#v518-bl .hd button{border:none;background:none;font-size:18px;font-weight:900;color:#6b4a24}
+.v518-brow{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px dashed #d8c08a}
+.v518-brow canvas{width:48px;height:48px;image-rendering:pixelated;flex:none}
+.v518-brow .bm{flex:1;min-width:0}
+.v518-brow .bn{font-weight:900;color:#3b2612}
+.v518-brow .bd{font-size:11px;color:#6b5230;line-height:1.35}
+.v518-brow .bc{font-size:12px;font-weight:800;display:flex;gap:6px;flex-wrap:wrap;color:#5a3a16}
+.v518-brow .bc .bad{color:#c62828}
+.v518-brow button{border:2px solid #6b4a24;border-radius:6px;background:linear-gradient(#fbd15b,#df9320);color:#3b1f05;font-weight:800;padding:6px 10px;white-space:nowrap}
+.v518-brow button:disabled{filter:grayscale(.7);opacity:.7}
+.v518-brow .done{font-size:12px;color:#2f6d2a;font-weight:800;white-space:nowrap}
+.v518-plus{flex:none;width:46px;min-height:44px;border:2px dashed #8a6a2a;border-radius:8px;background:#fff6dc;font-size:24px;font-weight:900;color:#8a6a2a}
+.v518-fstat{font-size:10px;color:#2f6d2a;display:block}
+.v518-hosp{margin-top:8px;border-top:1px dashed #d8c08a;padding-top:6px;font-size:12px;color:#4a3014}
+.v518-hosp div{display:flex;justify-content:space-between;padding:2px 0}
+#menu-modal{z-index:9100}
+</style>
 </head>
 <body>
 <div id="v53-intro" role="region" aria-label="像素田园领主开场">
@@ -7045,6 +7090,7 @@ currentQuest = function () {
     let changed = false;
     if (!st.buildings) { st.buildings = {}; changed = true; }
     for (const id of ['hq', 'barracks']) {
+      if (id === 'barracks' && st.v518 && st.v518.fresh && !st.v518.barracksOk) continue; // v5.18 新档兵营需自行修建
       if (!(Number(st.buildings[id]) >= 1)) {
         st.buildings[id] = 1;
         changed = true;
@@ -7734,7 +7780,7 @@ currentQuest = function () {
     if (G && G.v512 && window.v512Sync) window.v512Sync(G);
     const want = armyLimit(hqLv());
     if (!G.formations) G.formations = [];
-    while (G.formations.length < want) {
+    while (G.formations.length < want && !(G.v518 && G.v518.fresh)) { // v5.18 新档由玩家自行创建编队
       const n = G.formations.length + 1;
       G.formations.push({ id:n, name:'编队' + n, heroId:null, front:{ id:'chang_qiang', count:0 }, back:{ id:'chang_qiang', count:0 } });
     }
@@ -14862,7 +14908,7 @@ currentQuest = function () {
      ['#h2-events [data-ic="pouch"]','活动中心',()=>window.v515OpenEvents()],
      ['.cream-round[data-ic="chat"]','频道聊天',()=>window.v515OpenChat()],
      ['#h2-bottom-mid [data-ic="chest"]','战斗宝箱',()=>window.v516OpenChests()],
-     ['.v59-army-btn','所有军队',()=>window.v59OpenTabs('all')],
+     ['.v59-army-btn','当前区域的军队',()=>window.v59OpenRegion()],
      ['#h2-ticker-none','频道聊天',()=>window.v515OpenChat()]
    ];
    bindings.forEach(([sel,title,fn])=>{
@@ -15252,6 +15298,617 @@ currentQuest = function () {
    close();
  });
  const ft=document.querySelector('#v53-footer span');if(ft)ft.textContent='v5.17';
+})();
+</script>
+<script id="v518-script">
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const RN = { food: '粮', wood: '木', stone: '石', iron: '矿石', books: '训练书', gold: '金币', tokens: '兵符' };
+  const CN = ['木质宝箱', '白银宝箱', '黄金宝箱', '钻石宝箱'];
+
+  // ---------- new game setup ----------
+  const oldCreate = createNewSeasonState;
+  createNewSeasonState = function () {
+    const st = oldCreate.apply(this, arguments);
+    st.v518 = { fresh: 1, tut: 0, tutDone: 0, barracksOk: 0 };
+    st.res.food = 150; st.res.wood = 131; st.res.stone = 101;
+    st.gold = 30;
+    st.buildings.barracks = 0;
+    st.buildings.hospital = 0;
+    st.formations = [{ id: 1, name: '编队1', heroId: null, front: { id: 'chang_qiang', count: 2 }, back: { id: 'chang_qiang', count: 0 } }];
+    st.troops.chang_qiang = 2;
+    return st;
+  };
+  function fresh() { return !!(G && G.v518 && G.v518.fresh); }
+
+  // ---------- build costs / times for first construction ----------
+  const FIRST = {
+    barracks: { wood: 157, stone: 128, t: 2 },
+    hospital: { wood: 154, stone: 126, t: 9 },
+    warehouse: { wood: 90, stone: 70, t: 6 },
+    smithy: { wood: 120, stone: 100, t: 8 },
+    academy: { wood: 130, stone: 100, t: 8 },
+    market: { wood: 110, stone: 90, t: 6 },
+    altar: { wood: 120, stone: 90, t: 6 },
+    watch: { wood: 100, stone: 110, t: 6 },
+    wall: { wood: 100, stone: 120, t: 6 },
+    drill: { wood: 140, stone: 110, t: 8 }
+  };
+  const PADFIRST = { wood: 85, stone: 66, t: 5 };
+  const DESC = {
+    barracks: '兵营是招募步兵的地方。兵营等级越高，招募速度就越快，可招募的兵种就越多。',
+    hospital: '士兵战败后有一定几率回到医馆，治疗后可再次作战。医馆等级越高治疗时间越短。',
+    pad: '用来存放粮食，等级越高能存放的粮食就越多。'
+  };
+  const oldCost = getBuildingCost;
+  getBuildingCost = function (id) {
+    if (G && (G.buildings[id] || 0) <= 0 && FIRST[id]) {
+      const disc = 1 - (Number(getPolicyVal('buildDisc')) || 0);
+      return { wood: Math.round(FIRST[id].wood * disc), stone: Math.round(FIRST[id].stone * disc) };
+    }
+    return oldCost.apply(this, arguments);
+  };
+  const oldUnlock = v5Unlocked;
+  v5Unlocked = function (key) {
+    if (fresh() && key === 'hospital') return true;
+    return oldUnlock.apply(this, arguments);
+  };
+  function firstTime(id, pad) {
+    if (pad) return PADFIRST.t;
+    return FIRST[id] ? FIRST[id].t : 6;
+  }
+  const oldCore = v3StartCoreUpgrade;
+  v3StartCoreUpgrade = function (id) {
+    const lv = G.buildings[id] || 0;
+    const before = (G.buildQueue || []).length;
+    const out = oldCore.apply(this, arguments);
+    const q = G.buildQueue || [];
+    if (lv <= 0 && q.length > before) {
+      const j = q.find(x => x.kind === 'core' && x.id === id);
+      if (j) { j.dur = firstTime(id, false); j.end = G.totalTime + j.dur; j.first518 = 1; }
+    }
+    return out;
+  };
+  const oldPad = v3StartPadBuild;
+  v3StartPadBuild = function (slot, type) {
+    const p = G.cityPads && G.cityPads[slot];
+    const lv = p ? p.lv : 0;
+    const before = (G.buildQueue || []).length;
+    if (lv <= 0 && !(G.cityPads && G.cityPads[slot] && G.cityPads[slot].lv > 0)) {
+      // first pad build uses 粮仓 cost
+    }
+    const out = oldPad.apply(this, arguments);
+    const q = G.buildQueue || [];
+    if (lv <= 0 && q.length > before) {
+      const j = q.find(x => x.kind === 'pad' && x.id === slot);
+      if (j) { j.dur = PADFIRST.t; j.end = G.totalTime + j.dur; }
+    }
+    return out;
+  };
+  // pad first cost
+  const oldPadCostBase = PAD_TYPES;
+  function padCost(slot) {
+    const p = G.cityPads && G.cityPads[slot];
+    if (!p || !(p.lv > 0)) return { wood: PADFIRST.wood, stone: PADFIRST.stone };
+    const pt = PAD_TYPES[p.type] || PAD_TYPES.farm;
+    const c = {};
+    Object.entries(pt.cost).forEach(([k, v]) => c[k] = Math.round(v * (p.lv + 1)));
+    return c;
+  }
+
+  // completion toast
+  const oldTick = v3TickBuild;
+  v3TickBuild = function () {
+    const q = (G && G.buildQueue) ? G.buildQueue.slice() : [];
+    oldTick.apply(this, arguments);
+    q.forEach(j => {
+      if ((G.buildQueue || []).includes(j)) return;
+      if (j.kind === 'core' && j.targetLv === 1) {
+        if (j.id === 'barracks') {
+          if (G.v518) G.v518.barracksOk = 1;
+          showToast('解锁了新士兵');
+          setTimeout(() => showToast('兵营 修建完成'), 700);
+        } else showToast((BUILDINGS[j.id] ? BUILDINGS[j.id].name : '建筑') + ' 修建完成');
+      }
+    });
+    tickHospital();
+  };
+
+  // ---------- 建筑列表 ----------
+  function bname(key) {
+    if (key.startsWith('pad')) return '粮仓';
+    return BUILDINGS[key] ? BUILDINGS[key].name : key;
+  }
+  function lvOf(key) {
+    if (key.startsWith('pad')) { const p = G.cityPads && G.cityPads[key]; return p ? p.lv || 0 : 0; }
+    return G.buildings[key] || 0;
+  }
+  function jobOf(key) {
+    return (G.buildQueue || []).find(j => (key.startsWith('pad') ? j.kind === 'pad' && j.id === key : j.kind === 'core' && j.id === key));
+  }
+  function listKeys() {
+    const ks = ['barracks', 'hospital'];
+    const pad = CITY_SLOTS.find(s => s.kind === 'pad');
+    if (pad) ks.push(pad.key);
+    ['warehouse', 'smithy', 'academy', 'market', 'altar', 'watch', 'wall', 'drill', 'b_shield', 'b_spear', 'b_archer', 'b_cav'].forEach(k => { if (BUILDINGS[k] && CITY_SLOTS.some(s => s.key === k)) ks.push(k); });
+    CITY_SLOTS.filter(s => s.kind === 'pad' && s.key !== (pad && pad.key)).forEach(s => ks.push(s.key));
+    return ks;
+  }
+  function costOf(key) {
+    if (key.startsWith('pad')) return padCost(key);
+    return getBuildingCost(key);
+  }
+  function fmtT(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  window.v518BuildList = function () {
+    close518List();
+    const host = $('panel-city') || document.body;
+    const m = document.createElement('div');
+    m.id = 'v518-bl';
+    let h = '<div class="box"><div class="hd"><span>建筑列表</span><button aria-label="关闭" onclick="v518CloseList()">✕</button></div>';
+    listKeys().forEach(k => {
+      const lv = lvOf(k), job = jobOf(k);
+      const pad = k.startsWith('pad');
+      const unlocked = pad ? true : v5Unlocked(k);
+      const cost = lv > 0 ? null : costOf(k);
+      const desc = k === 'barracks' ? DESC.barracks : k === 'hospital' ? DESC.hospital : pad ? DESC.pad : ((BUILDINGS[k] && BUILDINGS[k].desc) || '');
+      h += '<div class="v518-brow" data-b518="' + k + '"><canvas width="48" height="48" data-spr="' + k + '"></canvas><div class="bm"><div class="bn">' + E(bname(k)) + (lv > 0 ? ' <small>等级' + lv + '</small>' : '') + '</div><div class="bd">' + E(desc) + '</div>';
+      if (cost) h += '<div class="bc">' + Object.entries(cost).map(([r, v]) => '<span class="' + ((G.res[r] || 0) < v ? 'bad' : '') + '">' + (RN[r] || r) + ' ' + v + '</span>').join('') + '<span>◷ ' + fmtT(pad ? PADFIRST.t : firstTime(k, false)) + '</span></div>';
+      h += '</div>';
+      if (job) h += '<span class="done">建造中 ' + fmtT(job.end - G.totalTime) + '</span>';
+      else if (lv > 0) h += '<span class="done">已修建</span>';
+      else if (!unlocked) h += '<span class="done">' + E((typeof V5_UNLOCK_TXT !== 'undefined' && V5_UNLOCK_TXT[k]) || '未解锁') + '</span>';
+      else h += '<button onclick="v518Build(\'' + k + '\')">修建</button>';
+      h += '</div>';
+    });
+    h += '</div>';
+    m.innerHTML = h;
+    m.addEventListener('click', e => { if (e.target === m) close518List(); });
+    host.appendChild(m);
+    m.querySelectorAll('canvas[data-spr]').forEach(c => {
+      const slot = CITY_SLOTS.find(s => s.key === c.dataset.spr);
+      try {
+        const spr = citySpriteFor(slot);
+        const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+        const k = Math.min(46 / spr.width, 46 / spr.height);
+        x.drawImage(spr, (48 - spr.width * k) / 2, (48 - spr.height * k) / 2, spr.width * k, spr.height * k);
+      } catch (e) {}
+    });
+  };
+  function close518List() { const m = $('v518-bl'); if (m) m.remove(); }
+  window.v518CloseList = close518List;
+  window.v518Build = function (k) {
+    if (k.startsWith('pad')) {
+      const p = G.cityPads && G.cityPads[k];
+      if (!p || !(p.lv > 0)) {
+        if (!G.buildQueue) G.buildQueue = [];
+        if (G.buildQueue.length >= 2) return showToast('建造队列已满（最多 2 个）');
+        if (jobOf(k)) return showToast('正在建造中');
+        const c = padCost(k);
+        if (!spend(c)) return showToast('资源不足');
+        if (!G.cityPads) G.cityPads = {};
+        G.cityPads[k] = { type: 'farm', lv: 0 };
+        G.buildQueue.push({ kind: 'pad', id: k, type: 'farm', targetLv: 1, end: G.totalTime + PADFIRST.t, dur: PADFIRST.t });
+        showToast('粮仓 开始修建');
+        saveGame();
+      }
+    } else v3StartCoreUpgrade(k);
+    if ($('v518-bl')) window.v518BuildList();
+    if (currentTab === 'city') drawCityScene();
+    renderTopBar();
+  };
+  function hookHammer() {
+    const b = document.querySelector('#city-bottom [data-c="hammer"]');
+    if (b && !b.dataset.v518) { b.dataset.v518 = '1'; b.onclick = () => window.v518BuildList(); b.title = '建筑列表'; }
+  }
+  const oldCity = renderCityPanel;
+  renderCityPanel = function () { const o = oldCity.apply(this, arguments); hookHammer(); return o; };
+
+  // ---------- chests inline in army panel ----------
+  let expanded = null;
+  function chestsOf(i) { return (G.chests513 || []).filter(c => c.army === i); }
+  function lootOf(c) {
+    const src = c.left || c.loot || {};
+    const bonus = c.left ? 0 : (Number(getPolicyVal('lootPct')) || 0);
+    return Object.entries(src).filter(([, v]) => v > 0).map(([k, v]) => '<span>' + (RN[k] || E(k)) + ' ' + (['food', 'wood', 'stone', 'iron'].includes(k) ? Math.round(v * (1 + bonus)) : v) + '</span>').join('');
+  }
+  function chestCanvas(tier) {
+    return '<canvas class="ci" width="20" height="20" data-tier="' + tier + '"></canvas>';
+  }
+  function drawChests(root) {
+    root.querySelectorAll('canvas.ci').forEach(c => {
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      const t = Number(c.dataset.tier) || 0;
+      const cols = [['#d9a66b', '#ad7140', '#78502f'], ['#f2f3ec', '#b8c5c8', '#788b94'], ['#ffe47a', '#edb52f', '#b77920'], ['#b8f4f5', '#45c5d6', '#337fac']][t];
+      x.fillStyle = '#3a2616'; x.fillRect(2, 5, 16, 13);
+      x.fillStyle = cols[1]; x.fillRect(3, 6, 14, 11);
+      x.fillStyle = cols[0]; x.fillRect(3, 6, 14, 4);
+      x.fillStyle = cols[2]; x.fillRect(9, 6, 2, 11);
+      x.fillStyle = '#f2d36b'; x.fillRect(9, 10, 2, 3);
+    });
+  }
+  function decorateChests() {
+    document.querySelectorAll('#v59-mask .c513').forEach(b => {
+      const i = Number(b.dataset.army);
+      b.setAttribute('onclick', 'event.stopPropagation();v518ToggleChest(' + i + ')');
+      const card = b.closest('.v59-army');
+      if (!card || expanded !== i) return;
+      const cs = chestsOf(i);
+      if (!cs.length) return;
+      const d = document.createElement('div');
+      d.className = 'v518-chests';
+      d.innerHTML = cs.map(c => {
+        const opened = !!c.opened518 || !!c.left;
+        return '<div class="v518-crow" data-chest518="' + c.id + '">' + chestCanvas(c.tier) + '<div class="cm"><div class="ct">' + CN[c.tier] + '</div>' +
+          (opened ? '<div class="cl">' + lootOf(c) + '</div>' : '<div class="cd">打开看看，里面有什么呢</div>') + '</div>' +
+          (opened ? '<button class="v518-claim" onclick="v518Claim(' + c.id + ')">领取</button>' : '<button class="v518-open" onclick="v518Open(' + c.id + ')">打开</button>') + '</div>';
+      }).join('') + (cs.length > 1 ? '<div class="foot"><button onclick="v518OpenAll(' + i + ')">打开所有</button><button onclick="v518ClaimAll(' + i + ')">领取所有</button></div>' : '');
+      card.after(d);
+      drawChests(d);
+    });
+  }
+  window.v518ToggleChest = function (i) { expanded = expanded === i ? null : i; if (window.v59Refresh) window.v59Refresh(); };
+  window.v513OpenChests = function (i) {
+    expanded = i;
+    const m = $('v59-mask');
+    if (!(m && m.classList.contains('open'))) window.v59OpenTabs('all');
+    if (window.v59Refresh) window.v59Refresh();
+  };
+  window.v518Open = function (id) {
+    const c = (G.chests513 || []).find(x => x.id === id);
+    if (c) { c.opened518 = 1; expanded = c.army; }
+    saveGame(); window.v59Refresh();
+  };
+  window.v518OpenAll = function (i) { chestsOf(i).forEach(c => c.opened518 = 1); saveGame(); window.v59Refresh(); };
+  window.v518Claim = function (id) {
+    const c = (G.chests513 || []).find(x => x.id === id);
+    if (!c) return;
+    c.opened518 = 1;
+    window.v513Claim(id);
+    if (G.v518 && G.v518.tut === 5) G.v518.tut = 6;
+  };
+  window.v518ClaimAll = function (i) {
+    chestsOf(i).forEach(c => c.opened518 = 1);
+    expanded = i;
+    window.v513ClaimAll();
+    if (G.v518 && G.v518.tut === 5) G.v518.tut = 6;
+  };
+  const oldRefresh = window.v59Refresh;
+  if (oldRefresh) window.v59Refresh = function () { const o = oldRefresh.apply(this, arguments); try { decorateChests(); } catch (e) { console.error(e); } return o; };
+
+  // chest loss when army wiped
+  function armyCount(i) { const f = G.formations[i]; return f ? (f.front.count || 0) + (f.back.count || 0) : 0; }
+  function dropLostChests() {
+    if (!G || !Array.isArray(G.chests513)) return;
+    const lost = new Set();
+    G.chests513.forEach(c => { if (armyCount(c.army) <= 0) lost.add(c.army); });
+    if (!lost.size) return;
+    const n = G.chests513.length;
+    G.chests513 = G.chests513.filter(c => !lost.has(c.army));
+    if (G.chests513.length !== n) showToast('士兵阵亡，背包中的宝箱随之消失');
+  }
+
+  // ---------- hospital ----------
+  function hosp() { if (!Array.isArray(G.hosp518)) G.hosp518 = []; return G.hosp518; }
+  function hospChance() { const lv = G.buildings.hospital || 0; return lv <= 0 ? 0 : Math.min(0.7, 0.3 + (lv - 1) * 0.05); }
+  function hospTime() { const lv = G.buildings.hospital || 0; return Math.max(10, 40 - lv * 5); }
+  function admit(losses) {
+    const ch = hospChance();
+    if (ch <= 0) return 0;
+    let n = 0;
+    losses.forEach(s => {
+      for (let k = 0; k < s.dead; k++) if (Math.random() < ch) { hosp().push({ id: s.id, form: s.form, slot: s.slot, end: G.totalTime + hospTime() }); n++; }
+    });
+    if (n) showToast(n + ' 名士兵被送往医馆救治');
+    return n;
+  }
+  function lossesFrom(res) {
+    return (res && res.survivorsL || res && res.survivors || []).map(s => ({ id: s.id, dead: Math.max(0, (s.init || 0) - (s.rem || 0)), form: s.formIdx, slot: s.slot })).filter(s => s.dead > 0);
+  }
+  function tickHospital() {
+    if (!G || !Array.isArray(G.hosp518) || !G.hosp518.length) return;
+    const done = G.hosp518.filter(h => G.totalTime >= h.end);
+    if (!done.length) return;
+    G.hosp518 = G.hosp518.filter(h => G.totalTime < h.end);
+    done.forEach(h => {
+      const f = G.formations[h.form];
+      let placed = false;
+      if (f) {
+        const cap = getFormationCap();
+        const n = (f.front.count || 0) + (f.back.count || 0);
+        if (n < cap) {
+          const sl = h.slot && f[h.slot] ? h.slot : 'front';
+          if (!f[sl].count) f[sl].id = h.id;
+          if (f[sl].id === h.id) { f[sl].count++; placed = true; }
+          else { const other = sl === 'front' ? 'back' : 'front'; if (!f[other].count || f[other].id === h.id) { f[other].id = h.id; f[other].count++; placed = true; } }
+        }
+      }
+      if (!placed) { G.v56 = G.v56 || {}; G.v56.reserve = G.v56.reserve || []; G.v56.reserve.push(h.id); }
+      G.troops[h.id] = (G.troops[h.id] || 0) + 1;
+    });
+    showToast(done.length + ' 名士兵治疗完毕，已归队');
+    saveGame();
+  }
+  const oldFinish = window.v512FinishBattle;
+  if (oldFinish) window.v512FinishBattle = function () {
+    const snap = [];
+    (G.formations || []).forEach((f, i) => snap.push(armyCount(i)));
+    const o = oldFinish.apply(this, arguments);
+    try {
+      const losses = [];
+      (G.formations || []).forEach((f, i) => {
+        const d = (snap[i] || 0) - armyCount(i);
+        if (d > 0) losses.push({ id: f.front.id || 'chang_qiang', dead: d, form: i, slot: 'front' });
+      });
+      admit(losses);
+      dropLostChests();
+    } catch (e) { console.error(e); }
+    return o;
+  };
+  const oldDef = window.v512ApplyDefenseLoss;
+  if (oldDef) window.v512ApplyDefenseLoss = function (res) {
+    const o = oldDef.apply(this, arguments);
+    try { admit(lossesFrom(res)); dropLostChests(); } catch (e) { console.error(e); }
+    return o;
+  };
+
+  // ---------- barracks info / recruit polish ----------
+  function polishBuilding(key, tab) {
+    const card = $('v56-card');
+    if (!card) return;
+    if (key === 'barracks' && tab === 'info') {
+      const chip = card.querySelector('.v56-chip');
+      const lv = G.buildings.barracks || 0;
+      if (chip && lv < 2) chip.textContent = '2级解锁新士兵';
+      if (lv > 0 && !card.querySelector('.v518-cond')) {
+        const need = lv + 1;
+        const ok = (G.buildings.hq || 0) >= need;
+        const d = document.createElement('div');
+        d.className = 'v518-cond v56-sec';
+        d.innerHTML = '升级条件<div class="v56-cond ' + (ok ? '' : 'bad') + '">需要主城等级' + need + '</div>';
+        const btn = [...card.querySelectorAll('button')].find(b => b.textContent.trim() === '升级');
+        if (btn) btn.before(d); else card.appendChild(d);
+      }
+    }
+    if (key === 'hospital') {
+      const list = Array.isArray(G.hosp518) ? G.hosp518 : [];
+      if (!card.querySelector('.v518-hosp')) {
+        const d = document.createElement('div');
+        d.className = 'v518-hosp';
+        d.innerHTML = '<b>治疗中（' + list.length + '）</b>' + (list.length ? list.slice(0, 8).map(h => '<div><span>' + E(TROOPS[h.id] ? TROOPS[h.id].name : h.id) + '</span><span>' + fmtT(h.end - G.totalTime) + '</span></div>').join('') : '<div>暂无伤兵</div>');
+        card.appendChild(d);
+      }
+    }
+    if (key === 'barracks' && tab === 'recruit') {
+      const forms = card.querySelector('.v56-forms');
+      if (forms && !forms.querySelector('.v518-plus')) {
+        const lim = window.v56 && v56.armyLimit ? v56.armyLimit(G.buildings.hq || 1) : 3;
+        const plus = document.createElement('button');
+        plus.className = 'v518-plus';
+        plus.textContent = '+';
+        plus.title = '创建编队';
+        plus.disabled = G.formations.length >= lim;
+        plus.onclick = () => window.v518NewArmy();
+        forms.insertBefore(plus, forms.firstChild);
+        [...forms.querySelectorAll('.v56-form')].forEach((el, i) => {
+          const busy = window.v512 && window.v512.busy && window.v512.busy(i);
+          const s = document.createElement('span');
+          s.className = 'v518-fstat';
+          s.textContent = busy ? '外出' : '待命';
+          el.appendChild(s);
+        });
+      }
+      const lab = [...card.querySelectorAll('.v56-label')].find(x => x.textContent.includes('兵种解锁格'));
+      if (lab) lab.childNodes[0].nodeValue = '选择士兵 ';
+    }
+  }
+  const oldAfter = window.v516AfterBuilding;
+  window.v516AfterBuilding = function (key, tab, mask) {
+    if (oldAfter) oldAfter.apply(this, arguments);
+    try { polishBuilding(key, tab); } catch (e) { console.error(e); }
+  };
+  window.v518NewArmy = function () {
+    const lim = window.v56 && v56.armyLimit ? v56.armyLimit(G.buildings.hq || 1) : 3;
+    if (G.formations.length >= lim) return showToast('军队数量已达上限，提升主城可增加');
+    const n = G.formations.length + 1;
+    G.formations.push({ id: n, name: '编队' + n, heroId: null, front: { id: 'chang_qiang', count: 0 }, back: { id: 'chang_qiang', count: 0 } });
+    showToast('已创建 编队' + n);
+    saveGame();
+    if (window.v56Refresh) window.v56Refresh();
+  };
+
+  // ---------- settings ----------
+  function armyButtons() {
+    document.querySelectorAll('.v59-army-btn, #city-bottom .v59-city-army').forEach(b => {
+      if (b._v518r) return;
+      b._v518r = 1;
+      b.title = '当前区域的军队';
+      ['mouseup','pointerup','click'].forEach(tp=>b.addEventListener(tp, function (ev) {
+        ev.stopImmediatePropagation(); ev.preventDefault();
+        if (currentTab === 'city') window.v59OpenRegion(G.hqPos.x, G.hqPos.y);
+        else if (selectedTile) window.v59OpenRegion(selectedTile.x, selectedTile.y);
+        else window.v59OpenRegion(G.hqPos.x, G.hqPos.y);
+      }, true));
+    });
+  }
+  function settings() {
+    const card = $('v53-menu');
+    if (!card || $('v518-tut-setting')) return;
+    const d = document.createElement('div');
+    d.className = 'v53-setting';
+    d.id = 'v518-tut-setting';
+    d.innerHTML = '<span>新手教程</span><button class="btn secondary sm" id="v518-tut-btn" type="button"></button>';
+    card.appendChild(d);
+    const sync = () => { $('v518-tut-btn').textContent = tutActive() ? '进行中 · 点击跳过' : '已结束'; };
+    $('v518-tut-btn').onclick = () => { if (G.v518) { G.v518.tutDone = 1; saveGame(); } hideTut(); sync(); showToast('已跳过新手教程'); };
+    sync();
+    const ft = document.querySelector('#v53-footer span');
+    if (ft) ft.textContent = 'v5.18';
+  }
+
+  // ---------- tutorial ----------
+  function tutActive() {
+    return !!(G && G.v518 && G.v518.fresh && !G.v518.tutDone);
+  }
+  function hideTut() {
+    ['v518-tut', 'v518-label', 'v518-dlg', 'v518-hand', 'v518-skip'].forEach(id => { const e = $(id); if (e) e.remove(); });
+  }
+  function guideCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 24; c.height = 32; c.className = 'guide';
+    const x = c.getContext('2d');
+    const P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    // original 国风 lady musician with a pipa
+    P(7, 2, 10, 3, '#2a1d2e'); P(5, 4, 14, 6, '#2a1d2e'); P(4, 8, 3, 12, '#2a1d2e'); P(17, 8, 3, 12, '#2a1d2e');
+    P(9, 0, 6, 3, '#2a1d2e'); P(10, 0, 2, 1, '#e8b84a'); P(15, 3, 3, 1, '#d94f6a');
+    P(7, 6, 10, 8, '#f6cfa4'); P(8, 9, 2, 2, '#2a1d2e'); P(14, 9, 2, 2, '#2a1d2e'); P(11, 12, 2, 1, '#c46a5a');
+    P(6, 14, 12, 3, '#f3e6c8'); P(5, 17, 14, 9, '#3f8f86'); P(4, 24, 16, 6, '#2f6f6a');
+    P(11, 17, 2, 13, '#e8d7a8');
+    P(15, 16, 3, 5, '#f6cfa4'); P(3, 17, 3, 6, '#f6cfa4');
+    // pipa
+    P(14, 18, 7, 9, '#b5763a'); P(15, 17, 5, 1, '#7a4a22'); P(17, 10, 2, 8, '#7a4a22'); P(16, 21, 3, 3, '#e8c98a');
+    P(6, 30, 4, 2, '#3a2616'); P(14, 30, 4, 2, '#3a2616');
+    return c;
+  }
+  function handCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16; c.id = 'v518-hand';
+    const x = c.getContext('2d');
+    const rows = ['....oo..........', '...ohho.........', '...ohho.........', '...ohho.........', '...ohhooo.......', '...ohhohhooo....', 'oo.ohhohhohho...', 'ohhohhhhhhhho...', 'ohhhhhhhhhhho...', '.ohhhhhhhhhho...', '.ohhhhhhhhho....', '..ohhhhhhhho....', '..ohhhhhhho.....', '...ooooooo......', '................', '................'];
+    rows.forEach((r, y) => [...r].forEach((ch, xx) => { if (ch === 'o') { x.fillStyle = '#3a2616'; x.fillRect(xx, y, 1, 1); } if (ch === 'h') { x.fillStyle = '#f6cfa4'; x.fillRect(xx, y, 1, 1); } }));
+    return c;
+  }
+  const LINES = {
+    0: '军队在占领土地之后，会掉落宝箱，放入士兵背包。',
+    1: '需要注意，士兵死亡宝箱也会随之消失，所以最好及时领取。',
+    6: '我们获得了足够的资源，接下来去主城修建兵营，招募更多士兵吧。',
+    14: '首先，我们需要创建一支军队'
+  };
+  function visible(el) { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  function step() {
+    if (!tutActive()) return -1;
+    const t = G.v518;
+    const chests = G.chests513 || [];
+    const claimed = t.claimed || (t.tut >= 6);
+    if (t.tut < 2) return t.tut;
+    if (!chests.length && !claimed && t.tut < 6) {
+      if (getLandCount('player') > 1) { t.claimed = 1; t.tut = 6; return 6; }
+      return 2.5; // waiting for first conquest: hint only? keep quiet
+    }
+    if (t.tut === 6) return 6;
+    if (t.tut < 6) {
+      const m = $('v59-mask');
+      const open = m && m.classList.contains('open');
+      if (!open) return 3;
+      if (expanded == null || !document.querySelector('.v518-chests')) return 4;
+      if (document.querySelector('.v518-open')) return 4.5;
+      return 5;
+    }
+    if (currentTab !== 'city') {
+      const enter = document.querySelector('#v513-actions [data-action="enter"]');
+      if (enter && visible(enter)) return 8;
+      return 7;
+    }
+    if ((G.buildings.barracks || 0) <= 0) {
+      if ($('v518-bl')) return 10;
+      return 9;
+    }
+    const bm = $('v56-mask');
+    const bopen = bm && !bm.hidden && bm.querySelector('#v56-card');
+    if (!bopen) return 12;
+    const rec = [...bm.querySelectorAll('#v56-tabs button')].find(b => b.textContent.includes('招募'));
+    if (rec && !rec.classList.contains('on')) return 13;
+    return 14;
+  }
+  let lastKey = '';
+  function renderTut() {
+    armyButtons(); settings();
+    const intro = $('v53-intro');
+    if (!tutActive() || (intro && !intro.hidden && intro.isConnected)) { if ($('v518-tut') || $('v518-dlg')) hideTut(); return; }
+    const s = step();
+    if (s < 0 || s === 2.5) { hideTut(); return; }
+    let target = null, text = null, advance = null;
+    if (s === 0 || s === 1) { text = LINES[s]; advance = () => { G.v518.tut = s + 1; }; }
+    else if (s === 3) target = document.querySelector('.v59-army-btn') || document.querySelector('#h2-bottom-mid .v59-army-btn');
+    else if (s === 4) target = document.querySelector('#v59-mask .c513');
+    else if (s === 4.5) target = document.querySelector('.v518-open');
+    else if (s === 5) target = document.querySelector('.v518-claim');
+    else if (s === 6) { text = LINES[6]; advance = () => { G.v518.tut = 7; G.v518.claimed = 1; }; }
+    else if (s === 7) target = document.querySelector('#hud2 [data-ic="city"]');
+    else if (s === 8) target = document.querySelector('#v513-actions [data-action="enter"]');
+    else if (s === 9) target = document.querySelector('#city-bottom [data-c="hammer"]');
+    else if (s === 10) target = document.querySelector('#v518-bl [data-b518="barracks"] button');
+    else if (s === 12) {
+      const cv = $('city-canvas');
+      if (cv) {
+        const r = cv.getBoundingClientRect();
+        target = { getBoundingClientRect: () => ({ left: r.left + r.width * 0.22 - 28, top: r.top + r.height * 0.505 - 28, right: r.left + r.width * 0.22 + 28, bottom: r.top + r.height * 0.505 + 28, width: 56, height: 56 }) };
+      }
+    }
+    else if (s === 13) target = [...document.querySelectorAll('#v56-tabs button')].find(b => b.textContent.includes('招募'));
+    else if (s === 14) {
+      text = LINES[14];
+      target = document.querySelector('.v518-plus');
+      advance = () => { G.v518.tutDone = 1; saveGame(); };
+    }
+    const key = JSON.stringify([s, target && target.getBoundingClientRect ? rectKey(target) : 0, !!text]);
+    if (key === lastKey && $('v518-label')) return;
+    lastKey = key;
+    hideTut();
+    const lab = document.createElement('div'); lab.id = 'v518-label'; lab.textContent = '教程中，请勿离开'; document.body.appendChild(lab);
+    const sk = document.createElement('button'); sk.id = 'v518-skip'; sk.textContent = '跳过教程'; sk.onclick = () => { G.v518.tutDone = 1; saveGame(); hideTut(); }; document.body.appendChild(sk);
+    const ov = document.createElement('div'); ov.id = 'v518-tut'; document.body.appendChild(ov);
+    if (target && visible(target)) {
+      const r = target.getBoundingClientRect();
+      const pad = 4;
+      const L = r.left - pad, T = r.top - pad, R = r.right + pad, B = r.bottom + pad;
+      const W = innerWidth, H = innerHeight;
+      [[0, 0, W, T], [0, B, W, H - B], [0, T, L, B - T], [R, T, W - R, B - T]].forEach(([x, y, w, h]) => {
+        if (w <= 0 || h <= 0) return;
+        const b = document.createElement('div'); b.className = 'blk';
+        b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.width = w + 'px'; b.style.height = h + 'px';
+        ov.appendChild(b);
+      });
+      const hole = document.createElement('div'); hole.className = 'hole';
+      hole.style.left = L + 'px'; hole.style.top = T + 'px'; hole.style.width = (R - L) + 'px'; hole.style.height = (B - T) + 'px';
+      ov.appendChild(hole);
+      const hd = handCanvas();
+      hd.style.left = Math.min(innerWidth - 44, R - 6) + 'px'; hd.style.top = Math.min(innerHeight - 44, B - 8) + 'px';
+      document.body.appendChild(hd);
+    } else if (text) {
+      const b = document.createElement('div'); b.className = 'blk';
+      b.style.left = '0'; b.style.top = '0'; b.style.width = '100%'; b.style.height = '100%';
+      ov.appendChild(b);
+    }
+    if (text) {
+      const dlg = document.createElement('div'); dlg.id = 'v518-dlg';
+      dlg.appendChild(guideCanvas());
+      const box = document.createElement('div'); box.id = 'v518-box';
+      box.innerHTML = '<span class="nm">阿弦</span>' + E(text) + '<span class="nx">▼</span>';
+      box.onclick = () => { advance && advance(); lastKey = ''; renderTut(); };
+      dlg.appendChild(box);
+      document.body.appendChild(dlg);
+      if (s === 14) { dlg.style.bottom = 'auto'; dlg.style.top = '150px'; dlg.style.alignItems = 'flex-start'; }
+    }
+  }
+  function rectKey(t) { const r = t.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(','); }
+
+  // claim detection
+  const oldClaim = window.v513Claim;
+  setInterval(() => {
+    try {
+      if (G && G.v518 && G.v518.fresh && !G.v518.tutDone && G.v518.tut >= 2 && G.v518.tut < 6) {
+        if (G.v518.hadChest && !(G.chests513 || []).length) { G.v518.tut = 6; G.v518.claimed = 1; }
+        if ((G.chests513 || []).length) G.v518.hadChest = 1;
+      }
+      tickHospital();
+      renderTut();
+      const ft = document.querySelector('#v53-footer span');
+      if (ft && ft.textContent !== 'v5.18') ft.textContent = 'v5.18';
+    } catch (e) { console.error(e); }
+  }, 350);
+  window.v518 = { step, tutActive };
 })();
 </script>
 </body>
