@@ -920,6 +920,7 @@ body.cityview #hud2 #h2-rail #h2-events{display:none!important}
 .v518-hosp div{display:flex;justify-content:space-between;padding:2px 0}
 #menu-modal{z-index:9100}
 </style>
+<style id="v5181-style">.v56-chip.v5181-green{background:#9fca55;color:#294b16}.v518-cond{text-align:center}</style>
 </head>
 <body>
 <div id="v53-intro" role="region" aria-label="像素田园领主开场">
@@ -7765,7 +7766,7 @@ currentQuest = function () {
   function foodCap(farmLv) { return 1200 + (farmLv == null ? farmLevels() : farmLv) * 400 + lateStorage(); }
   function woodCap(lv) { return 1200 + Math.max(0, lv == null ? bLv('warehouse') : lv) * 500 + lateStorage(); }
 
-  function recruitReduce(lv) { const l = Math.max(1, lv || 1); return l <= 6 ? (l - 1) * 4 : 20 + Math.floor((Math.min(l, 20) - 6) * 2.5); }
+  function recruitReduce(lv) { const l = Math.max(1, lv || 1); return Math.min(60, (l - 1) * 5); }
   function forgeReduce(lv) { return Math.min(60, Math.max(0, (lv - 1) * 3)); }
   function marchReduce(lv) { const l = Math.max(1, lv || 1); return l <= 10 ? (l - 1) * 3 : 27 + (Math.min(l, 20) - 10); }
   function soldierCap(lv) { return Math.min(6, Math.max(1, lv || 1)); }
@@ -7917,11 +7918,12 @@ currentQuest = function () {
       h += '<button class="v56-btn" onclick="v3SpeedJob(' + ji + ');v56Refresh()">立即完成 金币15</button>';
       return h;
     }
-    if (lv > 0 && lv >= maxLv) {
-      const why = lv >= 20 ? '已满级' : (id !== 'hq' ? '需先提升主城等级' : '已满级');
-      h += '<div class="v56-center v56-mini">' + why + '</div>';
+    const absoluteMax = kind === 'pad' ? 20 : ((BUILDINGS[id] && BUILDINGS[id].maxLv) || 20);
+    if (lv > 0 && lv >= absoluteMax) {
+      h += '<div class="v56-center v56-mini">已满级</div>';
       return h;
     }
+    const needsHQ = lv > 0 && id !== 'hq' && lv >= maxLv;
     let cost = {};
     if (kind === 'pad') {
       const pt = info.pt || PAD_TYPES.farm;
@@ -7932,6 +7934,9 @@ currentQuest = function () {
       h += '<div class="v56-sec">升级费用</div>';
       h += '<div class="v56-cost">' + costHtml(cost) + '</div>';
       h += '<div class="v56-time">◷ ' + fmtTime(v3BuildTime(lv)) + '</div>';
+    }
+    if (lv > 0 && id !== 'hq') {
+      h += '<div class="v56-sec v518-cond">升级条件<div class="v56-cond ' + (needsHQ ? 'bad' : '') + '">需要主城等级' + (lv + 1) + '</div></div>';
     }
     if (id === 'hq' && lv > 0) {
       const need = landNeed(lv + 1);
@@ -7945,7 +7950,7 @@ currentQuest = function () {
     } else {
       const afford = Object.entries(cost).every(([k,v]) => (G.res[k] || 0) >= v);
       const landOk = !(id === 'hq' && lv > 0 && getLandCount('player') < landNeed(lv + 1));
-      h += '<button class="v56-btn" ' + ((!afford || !landOk) ? 'disabled' : '') + ' onclick="v56Upgrade()">' + (lv <= 0 ? '建造' : '升级') + '</button>';
+      h += '<button class="v56-btn" ' + ((!afford || !landOk || needsHQ) ? 'disabled' : '') + ' onclick="v56Upgrade()">' + (lv <= 0 ? '建造' : '升级') + '</button>';
     }
     return h;
   }
@@ -7961,7 +7966,7 @@ currentQuest = function () {
   function infoPage(info) {
     const lv = info.lv;
     const id = info.id;
-    const maxLv = info.kind === 'pad' ? Math.min(20, hqLv()) : bldCap(id);
+    const maxLv = info.kind === 'pad' ? 20 : ((BUILDINGS[id] && BUILDINGS[id].maxLv) || 20);
     const maxed = lv > 0 && lv >= maxLv;
     let desc = '';
     let rows = [];
@@ -7985,11 +7990,11 @@ currentQuest = function () {
       const opened = l => SLOT_LV.filter(n => l >= n).length;
       rows = [
         ['招募时间减少', recruitReduce(Math.max(1, lv)) + '%', recruitReduce(lv + 1) + '%'],
-        ['士兵等级上限', soldierCap(bLv('drill') || 1), soldierCap(bLv('drill') || 1)],
+        ['士兵等级上限', Math.max(2, soldierCap(bLv('drill') || 1)), Math.max(2, soldierCap(bLv('drill') || 1))],
         ['兵种解锁格', opened(lv) + '/5', opened(lv + 1) + '/5'],
       ];
       const nextSlot = SLOT_LV.find(n => n > lv);
-      if (nextSlot) chip = nextSlot + '级解锁新兵种格';
+      if (nextSlot) chip = nextSlot + '级解锁新士兵';
     } else if (id === 'drill') {
       desc = '这里是训练士兵的地方，可提升士兵等级和行军速度。士兵最高 6 级。';
       rows = [
@@ -8034,7 +8039,7 @@ currentQuest = function () {
       return h;
     }
     h += compareTable(rows, lv, lv + 1, maxed);
-    if (chip) h += '<div class="v56-center"><span class="v56-chip">' + chip + '</span></div>';
+    if (chip) h += '<div class="v56-center"><span class="v56-chip' + (id === 'barracks' ? ' v5181-green' : '') + '">' + chip + '</span></div>';
     h += upgradeBlock(info);
     if (id === 'hospital' && lv > 0) {
       const tw = Object.values(G.wounded || {}).reduce((a,b) => a + b, 0);
@@ -11327,7 +11332,7 @@ currentQuest = function () {
    const own=t.owner==='player';
    const incoming=G.marches.some(m=>m.owner==='player'&&m.kind!=='move'&&m.tx===t.x&&m.ty===t.y);
    const avatar=window.v513Avatar?window.v513Avatar():'';
-   const key=JSON.stringify([sel.x,sel.y,t.type,t.lv,t.owner,t.building,t.bldLv,t.garrison,incoming,avatar,G.seasonIdx,G.buildings.market,own?G.formations.map((f,i)=>[f.front,f.back,f.station,!!v512.busy(i)]):0]);
+   const key=JSON.stringify([sel.x,sel.y,t.type,t.lv,t.owner,t.building,t.bldLv,t.garrison,incoming,avatar,G.seasonIdx,G.buildings.market,G.buildings.hq,own?G.formations.map((f,i)=>[f.front,f.back,f.station,!!v512.busy(i)]):0]);
    if(key!==sig){
      sig=key;
      const p=preview(t),prod=production(t);
@@ -11338,7 +11343,7 @@ currentQuest = function () {
      if(td.passable){
        actions+=btn('enter','进入',I.enter);
        if(own){
-         actions+=btn('move','调兵','')+btn('guard','驻守','');
+         actions+=(isHQ(t)?btn('move','行军',''):btn('move','调兵','')+btn('guard','驻守',''));
          if(!isHQ(t))actions+=btn('abandon','放弃','');
        }else actions+=btn('attack',incoming?'增援':'攻占',I.sword);
      }
@@ -11353,6 +11358,10 @@ currentQuest = function () {
       '<div id="v513-actions">'+actions+'</div>';
    }
    root.style.display='block';
+   if(isHQ(t)&&t.owner==='player'&&!root.querySelector('#v513-hq5181')){
+     const info0=document.getElementById('v513-info');
+     info0.innerHTML='<div class="split" id="v513-hq5181" title="主城生命 / 主城等级"><span class="line" style="width:auto">'+I.heart+(200+(Math.max(1,G.buildings.hq||1)-1)*50)+'</span><span class="muted">'+Math.max(1,G.buildings.hq||1)+'级</span></div>';
+   }
    const q=id=>document.getElementById(id);
    const set=(id,l,tp)=>{const e=q(id);e.style.left=Math.round(l)+'px';e.style.top=Math.round(tp)+'px';};
    const br=q('v513-bracket');set('v513-bracket',x-2,y-2);br.style.width=(S+4)+'px';br.style.height=(S+4)+'px';
@@ -15022,7 +15031,8 @@ currentQuest = function () {
      const add=(label,fn,gold)=>{
        const b=document.createElement('button');b.textContent=label;if(gold)b.className='gold';b.onclick=fn;ex.appendChild(b);
      };
-     if(own){
+     if(isHQ&&own){
+     }else if(own){
        add('🌾 屯田',()=>window.v515OpenTuntian(x,y),false);
        add('🔨 修建',()=>window.v515OpenTileBuild(x,y),false);
        add('⚔️ 布阵',()=>window.v515OpenFormation(0),true);
@@ -15744,7 +15754,7 @@ currentQuest = function () {
     $('v518-tut-btn').onclick = () => { if (G.v518) { G.v518.tutDone = 1; saveGame(); } hideTut(); sync(); showToast('已跳过新手教程'); };
     sync();
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.18';
+    if (ft) ft.textContent = 'v5.18.1';
   }
 
   // ---------- tutorial ----------
@@ -15806,8 +15816,12 @@ currentQuest = function () {
       return 5;
     }
     if (currentTab !== 'city') {
+      const army = $('v59-mask');
+      if (army && army.classList.contains('open')) return 6.5;
       const enter = document.querySelector('#v513-actions [data-action="enter"]');
-      if (enter && visible(enter)) return 8;
+      const root = $('v513-map');
+      const nm = document.querySelector('#v513-name b');
+      if (enter && root && root.style.display !== 'none' && nm && nm.textContent === '主城' && visible(enter)) return 8;
       return 7;
     }
     if ((G.buildings.barracks || 0) <= 0) {
@@ -15820,6 +15834,15 @@ currentQuest = function () {
     const rec = [...bm.querySelectorAll('#v56-tabs button')].find(b => b.textContent.includes('招募'));
     if (rec && !rec.classList.contains('on')) return 13;
     return 14;
+  }
+  let cityShown = false;
+  function showCityOnMap() {
+    if (currentTab !== 'map') switchTab('map');
+    if (window.v513Clear) window.v513Clear();
+    const cv = $('map-canvas');
+    const w = (cv && cv.clientWidth) || innerWidth, h = (cv && cv.clientHeight) || innerHeight;
+    cam.x = Math.round(w / 2 - (G.hqPos.x + .5) * cam.tileSize);
+    cam.y = Math.round(Math.max(240, h * .45) - (G.hqPos.y + .5) * cam.tileSize);
   }
   let lastKey = '';
   function renderTut() {
@@ -15834,8 +15857,17 @@ currentQuest = function () {
     else if (s === 4) target = document.querySelector('#v59-mask .c513');
     else if (s === 4.5) target = document.querySelector('.v518-open');
     else if (s === 5) target = document.querySelector('.v518-claim');
-    else if (s === 6) { text = LINES[6]; advance = () => { G.v518.tut = 7; G.v518.claimed = 1; }; }
-    else if (s === 7) target = document.querySelector('#hud2 [data-ic="city"]');
+    else if (s === 6) { text = LINES[6]; advance = () => { G.v518.tut = 7; G.v518.claimed = 1; if (window.v59Close) window.v59Close(); showCityOnMap(); }; }
+    else if (s === 6.5) target = document.querySelector('#v59-mask .v59-tabclose');
+    else if (s === 7) {
+      if (!cityShown) { showCityOnMap(); cityShown = true; }
+      const cv = $('map-canvas');
+      if (cv) target = { getBoundingClientRect: () => {
+        const r = cv.getBoundingClientRect(), S = cam.tileSize;
+        const left = r.left + cam.x + G.hqPos.x * S, top = r.top + cam.y + G.hqPos.y * S;
+        return { left, top, right: left + S, bottom: top + S, width: S, height: S };
+      } };
+    }
     else if (s === 8) target = document.querySelector('#v513-actions [data-action="enter"]');
     else if (s === 9) target = document.querySelector('#city-bottom [data-c="hammer"]');
     else if (s === 10) target = document.querySelector('#v518-bl [data-b518="barracks"] button');
@@ -15875,6 +15907,7 @@ currentQuest = function () {
       ov.appendChild(hole);
       const hd = handCanvas();
       hd.style.left = Math.min(innerWidth - 44, R - 6) + 'px'; hd.style.top = Math.min(innerHeight - 44, B - 8) + 'px';
+      if (s === 8) { hd.style.left = Math.max(2, L - 30) + 'px'; hd.style.top = Math.min(innerHeight - 44, B - 4) + 'px'; }
       document.body.appendChild(hd);
     } else if (text) {
       const b = document.createElement('div'); b.className = 'blk';
@@ -15905,7 +15938,7 @@ currentQuest = function () {
       tickHospital();
       renderTut();
       const ft = document.querySelector('#v53-footer span');
-      if (ft && ft.textContent !== 'v5.18') ft.textContent = 'v5.18';
+      if (ft && ft.textContent !== 'v5.18.1') ft.textContent = 'v5.18.1';
     } catch (e) { console.error(e); }
   }, 350);
   window.v518 = { step, tutActive };
