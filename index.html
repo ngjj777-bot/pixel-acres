@@ -839,6 +839,42 @@ body.cityview #hud2 #h2-rail #h2-events{display:none!important}
 #v513-map #v513-actions.v516-grid{gap:3px}
 }
 </style>
+<style id="v517-css">
+#v517-pick{position:fixed;inset:0;z-index:175;background:rgba(24,25,16,.38);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font-family:inherit}
+#v517-pick *{box-sizing:border-box}
+#v517-pick .p517{width:100%;max-width:340px;max-height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 11px 11px;background:#f4ead3;border:3px solid #b99d73;border-radius:10px;box-shadow:0 5px 0 #806443,0 8px 20px rgba(0,0,0,.3);color:#51412f}
+#v517-pick .top517{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+#v517-pick .title517{font-size:15px;font-weight:900}
+#v517-pick .rule517{font-size:10px;color:#8b7355;text-align:right}
+#v517-pick .row517{display:flex;align-items:center;gap:7px}
+#v517-pick .opts517{display:flex;gap:6px;flex:1;min-width:0}
+#v517-pick button{font-family:inherit;cursor:pointer}
+#v517-pick .opt517{position:relative;flex:1;min-width:0;max-width:62px;height:64px;padding:2px 1px;border:2px solid #e3d3b3;border-radius:5px;background:#e9dec4;color:#5a452e;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;line-height:13px}
+#v517-pick .opt517.on{border-color:#c78324;background:#ffe9a8;box-shadow:inset 0 0 0 1px #f3c65c,0 2px 0 #a86b22}
+#v517-pick .opt517 canvas{width:42px;height:42px;image-rendering:pixelated;pointer-events:none}
+#v517-pick #v517-reset{flex:none;min-width:102px;height:44px;padding:4px 7px;border:2px solid #765331;border-radius:9px;background:linear-gradient(#f7c89b,#e9a979);color:#4c3420;font-size:13px;font-weight:900;box-shadow:inset 0 1px 0 #ffe2bf,0 2px 0 #765331;white-space:nowrap}
+#v517-pick .detail517{height:285px;min-height:0;flex:0 1 285px;overflow-y:auto;background:#fff9eb;border:2px solid #e8dcc1;border-radius:4px;padding:10px}
+#v517-pick .detail517.empty{display:flex;align-items:center;justify-content:center;color:#b1a38b;font-size:14px;font-weight:700}
+#v517-pick .dhead517{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+#v517-pick .dhead517 canvas{width:52px;height:52px;image-rendering:pixelated;background:#eee0c0;border-radius:5px;flex:none}
+#v517-pick .dhead517 b{font-size:17px}
+#v517-pick .dhead517 small{display:block;margin-top:3px;color:#8c7354;font-size:12px}
+#v517-pick .stats517{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}
+#v517-pick .stats517 div{background:#f0e5cb;border-radius:4px;padding:5px 3px;text-align:center;font-size:11px;font-weight:700}
+#v517-pick .skill517{border-top:1px dotted #cdb68e;padding:7px 1px;font-size:12px;line-height:1.5}
+#v517-pick .skill517 b{display:block;margin-bottom:2px;color:#8e5228}
+#v517-pick .skill517.passive b{color:#42743a}
+#v517-pick .foot517{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#v517-pick .side517{width:40px;height:40px;flex:none;padding:4px;border:2px solid #a58a64;border-radius:7px;background:#fff7e5;box-shadow:0 2px 0 #a58a64;display:flex;align-items:center;justify-content:center}
+#v517-pick .side517 svg{width:30px;height:30px;display:block}
+#v517-pick #v517-unlock{width:46%;height:42px;border:2px solid #78552d;border-radius:13px;background:linear-gradient(#ffe27a,#f2c33d);color:#4c351a;font-size:15px;font-weight:900;box-shadow:0 2px 0 #78552d}
+#v517-pick #v517-unlock:disabled{filter:saturate(.65);opacity:.75;cursor:default}
+#v510-confirm{position:fixed;z-index:235}
+@media(max-height:700px){
+#v517-pick .p517{gap:9px}
+#v517-pick .detail517{height:245px;flex-basis:245px}
+}
+</style>
 </head>
 <body>
 <div id="v53-intro" role="region" aria-label="像素田园领主开场">
@@ -851,7 +887,7 @@ body.cityview #hud2 #h2-rail #h2-events{display:none!important}
 <div id="v53-center" aria-label="正在加载"></div>
 <div id="v53-loading" hidden></div>
 <button id="v53-music" class="v53-music-hint" type="button">🔊 点击开启音乐</button>
-<footer id="v53-footer"><span>v5.16</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
+<footer id="v53-footer"><span>v5.17</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
 <div id="v53-dialog" hidden><div id="v53-dialog-box" role="dialog" aria-modal="true" aria-labelledby="v53-dialog-title"><h2 id="v53-dialog-title"></h2><div id="v53-dialog-body"></div><button type="button" id="v53-dialog-close">知道了</button></div></div>
 </div>
 <script>
@@ -8147,29 +8183,9 @@ currentQuest = function () {
     if (extraSiege) {
       h += '<div class="v56-slot ' + (pickTroop === 'toushiji' ? 'on' : '') + '" style="flex-direction:column;height:58px" onclick="v56PickTroop(\'toushiji\')"><span data-troop="toushiji"></span><span style="font-size:10px;font-weight:800;white-space:nowrap">投石车</span></div>';
     }
-    h += '</div><div class="v56-mini">第1格：盾兵或长枪兵　第2格：弓兵或器械　第3–5格：任意兵种' + (extraSiege ? '　第6格：投石车（攻城略地）' : '') + '</div>';
+    h += '</div><div class="v56-mini">第1格：盾兵　第2格：弓兵或器械　第3–5格：任意兵种' + (extraSiege ? '　第6格：投石车（攻城略地）' : '') + '</div>';
 
-    if (slotPick != null && !G.v56.slots[slotPick]) {
-      const i = slotPick;
-      h += '<div class="v56-label">第' + (i + 1) + '格 · ' + slotRuleText(i) + '</div>';
-      const cats = CATS510.filter(c => c[2].some(f => TROOP_LIST.some(t => t.fam === f && t.id !== 'toushiji' && (slotAllows(i, t.id) || (t.id === 'chang_qiang' && (i === 0 || i >= 2))))));
-      h += '<div class="v510-cats">';
-      cats.forEach(c => {
-        h += '<button class="v510-cat ' + (slotCat510 === c[0] ? 'on' : '') + '" data-cat="' + c[0] + '" onclick="v510Cat(' + "'" + c[0] + "'" + ')">' + c[1] + '</button>';
-      });
-      h += '</div>';
-      if (slotCat510) {
-        const cat = CATS510.find(c => c[0] === slotCat510);
-        h += '<div class="v56-scroll v56-slot-options" style="flex-wrap:wrap">';
-        const used = G.v56.slots.filter(Boolean);
-        TROOP_LIST.filter(t => cat && cat[2].includes(t.fam) && slotAllows(i, t.id) && !used.includes(t.id)).forEach(t => {
-          h += '<div class="v56-pick" style="flex:none" data-troop="' + t.id + '" onclick="v56ChooseSlot(' + i + ',' + "'" + t.id + "'" + ')"><span>' + esc(t.name) + '</span></div>';
-        });
-        if (slotCat510 === 'spear' && i === 0) h += '<div class="v56-mini">第1格的枪兵只能选长枪兵；其他枪兵可放入第3–5格。</div>';
-        h += '</div>';
-      }
-      h += '<div class="v56-rowbtns"><button class="v56-btn" onclick="v56CloseSlotPicker()">取消</button></div>';
-    } else {
+    {
       h += '<div class="v56-mini">当前招募：<b>' + (pickTroop && TROOPS[pickTroop] ? esc(TROOPS[pickTroop].name) : '请选择兵种') + '</b></div>';
     }
 
@@ -8425,6 +8441,7 @@ currentQuest = function () {
     }
     render();
   };
+  window.v517Slots = { allows: slotAllows, rule: slotRuleText, checkOpen: function (i) { ensure(G); if (!Number.isInteger(i) || i < 0 || i > 4) return '无效的格子'; if (bLv('barracks') < SLOT_LV[i]) return '此格尚未解锁'; if (G.v56.slots[i]) return '此格已选定兵种，不能更换'; return ''; } };
   window.v56PickDefault510 = function () { window.v56PickTroop('chang_qiang'); };
   window.v510Cat = function (c) {
     if (slotPick == null || G.v56.slots[slotPick]) return;
@@ -13568,7 +13585,7 @@ currentQuest = function () {
     }
     // Version label v5.15
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.16';
+    if (ft) ft.textContent = 'v5.17';
   }
   document.addEventListener('DOMContentLoaded', mountDock);
   setTimeout(mountDock, 300);
@@ -14887,7 +14904,7 @@ currentQuest = function () {
    document.querySelectorAll('#city-bottom .v59-city-army').forEach(b=>{
      b.title='所有军队';b.onclick=()=>window.v59OpenTabs('all');
    });
-   const ft=document.querySelector('#v53-footer span');if(ft&&ft.textContent!=='v5.16')ft.textContent='v5.16';
+   const ft=document.querySelector('#v53-footer span');if(ft&&ft.textContent!=='v5.17')ft.textContent='v5.17';
 
    // Stack notifications and marching information on the left without covering controls.
    const alerts=$('h2-alerts'),mp=$('march-pills');
@@ -15070,6 +15087,171 @@ currentQuest = function () {
  saveGame=function(){if(G&&initialized)syncName();return oldSave.apply(this,arguments);};
  setInterval(()=>{if(typeof G!=='undefined'&&G){if(!initialized)init();else window.v516Layout();}},250);
  window.addEventListener('resize',()=>{tileCache='';if(initialized)window.v516Layout();});
+})();
+</script>
+<script id="v517-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let slot=null,picked=null,game=null;
+ const api=window.v517Slots;
+ function shuffle(a){
+   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
+   return a;
+ }
+ function store(){
+   const v=G.v56;
+   if(!v.pick517||typeof v.pick517!=='object')v.pick517={slots:{},resets:0};
+   if(!v.pick517.slots||typeof v.pick517.slots!=='object')v.pick517.slots={};
+   if(!Number.isInteger(v.pick517.resets)||v.pick517.resets<0)v.pick517.resets=0;
+   return v.pick517;
+ }
+ function pool(i){
+   return TROOP_LIST.filter(t=>api.allows(i,t.id)&&t.id!=='chang_qiang'&&!G.v56.slots.includes(t.id)&&!(G.v56.legacy||[]).includes(t.id)).map(t=>t.id);
+ }
+ function candidates(i){
+   const s=store(),available=pool(i);
+   const want=Math.min(3,available.length);
+   const old=Array.isArray(s.slots[i])?s.slots[i]:[];
+   let list=[];
+   old.forEach(id=>{if(available.includes(id)&&!list.includes(id)&&list.length<want)list.push(id);});
+   if(list.length<want){
+     const rest=shuffle(available.filter(id=>!list.includes(id)));
+     while(list.length<want&&rest.length)list.push(rest.pop());
+   }
+   if(JSON.stringify(list)!==JSON.stringify(old)||!Array.isArray(s.slots[i])){
+     s.slots[i]=list;saveGame();
+   }
+   return s.slots[i];
+ }
+ function sprite(id,n){
+   const c=document.createElement('canvas');c.width=n;c.height=n;
+   const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+   const spr=getTroopSprite(id,'#3f7fd0');
+   if(spr)x.drawImage(spr,0,0,n,n);
+   return c;
+ }
+ const book='<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 1h10v13H3z" fill="#604126"/><path d="M4 2h8v10H4z" fill="#c58b45"/><path d="M2 3h11v12H2z" fill="#593b22"/><path d="M3 4h9v8H3z" fill="#e4b96d"/><path d="M3 13h9v1H3z" fill="#fff4d8"/><path d="M5 6h5v1H5zm0 3h4v1H5z" fill="#80552e"/><path d="M3 3h1v10H3z" fill="#a86e37"/></svg>';
+ const check='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="#365c25" stroke-width="7" stroke-linejoin="miter"/><path d="M4 12l5 5L20 6" fill="none" stroke="#a5d94b" stroke-width="4" stroke-linejoin="miter"/></svg>';
+ function close(){
+   if($('v510-confirm'))window.v510CancelSlot();
+   const m=$('v517-pick');if(m)m.remove();
+   slot=null;picked=null;game=null;
+ }
+ function render(){
+   if(slot==null)return;
+   if(game!==G||G.v56.slots[slot]){close();return;}
+   let m=$('v517-pick');
+   if(!m){
+     m=document.createElement('div');m.id='v517-pick';
+     m.addEventListener('click',e=>{if(e.target===m)close();});
+     document.body.appendChild(m);
+   }
+   const list=candidates(slot),s=store(),free=s.resets===0;
+   let detail='<div class="detail517 empty">请选择一个士兵</div>';
+   if(picked&&list.includes(picked)){
+     const t=TROOPS[picked],lv=(G.troopLv&&G.troopLv[picked])||1;
+     const st=window.v52Stat?window.v52Stat(picked,lv):{hp:t.hp,atk:t.atk,move:3,range:t.range};
+     const meta=(window.v515TroopMeta||{})[picked]||{act:[t.skillName||'主动技能',t.skillDesc||''],pas:['常规训练','按兵种克制关系作战。']};
+     detail='<div class="detail517"><div class="dhead517"><span id="v517-dspr"></span><div><b>'+E(t.name)+'</b><small>'+E(FAMILY_NAMES[t.fam]||'')+' · Lv.'+lv+'</small></div></div><div class="stats517">'+
+       [['生命',st.hp],['攻击',st.atk],['防御',t.def],['移动',st.move],['射程',st.range],['速度',meta.spd||58]].map(a=>'<div>'+a[0]+' '+E(a[1])+'</div>').join('')+
+       '</div><div class="skill517"><b>主动技能 · '+E(meta.act[0])+'</b>'+E(meta.act[1])+'</div><div class="skill517 passive"><b>被动技能 · '+E(meta.pas[0])+'</b>'+E(meta.pas[1])+'</div></div>';
+   }else if(!list.length){
+     detail='<div class="detail517 empty">此格没有可解锁的士兵</div>';
+   }
+   m.innerHTML='<div class="p517" role="dialog" aria-modal="true" aria-label="选择要解锁的士兵"><div class="top517"><div class="title517">选择要解锁的士兵:</div><div class="rule517">第'+(slot+1)+'格 · '+E(slot===0?'只能选盾兵':api.rule(slot))+'</div></div>'+
+    '<div class="row517"><div class="opts517">'+list.map(id=>'<button class="opt517 '+(picked===id?'on':'')+'" data-pick="'+E(id)+'" aria-label="'+E(TROOPS[id].name)+'" aria-pressed="'+(picked===id?'true':'false')+'" title="'+E(TROOPS[id].name)+'"><span class="ic517"></span><span>'+E(TROOPS[id].name)+'</span></button>').join('')+'</div>'+
+    '<button id="v517-reset">重置 '+(free?'免费':'🪙50')+'</button></div>'+detail+
+    '<div class="foot517"><button class="side517" id="v517-book" title="士兵图鉴" aria-label="士兵图鉴">'+book+'</button><button id="v517-unlock" '+(picked?'':'disabled')+'>解锁</button><button class="side517" id="v517-close" title="收起" aria-label="收起">'+check+'</button></div></div>';
+   m.querySelectorAll('[data-pick]').forEach(b=>{
+     const id=b.dataset.pick;b.querySelector('.ic517').replaceWith(sprite(id,42));
+     b.onclick=()=>{picked=id;render();};
+   });
+   if(picked&&$('v517-dspr'))$('v517-dspr').replaceWith(sprite(picked,52));
+   $('v517-reset').onclick=reset;
+   $('v517-close').onclick=close;
+   $('v517-unlock').onclick=()=>{
+     if(!picked)return showToast('请选择一个士兵');
+     window.v56ChooseSlot(slot,picked);
+   };
+   $('v517-book').onclick=()=>{
+     const id=picked||list[0]||'chang_qiang';
+     window.v515OpenGallery('troop',id,(G.troopLv&&G.troopLv[id])||1);
+   };
+ }
+ function reset(){
+   if(slot==null||game!==G)return;
+   const err=api.checkOpen(slot);if(err)return showToast(err);
+   const s=store(),available=pool(slot),old=candidates(slot);
+   if(available.length<=3)return showToast('此格可选兵种不足，无法更换候选士兵');
+   const cost=s.resets===0?0:50;
+   if((G.gold||0)<cost)return showToast('金币不足，需要 50 金币');
+   let next=[];
+   const same=a=>a.length===old.length&&a.every(id=>old.includes(id));
+   for(let n=0;n<20;n++){next=shuffle(available.slice()).slice(0,3);if(!same(next))break;}
+   if(same(next)){
+     const extra=available.find(id=>!old.includes(id));
+     next=[extra,old[1],old[2]];
+   }
+   if(cost)G.gold-=cost;
+   s.resets++;s.slots[slot]=next;picked=null;
+   saveGame();renderAll();render();
+   showToast(cost?'已花费 50 金币重置候选士兵':'已免费重置候选士兵');
+ }
+ window.v517Open=function(i){
+   const err=api.checkOpen(i);if(err)return showToast(err);
+   slot=i;picked=null;game=G;
+   render();
+ };
+ window.v517Close=close;
+ const oldTap=window.v56SlotTap;
+ window.v56SlotTap=function(i){
+   if(Number.isInteger(i)&&i>=0&&i<5&&G.v56&&!G.v56.slots[i]&&!api.checkOpen(i))return window.v517Open(i);
+   return oldTap.apply(this,arguments);
+ };
+ function candidateError(i,id){
+   if(api.checkOpen(i))return api.checkOpen(i);
+   if(!candidates(i).includes(id))return '请从当前三个候选士兵中选择';
+   return '';
+ }
+ const oldChoose=window.v56ChooseSlot,oldConfirm=window.v510ConfirmSlot;
+ let confirming=null;
+ window.v56ChooseSlot=function(i,id){
+   const err=candidateError(i,id);if(err)return showToast(err);
+   confirming={i,id,game:G};
+   return oldChoose.apply(this,arguments);
+ };
+ window.v510ConfirmSlot=function(){
+   if(confirming){
+     const c=confirming;confirming=null;
+     if(c.game===G){
+       const err=candidateError(c.i,c.id);
+       if(err){window.v510CancelSlot();return showToast(err);}
+     }
+   }
+   const out=oldConfirm.apply(this,arguments);
+   if(slot!=null&&(game!==G||G.v56.slots[slot])){
+     if(game===G&&G.v56.pick517)delete G.v56.pick517.slots[slot];
+     close();saveGame();
+   }
+   return out;
+ };
+ const oldClose=window.v56Close,oldTab=window.v56Tab;
+ window.v56Close=function(){close();return oldClose.apply(this,arguments);};
+ window.v56Tab=function(t){if(t!=='recruit')close();return oldTab.apply(this,arguments);};
+ const oldSwitch=switchTab;
+ switchTab=function(){
+   const before=currentTab;const out=oldSwitch.apply(this,arguments);
+   if(currentTab!==before&&slot!=null)close();
+   return out;
+ };
+ document.addEventListener('keydown',e=>{
+   if(e.key!=='Escape'||!$('v517-pick'))return;
+   if($('coll513'))return;
+   if($('v510-confirm')){window.v510CancelSlot();return;}
+   close();
+ });
+ const ft=document.querySelector('#v53-footer span');if(ft)ft.textContent='v5.17';
 })();
 </script>
 </body>
