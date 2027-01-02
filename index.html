@@ -764,6 +764,81 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 .v515-bbtn{width:32px;height:30px;border:2px solid #6b4723;border-radius:6px;background:linear-gradient(#f8eed5,#dfc48d);color:#3b2209;font-weight:900;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 
 </style>
+<style id="v516-css">
+#v515-dock,#v515-prof-btn,#hud2 #h2-events [data-ic="jar"],
+#hud2 #h2-bottom-mid [data-ic="bag"],#hud2 #h2-bottom-mid [data-ic="mail"],
+#hud2 #h2-bottom-mid [data-ic="horse"]{display:none!important}
+#hud2 #h2-rail{top:146px;right:6px;width:50px;padding:6px 3px;gap:6px;box-sizing:border-box}
+#hud2 .rail-btn{width:38px;height:38px;flex:none}
+#hud2 #h2-events,#hud2 #h2-rail #h2-events{position:relative;top:auto;right:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:0;margin-top:1px;padding-top:5px;border-top:2px solid rgba(255,244,210,.35);box-sizing:border-box}
+#hud2 #h2-events .ev-ic[data-ic="pouch"]{position:relative;width:42px;height:52px;flex-direction:column;justify-content:flex-start}
+#hud2 #h2-events .ev-ic canvas{max-width:38px;height:auto;max-height:36px;object-fit:contain}
+.v516-evlabel{position:relative;font-size:11px;line-height:14px;font-weight:900;color:#fff8df;text-shadow:0 1px 2px #231b0e;white-space:nowrap}
+body.cityview #hud2 #h2-rail #h2-events{display:none!important}
+#hud2 #h2-alerts{left:8px!important;right:64px!important;top:auto!important;bottom:194px!important;z-index:3}
+#march-pills{position:absolute;left:8px!important;bottom:262px!important;top:auto!important;right:auto!important;max-width:calc(100% - 76px);max-height:82px;overflow-y:auto;z-index:12;pointer-events:auto;box-sizing:border-box}
+#hud2 #h2-ticker{overflow:hidden;right:6px;max-width:calc(100% - 78px)}
+#hud2 .v516-count{position:absolute;right:-4px;top:-5px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#dc2626;color:#fff;border:1px solid #fff5df;font-size:10px;line-height:15px;font-weight:900;text-align:center;pointer-events:none}
+@media(max-height:700px){
+#hud2 #h2-rail{top:144px;padding:4px 3px;gap:3px}
+#hud2 .rail-btn{width:36px;height:35px}
+#hud2 #h2-events,#hud2 #h2-rail #h2-events{padding-top:3px}
+#hud2 #h2-events .ev-ic[data-ic="pouch"]{height:48px}
+}
+#v513-map{z-index:17}
+#v513-map #v515-tile-extra{position:absolute;left:0;top:0;display:flex;flex-direction:row;gap:5px;pointer-events:auto;box-sizing:border-box}
+#v513-map #v515-tile-extra button{flex:1;min-width:0;height:32px;padding:3px 2px;border-radius:6px;box-shadow:0 3px 0 rgba(74,51,32,.65)}
+#v513-map #v513-actions.v516-grid{display:grid;grid-template-columns:repeat(2,64px);gap:5px;width:133px;align-content:start}
+#v513-map #v513-actions.v516-grid .p{width:64px;height:34px;font-size:13px;padding:0 2px;gap:2px}
+#v513-map #v513-actions.v516-grid .p svg{width:15px;height:15px}
+#v513-name .v516-profile{cursor:pointer;border-radius:5px;display:flex;align-items:center;background:#f3dfb1;padding:0 4px;gap:2px}
+#v513-name .v516-profile:after{content:"";padding:0}
+
+#coll513 .coll-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 36px;gap:3px;align-items:stretch}
+#coll513 .coll-tabs button{padding:7px 1px;font-size:14px;white-space:nowrap;border-radius:9px 9px 0 0}
+#coll513 .coll-tabs button.on{padding:7px 1px}
+#coll513 .coll-tabs [data-tab="heroes"]{grid-column:1;grid-row:1}
+#coll513 .coll-tabs [data-tab="skins"]{grid-column:2;grid-row:1}
+#coll513 .coll-tabs [data-tab="social"]{grid-column:3;grid-row:1}
+#coll513 .coll-tabs [aria-label="关闭收藏"]{grid-column:4;grid-row:1}
+#coll513 .coll-tabs [data-tab="troop"]{grid-column:1;grid-row:2;border:2px solid #8b603c;border-bottom:0}
+#coll513 .coll-tabs [data-tab="gov"]{grid-column:2;grid-row:2;border:2px solid #8b603c;border-bottom:0}
+#coll513 .coll-tabs [data-tab="equip"]{grid-column:3;grid-row:2;border:2px solid #8b603c;border-bottom:0}
+#coll513 .v516-gallery{overflow-y:auto;flex:1;min-height:0;color:#3b2611;font-size:12px;padding:2px}
+#coll513 .v516-gallery canvas{image-rendering:pixelated}
+.v516-embed{width:100%;box-sizing:border-box;color:#3b2611;font-size:12px;padding-top:24px}
+.v516-embed.v516-sub{padding-top:0;margin-top:12px;border-top:2px dotted #c2a069}
+.v516-embed .v515-body{padding:4px 0;overflow:visible}
+.v516-embed .v515-tabs{margin:0 0 8px;border-radius:6px}
+.v516-title{font-size:15px;font-weight:900;margin:10px 0 8px;color:#5b3b1c}
+.v516-dark{background:#211b14;color:#f3ead8;border-radius:8px;padding:10px;font-size:13px}
+.v516-dark .section-h:first-child{margin-top:0}
+#menu-modal #v516-profile-card{display:flex;align-items:center;gap:10px;cursor:pointer}
+#menu-modal #v516-profile-card canvas{width:42px;height:42px;image-rendering:pixelated;flex:none}
+#v59-tabs{flex-wrap:wrap;gap:3px}
+#v59-tabs button{font-size:12px;padding-left:3px;padding-right:3px}
+.v516-army-tools{display:flex;gap:6px;margin-bottom:8px}
+.v516-army-tools button{flex:1;border:2px solid #8a6332;border-radius:7px;background:linear-gradient(#fff4d2,#f3dca4);color:#5a3d12;font-weight:800;padding:7px 4px;font-size:13px}
+.v516-hero-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+.v516-hero-actions select{max-width:100%;border:1px solid #9c7945;border-radius:5px;background:#fff8e8;color:#3b2611;padding:4px;font-size:12px}
+#v515-profile .v515-row input{min-width:0}
+
+@media(max-height:700px){
+#v513-name{padding:3px 6px 2px;font-size:14px}
+#v513-name .sub{line-height:19px;font-size:12px}
+#v513-info{padding:3px 5px}
+#v513-info .line{min-height:23px;font-size:12px}
+#v513-info .split{padding-bottom:1px;margin-bottom:1px}
+#v513-map #v515-tile-extra button{height:28px}
+#hud2 #h2-alerts .alert-bar{font-size:11px;padding:4px 6px}
+}
+#v513-map #v513-actions.v516-grid{display:flex;flex-direction:column;gap:4px;width:84px}
+#v513-map #v513-actions.v516-grid .p{width:84px;height:30px;font-size:13px}
+@media(max-height:700px){
+#v513-map #v513-actions.v516-grid .p{height:25px;font-size:12px}
+#v513-map #v513-actions.v516-grid{gap:3px}
+}
+</style>
 </head>
 <body>
 <div id="v53-intro" role="region" aria-label="像素田园领主开场">
@@ -776,7 +851,7 @@ body.cityview #hud2 #h2-bottom-mid { display:none !important; }
 <div id="v53-center" aria-label="正在加载"></div>
 <div id="v53-loading" hidden></div>
 <button id="v53-music" class="v53-music-hint" type="button">🔊 点击开启音乐</button>
-<footer id="v53-footer"><span>v5.15</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
+<footer id="v53-footer"><span>v5.16</span><div><button type="button" data-v53-dialog="privacy">隐私政策</button><span>/</span><button type="button" data-v53-dialog="agreement">用户协议</button></div></footer>
 <div id="v53-dialog" hidden><div id="v53-dialog-box" role="dialog" aria-modal="true" aria-labelledby="v53-dialog-title"><h2 id="v53-dialog-title"></h2><div id="v53-dialog-body"></div><button type="button" id="v53-dialog-close">知道了</button></div></div>
 </div>
 <script>
@@ -7201,6 +7276,7 @@ currentQuest = function () {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(name, gx + portrait + (textW + 4) / 2, gy + labelH / 2 + .5, textMax);
+    if (b.owner === 'player' && hid) window.v516NameBounds = {x:gx, y:gy, w:groupW, h:labelH};
     ctx.restore();
   };
 
@@ -7725,7 +7801,9 @@ currentQuest = function () {
     if (key === 'smithy') return [['info','建筑信息'],['equip','装备'],['excl','专属']];
     if (key === 'barracks') return [['info','建筑信息'],['recruit','招募士兵']];
     if (key === 'drill') return [['info','建筑信息'],['train','训练士兵']];
-    if (key === 'altar') return [['info','建筑信息'],['worship','供奉英雄']];
+    if (key === 'altar') return [['info','建筑信息'],['worship','供奉英雄'],['hall516','英雄殿']];
+    if (key === 'market') return [['info','建筑信息'],['exchange516','资源置换']];
+    if (key === 'academy') return [['info','建筑信息'],['tech516','书院科技']];
     return [['info','建筑信息']];
   }
 
@@ -8218,6 +8296,7 @@ currentQuest = function () {
     else if (tab === 'recruit') body = recruitPage();
     else if (tab === 'train') body = trainPage();
     else if (tab === 'worship') body = worshipPage();
+    else if (tab === 'exchange516' || tab === 'hall516' || tab === 'tech516') body = '';
     else body = infoPage(info);
     const prevCard = document.getElementById('v56-card');
     const renderKey = selKey + ':' + tab;
@@ -8250,6 +8329,7 @@ currentQuest = function () {
       newCard.scrollTop = prevTop;
       [...newCard.querySelectorAll('.v56-scroll,.v56-forms')].forEach((e,i) => { if (prevScrolls[i]) e.scrollLeft = prevScrolls[i]; });
     }
+    if (window.v516AfterBuilding) window.v516AfterBuilding(selKey, tab, mask);
     mask.querySelectorAll('.v56-u[data-u]').forEach(el => { if (el.dataset.u) { el.textContent = ''; el.appendChild(troopIcon(el.dataset.u, 2)); } });
   }
 
@@ -8276,6 +8356,7 @@ currentQuest = function () {
     if (mask) mask.hidden = true;
     closeCityPopup();
   };
+  window.v516GovHtml = function () { return govPage(); };
   window.v56Tab = function (t) { tab = t; render(); };
   window.v56Refresh = function () { if (selKey) render(); };
   window.v56PickForm = function (i) { pickForm = i; render(); };
@@ -9050,9 +9131,10 @@ currentQuest = function () {
   function renderTabs() {
     ensure59(G);
     let h = '<div id="v59-wrap"><div id="v59-tabs">';
-    [['all', '所有军队'], ['terr', '领土'], ['rep', '战报']].forEach(([id, n]) => { h += '<button class="' + (tab === id ? 'on' : '') + '" onclick="v59Tab(\'' + id + '\')">' + n + '</button>'; });
+    [['all', '所有军队'], ['region516', '当前区域'], ['escrow516', '托管'], ['terr', '领土'], ['rep', '战报']].forEach(([id, n]) => { h += '<button class="' + (tab === id ? 'on' : '') + '" onclick="v59Tab(\'' + id + '\')">' + n + '</button>'; });
     h += '<button class="v59-tabclose" onclick="v59Close()">✕</button></div><div id="v59-card"><div id="v59-body" style="padding-top:10px">';
     if (tab === 'all') h += allHtml();
+    else if (tab === 'escrow516') h += '';
     else if (tab === 'terr') h += terrHtml();
     else h += repHtml();
     h += '</div>';
@@ -9152,12 +9234,13 @@ currentQuest = function () {
     if (!mode) return;
     m.innerHTML = mode === 'region' ? renderRegion() : renderTabs();
     spriteFill(m);
+    if (window.v516AfterArmy) window.v516AfterArmy(m, mode, tab);
     m.querySelectorAll('[data-flag]').forEach(el => { const c = icon('flag', 4); if (c) el.appendChild(c); });
     m.classList.add('open');
   }
   window.v59Refresh = render;
   window.v59Side = function (s) { regionSide = s; render(); };
-  window.v59Tab = function (t) { tab = t; render(); };
+  window.v59Tab = function (t) { if (t === 'region516') return window.v59OpenRegion(); tab = t; render(); };
   window.v59Terr = function (t) { terrFilter = t; render(); };
   window.v59OpenRegion = function (x, y) {
     if (x == null) {
@@ -11691,6 +11774,7 @@ currentQuest = function () {
   }
   root.innerHTML='<div class="coll-wrap" role="dialog" aria-modal="true" aria-label="收藏"><div class="coll-tabs">'+[['heroes','英雄画像'],['skins','皮肤'],['social','社交']].map(([id,n])=>'<button data-tab="'+id+'" class="'+(tab===id?'on':'')+'" onclick="'+call('coll513Tab',id)+'">'+n+'</button>').join('')+'<button aria-label="关闭收藏" style="flex:0 0 36px;padding-left:0;padding-right:0" onclick="coll513Close()">✕</button></div><div class="coll-body">'+body+'</div></div>';
   const g=root.querySelector('.coll-grid');if(g&&oldGrid)g.scrollTop=scroll;
+  if(window.v516DecorateCollection)window.v516DecorateCollection(root);
  }
  function tools(n,total){
    const opts=tab==='heroes'?[['quality','按画像品阶排序'],['fragments','按残卷数量排序'],['time','按获取时间排序'],['name','按名称排序']]:[['time','按获取时间排序'],['name','按名称排序'],['owned','按已拥有排序']];
@@ -12099,6 +12183,7 @@ currentQuest = function () {
    const from=origin;
    close();v913ModalClose();
    if(from==='drum'){origin=document.getElementById('coll513')?'collection':null;window.v513OpenDrum();}
+   else if(from==='hall516')window.v515OpenHeroHall();
    else if(from==='collection')window.v513OpenCollection('heroes');
    hud();
  };
@@ -13469,27 +13554,6 @@ currentQuest = function () {
 
   // ---------- 2. HUD Dock & Profile Button ----------
   function mountDock() {
-    if (!document.getElementById('v515-dock')) {
-      const dock = document.createElement('div'); dock.id = 'v515-dock';
-      dock.innerHTML =
-        '<button class="v515-dbtn" id="v515-btn-wheel" onclick="v515OpenWheel()" title="大转盘"><span class="ic">🎡</span>转盘</button>' +
-        '<button class="v515-dbtn" id="v515-btn-escrow" onclick="v515OpenEscrow()" title="军队托管"><span class="ic">🤖</span>托管</button>' +
-        '<button class="v515-dbtn" id="v515-btn-gal" onclick="v515OpenGallery()" title="图鉴"><span class="ic">📖</span>图鉴</button>' +
-        '<button class="v515-dbtn" id="v515-btn-act" onclick="v515OpenEvents()" title="活动"><span class="ic">🎁</span>活动</button>' +
-        '<button class="v515-dbtn" id="v515-btn-rank" onclick="v515OpenRank()" title="排行榜"><span class="ic">🏆</span>排行</button>';
-      document.body.appendChild(dock);
-    }
-    if (!document.getElementById('v515-prof-btn')) {
-      const pb = document.createElement('button'); pb.id = 'v515-prof-btn';
-      pb.onclick = () => window.v515OpenProfile();
-      pb.innerHTML = '<span>🧑</span><span id="v515-pname">NG</span><span class="lv" id="v515-plv">Lv.21</span>';
-      document.body.appendChild(pb);
-    }
-    const st = typeof G !== 'undefined' && G ? ensure515() : { name: 'NG', lv: 21 };
-    const pn = document.getElementById('v515-pname'), pl = document.getElementById('v515-plv');
-    if (pn) pn.textContent = st.name || 'NG';
-    if (pl) pl.textContent = 'Lv.' + (st.lv || 21);
-
     // Hook left chat icon to open v5.15 Chat (世界/同盟/私聊)
     const chatBtn = document.querySelector('.cream-round[data-ic="chat"]');
     if (chatBtn && !chatBtn.dataset.v515) {
@@ -13504,7 +13568,7 @@ currentQuest = function () {
     }
     // Version label v5.15
     const ft = document.querySelector('#v53-footer span');
-    if (ft) ft.textContent = 'v5.15';
+    if (ft) ft.textContent = 'v5.16';
   }
   document.addEventListener('DOMContentLoaded', mountDock);
   setTimeout(mountDock, 300);
@@ -14181,5 +14245,832 @@ currentQuest = function () {
 })();
 </script>
 
+<script id="v516-script">
+// ==================== V5.16: unified HUD and merged feature panels ====================
+(function(){
+ const $=id=>document.getElementById(id);
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const Q=String.fromCharCode(39);
+ const call=(fn,...args)=>fn+'('+args.map(a=>typeof a==='number'?String(a):Q+a+Q).join(',')+')';
+ let quiet=0;
+ const oldSfx=window.v515Sfx;
+ window.v515Sfx=function(){if(quiet)return;return oldSfx&&oldSfx.apply(this,arguments);};
+ function silent(fn){quiet++;try{return fn();}finally{quiet--;}}
+ function remove(id){const e=$(id);if(e)e.remove();}
+ function take(fn,id){
+   silent(fn);
+   const m=$(id);if(!m)return null;
+   const box=m.querySelector('.v515-box');
+   const head=box&&box.querySelector(':scope > .v515-head');if(head)head.remove();
+   const f=document.createDocumentFragment();
+   if(box)while(box.firstChild)f.appendChild(box.firstChild);
+   m.remove();return f;
+ }
+ function put(target,frag){if(target&&frag){target.innerHTML='';target.appendChild(frag);}}
+ function simpleModal(id,title){
+   let m=$(id);
+   if(!m){m=document.createElement('div');m.id=id;m.className='v515-mask';m.onclick=e=>{if(e.target===m)m.remove();};document.body.appendChild(m);}
+   m.innerHTML='<div class="v515-box"><div class="v515-head"><span></span><button class="v515-x" aria-label="关闭">✕</button></div><div class="v515-body"></div></div>';
+   m.querySelector('.v515-head span').textContent=title;
+   m.querySelector('.v515-x').onclick=()=>m.remove();
+   return m;
+ }
+
+ // ---------- unified profile ----------
+ function syncName(){
+   if(!G)return;
+   const st=window.v515State();
+   if(!st.merged516){
+     const old=G.playerName||'';
+     const profile=st.name||'';
+     const n=(old&&old!=='NG')?old:((profile&&profile!=='NG')?profile:'NG');
+     G.playerName=n;st.name=n;st.merged516=1;
+   }else{
+     const n=G.playerName||st.name||'NG';
+     G.playerName=n;st.name=n;
+   }
+ }
+ const oldProfile=window.v515OpenProfile, oldSaveName=window.v515SaveName;
+ window.v515OpenProfile=function(){
+   syncName();
+   closeMenu();
+   oldProfile.apply(this,arguments);
+   const m=$('v515-profile');
+   const input=$('v515-name-in');
+   if(input){input.value=G.playerName||'NG';input.maxLength=12;}
+   const title=m.querySelector('#v515-avbox').parentElement.children[1].firstElementChild;
+   title.innerHTML=E(G.playerName||'NG')+' <span class="v515-tag gold">Lv.'+E(window.v515State().lv||21)+'</span>';
+   const note=document.createElement('div');note.className='v513-note';note.style.marginTop='8px';note.textContent='领主名称会同时显示在主城名牌上。';
+   m.querySelector('.v515-body').appendChild(note);
+ };
+ window.v515SaveName=function(){
+   const input=$('v515-name-in');const v=input&&input.value.trim();
+   if(!v)return;
+   syncName();
+   const n=v.slice(0,12);
+   G.playerName=n;window.v515State().name=n;
+   saveGame();window.v515OpenProfile();decorateMenu();showToast('已修改领主名称');
+ };
+ window.v3Rename=function(){
+   const inp=$('v3-name');if(!inp)return window.v515OpenProfile();
+   syncName();const n=(inp.value||'').trim().slice(0,12)||'NG';
+   G.playerName=n;window.v515State().name=n;saveGame();decorateMenu();
+ };
+ // legacy global functions are resolved through lexical bindings as well
+ try{v3Rename=window.v3Rename;}catch(e){}
+
+ const oldMenu=openMenu;
+ function decorateMenu(){
+   const mm=$('menu-modal');if(!mm||!G)return;
+   syncName();
+   let card=$('v516-profile-card');
+   if(!card){
+     const legacy=$('v3-name');
+     const oldCard=legacy&&legacy.closest('.card');
+     card=document.createElement('div');card.className='card';card.id='v516-profile-card';
+     card.setAttribute('role','button');card.title='个人信息';
+     card.onclick=()=>window.v515OpenProfile();
+     if(oldCard)oldCard.replaceWith(card);
+     else{const grid=mm.querySelector('.menu-grid');if(grid)grid.parentNode.insertBefore(card,grid);}
+   }
+   card.innerHTML='';
+   if(window.v513AvatarCanvas)card.appendChild(window.v513AvatarCanvas());
+   const txt=document.createElement('div');txt.style.flex='1';
+   txt.innerHTML='<div class="card-title">'+E(G.playerName)+' · 个人信息</div><div class="card-sub">查看领主资料与修改名称</div>';
+   card.appendChild(txt);
+   const go=document.createElement('span');go.textContent='›';card.appendChild(go);
+   mm.querySelectorAll('.menu-grid button').forEach(b=>{
+     const a=b.getAttribute('onclick')||'';
+     const duplicate=a.includes("switchTab(")||a.includes('openPolTech(')||a.includes('centerOnHQ(')||b.textContent.includes('金币 / 加速');
+     if(duplicate)b.style.display='none';
+   });
+ }
+ openMenu=function(){const out=oldMenu.apply(this,arguments);decorateMenu();return out;};
+
+ // make the canvas name plate itself open the same profile
+ let namePlate=null;
+ const previousDraw=drawMap;
+ drawMap=function(){
+   const out=previousDraw.apply(this,arguments);
+   updateNamePlate();layoutTile();
+   return out;
+ };
+ function updateNamePlate(){
+   if(!G||!G.hqPos)return;
+   namePlate=null;
+   const c=$('map-canvas');if(!c)return;
+   const r=v3RegionAt(G.hqPos.x,G.hqPos.y);
+   const b=r? (window.v3BuildingCell?v3BuildingCell(r):null):null;
+   const cell=b||G.map[G.hqPos.y][G.hqPos.x];
+   namePlate={cell:cell||{x:G.hqPos.x,y:G.hqPos.y},bounds:window.v516NameBounds||null};
+ }
+ const mapCanvas=$('map-canvas');
+ let down=null;
+ if(mapCanvas){
+   mapCanvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};},true);
+   mapCanvas.addEventListener('click',e=>{
+     const b=window.v516NameBounds;
+     if(!b||currentTab!=='map')return;
+     if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)return;
+     const r=mapCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+     if(x>=b.x-2&&x<=b.x+b.w+2&&y>=b.y-3&&y<=b.y+b.h+3){
+       e.preventDefault();e.stopImmediatePropagation();window.v515OpenProfile();
+     }
+   },true);
+ }
+
+ // ---------- unified collection ----------
+ const oldCollection=window.v513OpenCollection;
+ const oldGallery=window.v515OpenGallery;
+ const oldCollTab=window.coll513Tab;
+ const oldCloseColl=window.coll513Close;
+ let collMode='collection';
+ const galleryTabs=[['troop','士兵'],['gov','政务'],['equip','装备']];
+
+ window.v516DecorateCollection=function(root){
+   if(!root)return;
+   const tabs=root.querySelector('.coll-tabs');if(!tabs)return;
+   const close=tabs.querySelector('[aria-label="关闭收藏"]');
+   galleryTabs.forEach(([id,n])=>{
+     const b=document.createElement('button');b.dataset.tab=id;b.textContent=n;
+     b.onclick=()=>window.v515OpenGallery(id);
+     tabs.insertBefore(b,close);
+   });
+   root.querySelector('.coll-wrap').setAttribute('aria-label','图鉴与收藏');
+   if(collMode!=='collection'){
+     tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===collMode));
+   }
+ };
+ function showGallery(tab,troopId,lv){
+   collMode=tab;
+   const existing=$('coll513');
+   const prev=existing&&existing.querySelector('.v516-gallery');
+   const oldScroll=prev&&prev.dataset.tab===tab?prev.scrollTop:0;
+   oldCollection(existing?undefined:'heroes');
+   const root=$('coll513');if(!root)return;
+   // calling oldCollection keeps the latest collection tab
+   const frag=take(()=>oldGallery(tab,troopId,lv),'v515-gallery');
+   const body=root.querySelector('.coll-body');
+   const g=document.createElement('div');g.className='v516-gallery';g.dataset.tab=tab;
+   if(frag){
+     while(frag.firstChild){
+       const n=frag.firstChild;
+       if(n.nodeType===1&&n.classList.contains('v515-body')){while(n.firstChild)g.appendChild(n.firstChild);n.remove();}
+       else n.remove();
+     }
+   }
+   body.innerHTML='';body.appendChild(g);g.scrollTop=oldScroll;
+   root.querySelectorAll('.coll-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ }
+ window.v513OpenCollection=function(t){
+   if(galleryTabs.some(x=>x[0]===t))return window.v515OpenGallery(t);
+   collMode='collection';
+   return oldCollection.apply(this,arguments);
+ };
+ window.coll513Tab=function(t){collMode='collection';return oldCollTab.apply(this,arguments);};
+ window.v515OpenGallery=function(tab,troopId,lv){
+   if(tab==='hero'||tab==='heroes')return window.v513OpenCollection('heroes');
+   if(tab==='skins'||tab==='social')return window.v513OpenCollection(tab);
+   const t=tab||((collMode!=='collection')?collMode:'troop');
+   remove('v52-card');
+   showGallery(t,troopId,lv);
+   window.v515Sfx('popup');
+ };
+ window.coll513Close=function(){collMode='collection';return oldCloseColl.apply(this,arguments);};
+ const oldCardLv=window.v515CardLv;
+ window.v515CardLv=function(id,lv){
+   if($('coll513')&&collMode==='troop')return showGallery('troop',id,lv);
+   return oldCardLv.apply(this,arguments);
+ };
+
+ // ---------- buildings ----------
+ function buildingState(){
+   const m=$('v56-mask');
+   if(!m||m.hidden||!m.dataset.renderKey)return null;
+   const a=m.dataset.renderKey.split(':');return {mask:m,key:a[0],tab:a[1]};
+ }
+ window.v516OpenBuilding=function(key,tab){
+   const s=buildingState();
+   if(s&&s.key===key){if(s.tab!==tab)window.v56Tab(tab);return;}
+   if(currentTab!=='city')switchTab('city');
+   openCityPopup(key);window.v56Tab(tab);
+ };
+ const oldSmithy=window.v515OpenSmithy;
+ const oldExchange=window.v515OpenExchange;
+ const oldHall=window.v515OpenHeroHall;
+
+ function embedSmithy(){
+   const target=document.querySelector('#v56-card [data-v516="smithy"]');
+   if(!target)return;
+   const f=take(oldSmithy,'v515-smithy');
+   target.innerHTML='<div class="v516-title">神装打造与英雄装备</div>';
+   if(f)target.appendChild(f);
+ }
+ function embedExchange(){
+   const target=document.querySelector('#v56-card [data-v516="exchange"]');
+   put(target,take(oldExchange,'v515-exchange'));
+ }
+ window.v515OpenSmithy=function(){
+   const s=buildingState();
+   if(s&&s.key==='smithy'&&s.tab==='equip'){embedSmithy();return;}
+   window.v516OpenBuilding('smithy','equip');
+ };
+ window.v515OpenExchange=function(){
+   const s=buildingState();
+   if(s&&s.key==='market'&&s.tab==='exchange516'){embedExchange();return;}
+   window.v516OpenBuilding('market','exchange516');
+ };
+
+ let hallTab='hall';
+ function heroManage(target){
+   target.innerHTML='';
+   const owned=HEROES.filter(h=>G.heroes[h.id]&&G.heroes[h.id].unlocked);
+   const info=document.createElement('div');info.className='v513-note';info.style.marginBottom='8px';
+   info.textContent='兵书 '+Math.floor(G.res.books||0)+'。在这里为英雄穿戴装备、选择韬略和升星。';
+   target.appendChild(info);
+   if(!owned.length){const n=document.createElement('div');n.className='v515-card';n.textContent='尚未招募英雄，可前往点将台收集残卷。';target.appendChild(n);}
+   owned.forEach(h=>{
+     const hs=G.heroes[h.id];
+     const c=document.createElement('div');c.className='v515-card';
+     const cost=(hs.star||1)*15;
+     c.innerHTML='<div class="v515-row"><b>'+E(h.name)+' · Lv.'+(hs.lv||1)+' ★'+(hs.star||1)+'</b><button class="v515-btn gray">详情</button></div><div class="v516-hero-actions"></div>';
+     c.querySelector('button').onclick=()=>window.v516HeroDetail(h.id);
+     const actions=c.querySelector('.v516-hero-actions');
+     const eq=document.createElement('select');eq.setAttribute('aria-label',h.name+'装备');
+     eq.innerHTML='<option value="">未穿戴装备</option>'+EQUIPS.filter(e=>(G.equipsOwned[e.id]||0)>0).map(e=>'<option value="'+E(e.id)+'">'+E(e.name)+'</option>').join('');
+     eq.value=hs.equip||'';eq.onchange=()=>{hs.equip=eq.value||null;saveGame();};
+     const tl=document.createElement('select');tl.setAttribute('aria-label',h.name+'韬略');
+     tl.innerHTML=(h.taolue||[]).map((t,i)=>'<option value="'+i+'">韬略：'+E(t)+'</option>').join('');
+     tl.value=String(hs.taolueIdx||0);tl.onchange=()=>{hs.taolueIdx=Number(tl.value);saveGame();};
+     const star=document.createElement('button');star.className='v515-btn green';
+     star.textContent=(hs.star||1)>=5?'满星':'升星 📜'+cost;
+     star.disabled=(hs.star||1)>=5||(G.res.books||0)<cost;
+     star.onclick=()=>{starUpHero(h.id);heroManage(target);};
+     actions.append(eq,tl,star);target.appendChild(c);
+   });
+ }
+ let hallTarget=null;
+ function renderHall(target){
+   hallTarget=target;
+   target.innerHTML='<div class="v515-tabs"><button class="v515-tab '+(hallTab==='hall'?'on':'')+'" data-h="hall">英雄台</button><button class="v515-tab '+(hallTab==='manage'?'on':'')+'" data-h="manage">英雄培养</button></div><div class="v516-hall-content"></div>';
+   target.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hallTab=b.dataset.h;renderHall(target);});
+   const content=target.querySelector('.v516-hall-content');
+   if(hallTab==='manage'){heroManage(content);return;}
+   const outer=$('v515-hall');
+   if(outer)outer.remove();
+   const frag=take(oldHall,'v515-hall');
+   if(outer)document.body.appendChild(outer);
+   put(content,frag);
+   content.querySelectorAll('.v515-ped').forEach(p=>{
+     const id=p.querySelector('canvas').dataset.hid;
+     p.removeAttribute('onclick');
+     p.onclick=()=>window.v516HeroDetail(id);
+   });
+ }
+ window.v516HeroDetail=function(id){
+   const inBuilding=hallTarget&&hallTarget.isConnected&&!!hallTarget.closest('#v56-mask');
+   remove('v515-hall');
+   if(inBuilding)window.v56Close();
+   window.v513HeroDetail(id,'hall516');
+ };
+ window.v515OpenHeroHall=function(tab){
+   if(tab==='hall'||tab==='manage')hallTab=tab;
+   const existing=$('v515-hall');
+   const embed=document.querySelector('#v56-card [data-v516="hall"]');
+   const s=buildingState();
+   if(!existing&&embed&&s&&s.key==='altar'&&s.tab==='hall516'){renderHall(embed);return;}
+   hallTarget=null;
+   const m=simpleModal('v515-hall','英雄殿');
+   const d=document.createElement('div');m.querySelector('.v515-body').appendChild(d);
+   renderHall(d);
+   window.v515Sfx('popup');
+ };
+
+ let hqPolicy=false;
+ function embedTech(target){
+   const prev=polTechSubTab;
+   polTechSubTab='tech';
+   renderPolTechPanel();
+   const p=$('panel-poltech');
+   target.innerHTML='<div class="v516-dark">'+(p?p.innerHTML:'')+'</div>';
+   const sub=target.querySelector('.sub-tabs');if(sub)sub.remove();
+   polTechSubTab=prev;
+ }
+ function embedHqPolicy(target,keepOriginal){
+   if(keepOriginal){
+     const s=buildingState();if(!s)return;
+   }
+   const box=document.createElement('div');box.className='v516-embed v516-sub';box.dataset.v516='hqtech';
+   box.innerHTML='<div class="v516-title">书院科技</div>';
+   target.appendChild(box);
+ }
+ window.v516AfterBuilding=function(key,tab,mask){
+   const card=mask.querySelector('#v56-card');if(!card)return;
+   try{
+     if(key==='smithy'&&tab==='equip'&&(G.buildings.smithy||0)>0){
+       const d=document.createElement('div');d.className='v516-embed v516-sub';d.dataset.v516='smithy';card.appendChild(d);embedSmithy();
+     }else if(key==='market'&&tab==='exchange516'){
+       const d=document.createElement('div');d.className='v516-embed';d.dataset.v516='exchange';card.appendChild(d);embedExchange();
+     }else if(key==='altar'&&tab==='hall516'){
+       const d=document.createElement('div');d.className='v516-embed';d.dataset.v516='hall';card.appendChild(d);renderHall(d);
+     }else if(key==='academy'&&tab==='tech516'){
+       const d=document.createElement('div');d.className='v516-embed';d.dataset.v516='tech';card.appendChild(d);embedTech(d);
+     }
+   }catch(err){console.error(err);}
+ };
+
+ const oldPolRender=renderPolTechPanel;
+ let copyingPol=false;
+ renderPolTechPanel=function(){
+   const out=oldPolRender.apply(this,arguments);
+   if(!copyingPol){
+     const s=buildingState();
+     if(s&&s.key==='academy'&&s.tab==='tech516'){
+       const d=document.querySelector('#v56-card [data-v516="tech"]');
+       if(d&&polTechSubTab==='tech'&&currentTab!=='poltech'){d.innerHTML='<div class="v516-dark">'+$('panel-poltech').innerHTML+'</div>';const sub=d.querySelector('.sub-tabs');if(sub)sub.remove();}
+     }
+   }
+   return out;
+ };
+
+ // HQ internal affairs remains the single policy-management screen.
+ // Academy technology and medal technology share the same technology data.
+ const oldPolTech=openPolTech;
+ function openPolicyEmbedded(sub){
+   if(sub==='policy'){
+     window.v516OpenBuilding('hq','gov');
+   }else{
+     window.v516OpenBuilding('academy','tech516');
+   }
+ }
+ // Keep the original medal as home: one panel containing both policy management and technology.
+ let policyTab='policy';
+ window.v516OpenPolicy=function(tab){
+   policyTab=tab==='tech'?'tech':'policy';
+   closeMenu();
+   const m=simpleModal('v516-policy','政策与科技');
+   const box=m.querySelector('.v515-box');
+   const body=m.querySelector('.v515-body');
+   const tabs=document.createElement('div');tabs.className='v515-tabs';
+   [['policy','政策'],['tech','书院科技']].forEach(([id,n])=>{
+     const b=document.createElement('button');b.className='v515-tab '+(policyTab===id?'on':'');b.textContent=n;
+     b.onclick=()=>window.v516OpenPolicy(id);tabs.appendChild(b);
+   });
+   box.insertBefore(tabs,body);
+   if(policyTab==='tech'){
+     const d=document.createElement('div');d.dataset.v516='modaltech';body.appendChild(d);embedTech(d);
+   }else{
+     const d=document.createElement('div');body.dataset.policy='1';
+     renderPolicyInto(body);
+   }
+ };
+ function renderPolicyInto(body){
+   const h=window.v516GovHtml?window.v516GovHtml():'';
+   body.innerHTML='<div class="v516-gov"><div class="v513-note" style="margin-bottom:8px">下一次政策里程碑：占领 '+E(G.nextPolicyMilestone)+' 亩领地（当前 '+getLandCount('player')+' 亩）</div>'+
+    (G.pendingPolicyChoices?'<button class="v515-btn" style="width:100%;margin-bottom:8px" onclick="document.getElementById(&quot;v516-policy&quot;).remove();openPolicyModal()">颁布新政策（三选一）</button>':'')+
+    '<div class="v516-gov-inner">'+h+'</div></div>';
+   const inner=body.querySelector('.v516-gov-inner');
+   inner.addEventListener('click',e=>{
+     const el=e.target.closest('[onclick]');if(!el)return;
+     e.preventDefault();e.stopPropagation();
+     const code=el.getAttribute('onclick');
+     if(code.includes('openPolicyModal')){remove('v516-policy');openPolicyModal();return;}
+     try{new Function(code)();}catch(err){console.error(err);}
+     setTimeout(()=>{const m=$('v516-policy');if(m)renderPolicyInto(m.querySelector('.v515-body'));},0);
+   },true);
+ }
+ openPolTech=function(sub){window.v516OpenPolicy(sub);};
+ try{window.openPolTech=openPolTech;}catch(e){}
+
+ // ---------- rankings ----------
+ const oldRank=window.v515OpenRank;
+ const oldSeason=renderSeasonPanel;
+ let rankTab='solo',copyingSeason=false;
+ function seasonParts(){
+   copyingSeason=true;
+   try{renderSeasonPanel();}finally{copyingSeason=false;}
+   const p=$('panel-season'),a=document.createElement('div'),b=document.createElement('div');
+   let dest=a;
+   [...p.children].forEach(ch=>{
+     if(ch.classList.contains('section-h')&&!ch.textContent.includes('势力领地排行'))dest=b;
+     dest.appendChild(ch.cloneNode(true));
+   });
+   // keep save management only in the menu
+   [...b.children].forEach(ch=>{
+     if(ch.classList.contains('section-h')&&ch.textContent.includes('本地存档管理')){
+       const next=ch.nextElementSibling;if(next)next.remove();ch.remove();
+     }
+   });
+   return {rank:a.innerHTML,season:b.innerHTML};
+ }
+ window.v515OpenRank=function(tab){
+   if(tab)rankTab=tab;
+   syncName();
+   remove('v515-rank');
+   if(rankTab==='solo'||rankTab==='ally'){
+     oldRank(rankTab);
+     const m=$('v515-rank');
+     if(rankTab==='solo'){
+       // profile names are escaped before being shown
+     }
+   }else{
+     const m=simpleModal('v515-rank','排行与赛季');
+     const box=m.querySelector('.v515-box'),body=box.querySelector('.v515-body');
+     const tabs=document.createElement('div');tabs.className='v515-tabs';box.insertBefore(tabs,body);
+     const parts=seasonParts();
+     body.innerHTML='<div class="v516-dark">'+(rankTab==='faction'?parts.rank:parts.season)+'</div>';
+   }
+   const m=$('v515-rank');
+   m.querySelector('.v515-head span').textContent='排行与赛季';
+   const tabs=m.querySelector('.v515-tabs');tabs.innerHTML='';
+   [['solo','个人'],['ally','联盟'],['faction','势力'],['season','赛季']].forEach(([id,n])=>{
+     const b=document.createElement('button');b.className='v515-tab '+(rankTab===id?'on':'');b.textContent=n;
+     b.onclick=()=>window.v515OpenRank(id);tabs.appendChild(b);
+   });
+ };
+ renderSeasonPanel=function(){
+   const m=$('v515-rank');
+   const oldBody=m&&m.querySelector('.v515-body'),scroll=oldBody?oldBody.scrollTop:0;
+   const out=oldSeason.apply(this,arguments);
+   if(!copyingSeason&&m&&(rankTab==='season'||rankTab==='faction')){
+     const p=$('panel-season');
+     let dest=null,html='';
+     [...p.children].forEach(ch=>{
+       if(ch.classList.contains('section-h')){
+         if(ch.textContent.includes('势力领地排行'))dest='faction';
+         else if(ch.textContent.includes('本地存档管理'))dest=null;
+         else dest='season';
+       }
+       if(dest===rankTab)html+=ch.outerHTML;
+     });
+     oldBody.innerHTML='<div class="v516-dark">'+html+'</div>';oldBody.scrollTop=scroll;
+   }
+   return out;
+ };
+
+ // ---------- activity center: bundles + wheel ----------
+ const oldEvents=window.v515OpenEvents,oldWheel=window.v515OpenWheel;
+ function activityTabs(m,active){
+   const box=m.querySelector('.v515-box');
+   const tabs=document.createElement('div');tabs.className='v515-tabs v516-activity-tabs';
+   [['events','活动礼包'],['wheel','大转盘']].forEach(([id,n])=>{
+     const b=document.createElement('button');b.className='v515-tab '+(active===id?'on':'');b.textContent=n;
+     b.onclick=()=>id==='events'?window.v515OpenEvents():window.v515OpenWheel('spin');
+     tabs.appendChild(b);
+   });
+   const head=box.querySelector('.v515-head');head.after(tabs);
+   head.querySelector('span').textContent='活动中心';
+ }
+ window.v515OpenEvents=function(){
+   remove('v515-wheel');oldEvents.apply(this,arguments);activityTabs($('v515-events'),'events');
+ };
+ window.v515OpenWheel=function(){
+   remove('v515-events');const out=oldWheel.apply(this,arguments);activityTabs($('v515-wheel'),'wheel');return out;
+ };
+
+ // ---------- gacha milestones ----------
+ const oldJixing=window.v515OpenJixing;
+ window.v515OpenJixing=function(){
+   oldJixing.apply(this,arguments);
+   const m=$('v515-jixing');
+   m.querySelector('.v515-head span').textContent='点将进度 · 吉星高照';
+   const d=document.createElement('div');d.className='v515-card';
+   const progress=(G.h513&&G.h513.progress)||0;
+   d.innerHTML='<b>当前进度 '+progress+'/100</b><div style="margin-top:4px">每次点将增加5点，进度满后获得10枚通用残卷。通用残卷可在英雄画像的「置换」中换成指定英雄的残卷。</div>';
+   m.querySelector('.v515-body').prepend(d);
+ };
+ window.v513Progress=function(){window.v515OpenJixing();};
+
+ // ---------- army ----------
+ const oldEscrow=window.v515OpenEscrow;
+ const oldFormation=window.v515OpenFormation;
+ let embeddingEscrow=false;
+ function embedEscrow(target){
+   embeddingEscrow=true;
+   try{put(target,take(oldEscrow,'v515-escrow'));}finally{embeddingEscrow=false;}
+ }
+ window.v515OpenEscrow=function(){
+   const m=$('v59-mask');
+   const t=m&&m.classList.contains('open')&&m.querySelector('[data-v516="escrow"]');
+   if(t){embedEscrow(t);return;}
+   window.v59OpenTabs('escrow516');
+ };
+ window.v515OpenFormation=function(){
+   if($('v59-mask')&&$('v59-mask').classList.contains('open'))window.v59Close();
+   if(currentTab!=='map')switchTab('map');
+   return oldFormation.apply(this,arguments);
+ };
+ window.v516AfterArmy=function(m,mode,tab){
+   if(mode==='region'){
+     const wrap=m.querySelector('#v59-wrap');
+     if(wrap){
+       const tabs=document.createElement('div');tabs.id='v59-tabs';
+       [['all','所有军队'],['region516','当前区域'],['escrow516','托管'],['terr','领土'],['rep','战报']].forEach(([id,n])=>{
+         const b=document.createElement('button');b.textContent=n;b.className=id==='region516'?'on':'';
+         b.onclick=()=>id==='region516'?window.v59Refresh():window.v59OpenTabs(id);
+         tabs.appendChild(b);
+       });
+       const close=document.createElement('button');close.className='v59-tabclose';close.textContent='✕';close.setAttribute('aria-label','关闭');close.onclick=()=>window.v59Close();tabs.appendChild(close);
+       wrap.prepend(tabs);
+       const head=m.querySelector('#v59-head');if(head)head.style.display='none';
+     }
+     return;
+   }
+   const body=m.querySelector('#v59-body');if(!body)return;
+   if(tab==='escrow516'){
+     const d=document.createElement('div');d.dataset.v516='escrow';body.appendChild(d);embedEscrow(d);
+   }else if(tab==='all'){
+     const tools=document.createElement('div');tools.className='v516-army-tools';
+     const f=document.createElement('button');f.id='v516-formation';f.textContent='布阵';
+     f.onclick=()=>window.v515OpenFormation(0);
+     const c=document.createElement('button');c.id='v516-chat';c.textContent='频道聊天';
+     c.onclick=()=>{window.v59Close();window.v515OpenChat();};
+     tools.appendChild(f);body.prepend(tools);
+   }
+ };
+ openLogs=function(){window.v59OpenTabs('rep');};
+
+ // ---------- chests ----------
+ const oldChests=window.v513OpenChests;
+ let currentChestArmy=0;
+ window.v513OpenChests=function(i){
+   currentChestArmy=i;
+   const out=oldChests.apply(this,arguments);
+   const box=document.querySelector('#v513-modal .v513-box');
+   const armies=[...new Set((G.chests513||[]).map(c=>c.army))];
+   if(box&&box.querySelector('#v513-claim-all')&&armies.length>1){
+     const tabs=document.createElement('div');tabs.className='v515-tabs';tabs.style.cssText='margin-bottom:8px;overflow-x:auto;padding:4px;border-radius:6px';
+     armies.forEach(a=>{
+       const b=document.createElement('button');b.className='v515-tab '+(a===i?'on':'');b.style.whiteSpace='nowrap';
+       b.textContent=((G.formations[a]&&G.formations[a].name)||'军队')+' '+(G.chests513||[]).filter(c=>c.army===a).length;
+       b.onclick=()=>window.v513OpenChests(a);tabs.appendChild(b);
+     });
+     const head=box.querySelector('.v513-head');if(head)head.after(tabs);
+   }
+   return out;
+ };
+ window.v516OpenChests=function(){
+   const cs=G.chests513||[];
+   if(cs.length)return window.v513OpenChests(cs[0].army);
+   const m=simpleModal('v516-chests','战斗宝箱');
+   m.querySelector('.v515-body').innerHTML='<div class="v515-card">暂无战斗宝箱。攻占土地后，每支参战军队都会获得宝箱。</div>';
+ };
+ openBag=function(){window.v513OpenCollection('equip');};
+
+ // ---------- routing legacy full-page panels ----------
+ const oldSwitch=switchTab;
+ switchTab=function(tab){
+   if(tab==='heroes'){window.v515OpenHeroHall();return;}
+   if(tab==='season'){window.v515OpenRank();return;}
+   if(tab==='poltech'){window.v516OpenPolicy(polTechSubTab);return;}
+   return oldSwitch.apply(this,arguments);
+ };
+
+ // HQ building uses the same policy screen content; keep its native tabs.
+ // ---------- HUD ----------
+ function bindHud(){
+   const hud=$('hud2');if(!hud)return;
+   ['v515-dock','v515-prof-btn','v515-jx-btn'].forEach(remove);
+   const rail=$('h2-rail'),ev=$('h2-events');
+   if(rail&&ev&&ev.parentElement!==rail)rail.appendChild(ev);
+   const dot=$('h2-dot-pol'),medal=hud.querySelector('#h2-rail [data-ic="medal"]');
+   if(dot&&medal&&dot.parentElement!==medal)medal.appendChild(dot);
+
+   const bindings=[
+     ['#h2-rail [data-ic="menu"]','菜单',()=>openMenu()],
+     ['#h2-rail [data-ic="hero"]','英雄殿',()=>window.v515OpenHeroHall()],
+     ['#h2-rail [data-ic="scrollq"]','图鉴与收藏',()=>window.v513OpenCollection('heroes')],
+     ['#h2-rail [data-ic="medal"]','政策与科技',()=>openPolTech('policy')],
+     ['#h2-rail [data-ic="trophy"]','排行与赛季',()=>window.v515OpenRank()],
+     ['#h2-events [data-ic="pouch"]','活动中心',()=>window.v515OpenEvents()],
+     ['.cream-round[data-ic="chat"]','频道聊天',()=>window.v515OpenChat()],
+     ['#h2-bottom-mid [data-ic="chest"]','战斗宝箱',()=>window.v516OpenChests()],
+     ['.v59-army-btn','所有军队',()=>window.v59OpenTabs('all')],
+     ['#h2-ticker-none','频道聊天',()=>window.v515OpenChat()]
+   ];
+   bindings.forEach(([sel,title,fn])=>{
+     const b=hud.querySelector(sel);if(!b)return;
+     b.title=title;b.setAttribute('aria-label',title);b.setAttribute('role','button');
+     b.removeAttribute('onclick');b.onclick=fn;
+     handlers.set(b,fn);
+   });
+   const pouch=hud.querySelector('#h2-events [data-ic="pouch"]');
+   if(pouch&&!pouch.querySelector('.v516-evlabel')){
+     const l=document.createElement('span');l.className='v516-evlabel';l.textContent='活动';pouch.appendChild(l);
+   }
+   // Resource indicators remain informational; they no longer duplicate navigation buttons.
+   hud.querySelectorAll('#h2-left .lcount,#h2-res .rpill').forEach(el=>{
+     el.onclick=null;el.removeAttribute('onclick');el.classList.remove('tap');el.style.cursor='default';
+     const k=el.querySelector('span[id^="h2-lc-"]');
+     if(k){const names={books:'兵书',iron:'铁矿',scrolls:'残卷',explore:'探索'};const id=k.id.replace('h2-lc-','');el.title=names[id]||el.title;}
+   });
+   [['#h2-right-top .gpill.gift','已拥有装备'],['#h2-right-top .seasonpill','当前赛季'],['#h2-ticker','消息']].forEach(([sel,title])=>{
+     const el=hud.querySelector(sel);if(!el)return;
+     el.onclick=null;el.removeAttribute('onclick');el.classList.remove('tap');el.title=title;el.style.cursor='default';
+   });
+ }
+ const handlers=new Map();
+ // The collection binding above must precede bindHud calls; handlers is initialized now.
+ function dynamicHud(){
+   if(!G)return;
+   const hud=$('hud2');if(!hud)return;
+   syncName();
+   const chest=hud.querySelector('#h2-bottom-mid [data-ic="chest"]');
+   if(chest){
+     let badge=chest.querySelector('.v516-count');
+     if(!badge){badge=document.createElement('span');badge.className='v516-count';chest.appendChild(badge);}
+     const n=(G.chests513||[]).length;
+     badge.textContent=n>99?'99+':String(n);badge.style.display=n?'':'none';
+   }
+   const prog=$('h513-progress');
+   if(prog){prog.setAttribute('onclick','v513Progress()');prog.title='点将进度与吉星高照奖励';}
+   document.querySelectorAll('#city-bottom .v59-city-army').forEach(b=>{
+     b.title='所有军队';b.onclick=()=>window.v59OpenTabs('all');
+   });
+   const ft=document.querySelector('#v53-footer span');if(ft&&ft.textContent!=='v5.16')ft.textContent='v5.16';
+
+   // Stack notifications and marching information on the left without covering controls.
+   const alerts=$('h2-alerts'),mp=$('march-pills');
+   if(alerts&&mp){
+     const hr=hud.getBoundingClientRect();
+     const city=document.body.classList.contains('cityview');
+     const cityBtn=hud.querySelector('.cream-round[data-ic="city"]');
+     const left=$('h2-left');
+     const l=left&&left.getBoundingClientRect();
+     const start=city?150:146;
+     alerts.style.setProperty('left',city?'8px':'70px','important');
+     alerts.style.setProperty('right','64px','important');
+     alerts.style.setProperty('top',start+'px','important');
+     alerts.style.setProperty('bottom','auto','important');
+     const ah=alerts.getBoundingClientRect().height;
+     const top=start+(ah?ah+6:0);
+     mp.style.setProperty('left','70px','important');
+     mp.style.setProperty('top',Math.round(top)+'px','important');
+     mp.style.setProperty('bottom','auto','important');
+     const bottom=cityBtn&&!city?cityBtn.getBoundingClientRect().top-hr.top-8:hr.height-80;
+     mp.style.setProperty('max-height',Math.max(0,Math.min(100,Math.floor(bottom-top)))+'px','important');
+   }
+ }
+
+ function visible(e){
+   if(!e)return false;
+   const r=e.getBoundingClientRect();if(r.width<=0||r.height<=0)return false;
+   for(let n=e;n&&n.nodeType===1;n=n.parentElement){
+     const cs=getComputedStyle(n);
+     if(cs.display==='none'||cs.visibility==='hidden'||n.hidden)return false;
+   }
+   return true;
+ }
+ function expanded(e){
+   const r=e.getBoundingClientRect();
+   let l=r.left,t=r.top,rr=r.right,b=r.bottom;
+   e.querySelectorAll('canvas,img,.plus,.v516-count,.dot').forEach(ch=>{
+     if(e.id==='h2-ticker')return;
+     const q=ch.getBoundingClientRect();
+     if(!q.width||!q.height)return;
+     const cs=getComputedStyle(ch);if(cs.display==='none'||cs.visibility==='hidden')return;
+     l=Math.min(l,q.left);t=Math.min(t,q.top);rr=Math.max(rr,q.right);b=Math.max(b,q.bottom);
+   });
+   return {l,t,r:rr,b:b+3};
+ }
+ function overlap(a,b,p){
+   p=p||0;
+   const w=Math.min(a.r,b.r+p)-Math.max(a.l,b.l-p);
+   const h=Math.min(a.b,b.b+p)-Math.max(a.t,b.t-p);
+   return w>0&&h>0?w*h:0;
+ }
+ let tileCache='',tilePos=null;
+ function layoutTile(){
+   const root=$('v513-map');
+   if(!root||root.style.display==='none'||!selectedTile||!G)return;
+   const name=$('v513-name'),play=$('v513-play'),info=$('v513-info'),acts=$('v513-actions'),br=$('v513-bracket');
+   if(!name||!play||!info||!acts||!br)return;
+   const x=selectedTile.x,y=selectedTile.y;
+   const region=typeof v3RegionAt==='function'?v3RegionAt(x,y):null;
+   const t=region?v3Anchor(region):(G.map[y]&&G.map[y][x]);
+   if(!t)return;
+   const own=t.owner==='player';
+   const isHQ=name.querySelector('b')&&name.querySelector('b').textContent==='主城';
+   const key=[x,y,t.owner,!!isHQ].join(',');
+   let ex=$('v515-tile-extra');
+   if(ex&&ex.dataset.k!==key){ex.remove();ex=null;}
+   if(!ex&&TILE_TYPES[t.type].passable){
+     ex=document.createElement('div');ex.id='v515-tile-extra';ex.dataset.k=key;
+     const add=(label,fn,gold)=>{
+       const b=document.createElement('button');b.textContent=label;if(gold)b.className='gold';b.onclick=fn;ex.appendChild(b);
+     };
+     if(own){
+       add('🌾 屯田',()=>window.v515OpenTuntian(x,y),false);
+       add('🔨 修建',()=>window.v515OpenTileBuild(x,y),false);
+       add('⚔️ 布阵',()=>window.v515OpenFormation(0),true);
+     }else{
+       add('⚡ 扫荡',()=>window.v515Sweep(x,y),true);
+       add('🔨 修建',()=>window.v515OpenTileBuild(x,y),false);
+     }
+     root.appendChild(ex);
+   }
+   if(isHQ){
+     const av=name.querySelector('.sub > span');
+     if(av&&!av.classList.contains('v516-profile')){
+       av.classList.add('v516-profile');av.setAttribute('role','button');av.title='个人信息';av.setAttribute('aria-label','个人信息');
+       av.onclick=e=>{e.stopPropagation();window.v515OpenProfile();};
+     }
+   }
+   acts.classList.toggle('v516-grid',acts.children.length>2);
+   const rr=root.getBoundingClientRect();
+   const W=window.innerWidth,H=window.innerHeight;
+   name.style.width='';
+   const iw=info.offsetWidth,ih=info.offsetHeight;
+   const aw=acts.children.length?acts.offsetWidth:0,ah=acts.children.length?acts.offsetHeight:0;
+   const gap=6;
+   const nw=name.offsetWidth;
+   const width=Math.min(W-12,Math.max(iw+(aw?gap+aw:0),nw+gap+34,ex?210:0));
+   name.style.width=(width-gap-34)+'px';
+   const nh=name.offsetHeight;
+   const middle=Math.max(ih,ah);
+   const eh=ex?ex.offsetHeight:0;
+   const height=nh+gap+middle+(ex?gap+eh:0);
+
+   const obstacles=[];
+   const hud=$('hud2');
+   if(visible(hud)){
+     [...hud.children].forEach(e=>{if(visible(e))obstacles.push(expanded(e));});
+   }
+   document.querySelectorAll('#march-pills').forEach(e=>{if(visible(e))obstacles.push(expanded(e));});
+   const brc=br.getBoundingClientRect();
+   const tile={l:brc.left,t:brc.top,r:brc.right,b:brc.bottom};
+   const cache=JSON.stringify([key,W,H,width,height,Math.round(brc.left),Math.round(brc.top),obstacles.map(o=>[o.l,o.t,o.r,o.b].map(Math.round))]);
+   if(cache!==tileCache||!tilePos){
+     const cx=(brc.left+brc.right)/2,cy=(brc.top+brc.bottom)/2;
+     const minX=6,maxX=Math.max(6,W-width-6),minY=6,maxY=Math.max(6,H-height-6);
+     const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+     const candidates=[
+       [cx-width/2,brc.bottom+10],
+       [cx-width/2,brc.top-height-10],
+       [brc.right+10,cy-height/2],
+       [brc.left-width-10,cy-height/2]
+     ];
+     for(let yy=minY;yy<=maxY;yy+=12)for(let xx=minX;xx<=maxX;xx+=12)candidates.push([xx,yy]);
+     for(let xx=minX;xx<=maxX;xx+=12)candidates.push([xx,maxY]);
+     for(let yy=minY;yy<=maxY;yy+=12)candidates.push([maxX,yy]);
+     let best=null,bestScore=Infinity;
+     candidates.forEach(([a,b])=>{
+       const l=Math.round(cl(a,minX,maxX)),tp=Math.round(cl(b,minY,maxY));
+       const box={l,t:tp,r:l+width,b:tp+height+3};
+       let hit=0;obstacles.forEach(o=>hit+=overlap(box,o,4));
+       const dx=l+width/2-cx,dy=tp+height/2-cy;
+       const score=Math.hypot(dx,dy)+(hit?100000+hit*10:0)+overlap(box,tile,0)*.08;
+       if(score<bestScore){bestScore=score;best={l,tp};}
+     });
+     tileCache=cache;tilePos=best;
+   }
+   const L=tilePos.l-rr.left,T=tilePos.tp-rr.top;
+   const set=(e,l,tp)=>{if(e){e.style.left=Math.round(l)+'px';e.style.top=Math.round(tp)+'px';}};
+   set(name,L,T);
+   set(play,L+width-34,T+(nh-34)/2);
+   set(info,L,T+nh+gap);
+   set(acts,L+iw+gap,T+nh+gap);
+   if(ex){ex.style.width=width+'px';set(ex,L,T+nh+gap+middle+gap);}
+ }
+ window.v516Layout=function(){dynamicHud();layoutTile();};
+
+ const oldSelect=window.v513SelectTile;
+ window.v513SelectTile=function(){const out=oldSelect.apply(this,arguments);tileCache='';window.v516Layout();return out;};
+
+ // Prevent HUD capture handlers from opening other screens.
+ window.addEventListener('click',e=>{
+   const hud=$('hud2');if(!hud||!e.target.closest)return;
+   for(const [b,fn] of handlers){
+     if(b===e.target||b.contains(e.target)){
+       e.preventDefault();e.stopImmediatePropagation();
+       fn.call(b,e);window.v515Sfx('click');return;
+     }
+   }
+ },true);
+
+ const oldSwitch2=switchTab;
+ switchTab=function(){
+   const out=oldSwitch2.apply(this,arguments);
+   // legacy panels return undefined after redirecting
+   return out;
+ };
+
+ let initialized=false;
+ function init(){
+   if(!G||!$('hud2'))return;
+   bindHud();initialized=true;window.v516Layout();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+ setTimeout(init,350);
+ setTimeout(init,1300);
+ const oldLoad=loadGame;
+ loadGame=function(){const out=oldLoad.apply(this,arguments);return out;};
+ const oldSave=saveGame;
+ saveGame=function(){if(G&&initialized)syncName();return oldSave.apply(this,arguments);};
+ setInterval(()=>{if(typeof G!=='undefined'&&G){if(!initialized)init();else window.v516Layout();}},250);
+ window.addEventListener('resize',()=>{tileCache='';if(initialized)window.v516Layout();});
+})();
+</script>
 </body>
 </html>
